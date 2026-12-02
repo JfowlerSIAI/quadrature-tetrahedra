@@ -1,0 +1,17 @@
+# Mass-lumped tetrahedral elements
+
+Started 2026-12-02. The goal is to search for continuous mass-lumped finite elements on the tetrahedron, mainly degree 5. The highest degree published so far is 4: Geevers, Mulder and van der Vegt 2018, with 60, 61 and 65 nodes. The search must be exhaustive within a stated family of elements, and every result must be verifiable.
+
+This project came out of a prior-art review of quadrature rules with few points in `../research/minimal-quadrature/README.md`. That review found that point-count records for plain quadrature on triangles and tetrahedra are already handled by the Cubature Atlas, so this narrower target was chosen instead.
+
+- [BACKGROUND.md](BACKGROUND.md): the problem, prior art, sources and open checks.
+- [PLAN.md](PLAN.md): method, validation targets, stages and stop rules.
+- [FINDINGS.md](FINDINGS.md): results, each with a confidence label.
+- `src/`: the solver, pure Python plus numpy, with exact rational linear algebra where it matters.
+- `results/`: run logs and found elements as JSON.
+
+## Run
+
+```powershell
+python src/mlsearch.py --help
+```

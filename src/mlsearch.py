@@ -1,0 +1,321 @@
+"""Search for symmetric mass-lumped simplex elements.
+
+For a space U (P_p plus extra monomial orbits, or Mulder's U(p0..pd)):
+  1. count nodes per sub-simplex from the trace dimensions,
+  2. enumerate symmetric node patterns whose permutation character equals
+     the character of U (necessary for unisolvence),
+  3. for each pattern with #unknowns >= #equations, run Levenberg-Marquardt from
+     random starts on the invariant exactness equations,
+  4. accept solutions with positive weights, valid distinct nodes, and a
+     nonsingular generalized Vandermonde.
+"""
+
+import argparse
+import json
+import sys
+import time
+from itertools import product
+import numpy as np
+
+from mlcore import (Space, face_space, invariant_equations, EquationSystem, orbit_types,
+                    orbit_character, conjugacy_reps, generic_params, generators_from_spec)
+
+
+def parse_partitions(s):
+    if not s:
+        return []
+    return [tuple(int(c) for c in part.split(".")) for part in s.split(",")]
+
+
+def build_space(d, p=None, pm=None, extras=()):
+    if pm is not None:
+        return Space(d, pm=pm)
+    return Space(d, gens=generators_from_spec(d, p, extras))
+
+
+def trace_counts(space):
+    """Interior node count required on a vertex/edge/face/cell for a conforming element."""
+    d = space.d
+    dims = [None] * (d + 1)
+    s = space
+    chain = [space]
+    while s.d > 1:
+        s = face_space(s)
+        chain.append(s)
+    # chain[k] has dimension d-k ; dims of sub-simplex spaces
+    sub_dims = {s.d: s.dim for s in chain}
+    sub_dims[0] = 1
+    # interior counts: n_k = dim_k - sum_{j<k} C(k+1, j+1) * n_j
+    from math import comb
+    n = {}
+    for k in range(0, d + 1):
+        n[k] = sub_dims[k] - sum(comb(k + 1, j + 1) * n[j] for j in range(k))
+    return n
+
+
+def enumerate_patterns(space, counts, max_patterns=10**6):
+    d = space.d
+    ots = orbit_types(d)
+    by_face = {k: [o for o in ots if o.dim_face == k] for k in range(d + 1)}
+    # per-subsimplex contribution: size of the orbit divided by the number of such sub-simplices
+    from math import comb
+    nsub = {k: comb(d + 1, k + 1) for k in range(d + 1)}
+
+    def splits(k, target):
+        """All multisets of orbit types of dimension k whose per-subsimplex count sums to target."""
+        types = by_face[k]
+        per = [o.size // nsub[k] for o in types]
+        res = []
+
+        def rec(i, remaining, cur):
+            if i == len(types):
+                if remaining == 0:
+                    res.append(tuple(cur))
+                return
+            o = types[i]
+            maxc = remaining // per[i]
+            if o.nparams == 0:
+                maxc = min(maxc, 1)
+            for c in range(maxc + 1):
+                rec(i + 1, remaining - c * per[i], cur + [(o.name, c)] if c else cur)
+
+        if target < 0:
+            return []
+        rec(0, target, [])
+        return res
+
+    choices = [splits(k, counts[k]) for k in range(d + 1)]
+    reps = conjugacy_reps(d)
+    chi_U = {k: space.character(v) for k, v in reps.items()}
+    ot_by_name = {o.name: o for o in ots}
+    chi_o = {o.name: {k: orbit_character(o, v) for k, v in reps.items()} for o in ots}
+    pats = []
+    rejected = 0
+    for combo in product(*choices):
+        pat = [item for part in combo for item in part]
+        chi = {k: sum(c * chi_o[name][k] for name, c in pat) for k in reps}
+        if chi != chi_U:
+            rejected += 1
+            continue
+        pats.append(pat)
+        if len(pats) >= max_patterns:
+            break
+    return pats, rejected, chi_U, ot_by_name
+
+
+class Problem:
+    def __init__(self, eqs, orbits):
+        self.eqs = eqs
+        self.orbits = orbits  # list of OrbitType (one per orbit instance)
+        self.np = sum(o.nparams for o in orbits)
+        self.nw = len(orbits)
+        self.nunk = self.np + self.nw
+        self.neq = eqs.C.shape[0]
+
+    def split(self, z):
+        ts, i = [], 0
+        for o in self.orbits:
+            ts.append(z[i:i + o.nparams])
+            i += o.nparams
+        return ts, z[self.np:]
+
+    def residual_jac(self, z):
+        ts, w = self.split(z)
+        reps = np.array([o.rep(t) for o, t in zip(self.orbits, ts)])
+        mv, mg = self.eqs.msym(reps)
+        sizes = np.array([o.size for o in self.orbits], dtype=float)
+        M = (w * sizes) @ mv
+        R = self.eqs.C @ M - self.eqs.rhs
+        J = np.zeros((self.neq, self.nunk))
+        col = 0
+        for k, (o, t) in enumerate(zip(self.orbits, ts)):
+            if o.nparams:
+                dm = mg[k] @ o.A  # (nparts, nparams)
+                J[:, col:col + o.nparams] = self.eqs.C @ (w[k] * o.size * dm)
+                col += o.nparams
+        J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+        return R, J
+
+    def random_start(self, rng):
+        z = []
+        for o in self.orbits:
+            z.extend(generic_params(o, rng))
+        n_nodes = sum(o.size for o in self.orbits)
+        w = rng.uniform(0.3, 1.7, self.nw) / n_nodes
+        return np.concatenate([np.array(z), w])
+
+    def valid(self, z):
+        ts, w = self.split(z)
+        if np.any(w <= 0):
+            return False, "weight"
+        for o, t in zip(self.orbits, ts):
+            if not o.check(t):
+                return False, "position"
+        pts = self.nodes(z)
+        dmin = min_pair_dist(pts)
+        if dmin < 1e-6:
+            return False, "coincident"
+        return True, ""
+
+    def nodes(self, z):
+        ts, w = self.split(z)
+        P, W = [], []
+        for o, t, wk in zip(self.orbits, ts, w):
+            pts = o.points(t)
+            P.append(pts)
+            W.extend([wk] * len(pts))
+        return np.vstack(P) if len(P) > 1 else P[0], np.array(W)
+
+
+def min_pair_dist(ptsw):
+    pts = ptsw[0] if isinstance(ptsw, tuple) else ptsw
+    diff = pts[:, None, :] - pts[None, :, :]
+    dist = np.sqrt((diff ** 2).sum(-1))
+    np.fill_diagonal(dist, np.inf)
+    return dist.min()
+
+
+def lm(prob, z, iters=300, tol=1e-28):
+    lam = 1e-3
+    R, J = prob.residual_jac(z)
+    f = R @ R
+    for it in range(iters):
+        if f < tol:
+            break
+        A = J.T @ J
+        g = J.T @ R
+        diag = np.diag(A).copy()
+        diag[diag == 0] = 1.0
+        improved = False
+        for _ in range(12):
+            try:
+                step = np.linalg.solve(A + lam * np.diag(diag), -g)
+            except np.linalg.LinAlgError:
+                lam *= 10
+                continue
+            zn = z + step
+            Rn, Jn = prob.residual_jac(zn)
+            fn = Rn @ Rn
+            if np.isfinite(fn) and fn < f:
+                z, R, J, f = zn, Rn, Jn, fn
+                lam = max(lam / 3, 1e-12)
+                improved = True
+                break
+            lam *= 4
+        if not improved:
+            break
+    return z, f
+
+
+def unisolvence(space, nodes):
+    V = space.eval_basis(nodes)
+    if V.shape[0] != V.shape[1]:
+        return 0.0
+    s = np.linalg.svd(V, compute_uv=False)
+    return s[-1] / s[0]
+
+
+def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300):
+    orbits = []
+    for name, c in pat:
+        orbits.extend([ot_by_name[name]] * c)
+    prob = Problem(eqs, orbits)
+    sols = []
+    best = np.inf
+    for s in range(starts):
+        z0 = prob.random_start(rng)
+        z, f = lm(prob, z0, iters=iters)
+        best = min(best, f)
+        if f > 1e-24:
+            continue
+        ok, why = prob.valid(z)
+        if not ok:
+            continue
+        nodes, W = prob.nodes(z)
+        u = unisolvence(space, nodes)
+        if u < 1e-10:
+            continue
+        ts, w = prob.split(z)
+        sols.append({"residual2": float(f), "min_weight": float(w.min()), "unisolvence": float(u),
+                     "params": [list(map(float, t)) for t in ts], "weights": list(map(float, w)),
+                     "start": s})
+    return prob, sols, best
+
+
+def dedupe(sols, tol=1e-7):
+    out = []
+    for s in sols:
+        key = np.concatenate([np.concatenate([np.array(t) for t in s["params"]]) if s["params"] else [],
+                              s["weights"]])
+        if not any(np.allclose(key, k, atol=tol) for k, _ in out):
+            out.append((key, s))
+    return [s for _, s in out]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--d", type=int, default=3)
+    ap.add_argument("--p", type=int, help="element degree (P_p is always included)")
+    ap.add_argument("--pm", type=str, help="Mulder U(p0,...,pd), e.g. 3,3,4,5")
+    ap.add_argument("--extras", type=str, default="",
+                    help="extra monomial orbits as partitions, e.g. 3.1.1,4.1.1.1")
+    ap.add_argument("--criterion", choices=["new", "old"], default="new")
+    ap.add_argument("--starts", type=int, default=50)
+    ap.add_argument("--iters", type=int, default=300)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--max-patterns", type=int, default=100000)
+    ap.add_argument("--only-count", action="store_true")
+    ap.add_argument("--out", type=str)
+    a = ap.parse_args()
+
+    if a.pm:
+        pm = tuple(int(x) for x in a.pm.split(","))
+        space = build_space(a.d, pm=pm)
+        p = pm[0]
+    else:
+        space = build_space(a.d, p=a.p, extras=parse_partitions(a.extras))
+        p = a.p
+    counts = trace_counts(space)
+    D, rows = invariant_equations(space, p - 2, a.criterion)
+    eqs = EquationSystem(space.d, D, rows)
+    pats, rejected, chi, ot_by_name = enumerate_patterns(space, counts, a.max_patterns)
+    head = {"d": a.d, "p": p, "pm": a.pm, "extras": a.extras, "criterion": a.criterion,
+            "dim": space.dim, "counts": counts, "equations": len(rows), "character": {str(k): v for k, v in chi.items()},
+            "patterns": len(pats), "patterns_rejected_by_character": rejected, "seed": a.seed,
+            "starts": a.starts, "command": " ".join(sys.argv)}
+    print(json.dumps(head))
+    if a.only_count:
+        for pat in pats:
+            orbits = [ot_by_name[n] for n, c in pat for _ in range(c)]
+            nunk = sum(o.nparams for o in orbits) + len(orbits)
+            print(json.dumps({"pattern": pat, "unknowns": nunk, "equations": len(rows)}))
+        return
+    rng = np.random.default_rng(a.seed)
+    outf = open(a.out, "a") if a.out else None
+    if outf:
+        outf.write(json.dumps({"header": head}) + "\n")
+    for pat in pats:
+        orbits = [ot_by_name[n] for n, c in pat for _ in range(c)]
+        nunk = sum(o.nparams for o in orbits) + len(orbits)
+        if nunk < len(rows):
+            rec = {"pattern": pat, "unknowns": nunk, "equations": len(rows), "skipped": "underdetermined"}
+            print(json.dumps(rec))
+            if outf:
+                outf.write(json.dumps(rec) + "\n")
+            continue
+        t0 = time.time()
+        prob, sols, best = search_pattern(space, eqs, pat, ot_by_name, a.starts, rng, a.iters)
+        sols = dedupe(sols)
+        rec = {"pattern": pat, "unknowns": nunk, "equations": len(rows), "best_residual2": best,
+               "n_solutions": len(sols), "seconds": round(time.time() - t0, 2), "solutions": sols}
+        summary = {k: v for k, v in rec.items() if k != "solutions"}
+        if sols:
+            summary["best_min_weight"] = max(s["min_weight"] for s in sols)
+        print(json.dumps(summary), flush=True)
+        if outf:
+            outf.write(json.dumps(rec) + "\n")
+            outf.flush()
+
+
+if __name__ == "__main__":
+    main()
