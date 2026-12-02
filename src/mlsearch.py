@@ -136,6 +136,34 @@ class Problem:
         J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
         return R, J
 
+    def constraint_terms(self, z, delta):
+        """Penalty residuals relu(delta - g) for positivity of weights and of the
+        nonzero barycentric coordinates of each orbit representative, plus Jacobian."""
+        ts, w = self.split(z)
+        n_nodes = sum(o.size for o in self.orbits)
+        rows, jac = [], []
+        col = 0
+        for o, t in zip(self.orbits, ts):
+            rep = o.rep(t)
+            for i in range(o.d + 1):
+                if o.nparams and (np.any(o.A[i] != 0)):
+                    g = rep[i]
+                    v = delta - g
+                    jr = np.zeros(self.nunk)
+                    if v > 0:
+                        jr[col:col + o.nparams] = -o.A[i]
+                    rows.append(max(v, 0.0))
+                    jac.append(jr)
+            col += o.nparams
+        for k in range(self.nw):
+            v = delta / n_nodes - w[k]
+            jr = np.zeros(self.nunk)
+            if v > 0:
+                jr[self.np + k] = -1.0
+            rows.append(max(v, 0.0) * n_nodes)
+            jac.append(jr * n_nodes)
+        return np.array(rows), np.array(jac)
+
     def random_start(self, rng):
         z = []
         for o in self.orbits:
@@ -173,6 +201,62 @@ def min_pair_dist(ptsw):
     dist = np.sqrt((diff ** 2).sum(-1))
     np.fill_diagonal(dist, np.inf)
     return dist.min()
+
+
+class VarPro:
+    """Variable projection: weights eliminated by linear least squares.
+
+    Unknowns are the node parameters only. Residual = (I - A A^+) rhs with
+    A[:, k] = C m(rep_k) |orbit_k|; Jacobian by the Kaufman approximation."""
+
+    def __init__(self, prob):
+        self.prob = prob
+
+    def _A(self, t_all):
+        p = self.prob
+        ts, _ = p.split(np.concatenate([t_all, np.zeros(p.nw)]))
+        reps = np.array([o.rep(t) for o, t in zip(p.orbits, ts)])
+        mv, mg = p.eqs.msym(reps)
+        sizes = np.array([o.size for o in p.orbits], dtype=float)
+        A = p.eqs.C @ (mv * sizes[:, None]).T
+        return A, mg, ts, sizes
+
+    def weights(self, t_all):
+        A, _, _, _ = self._A(t_all)
+        return np.linalg.lstsq(A, self.prob.eqs.rhs, rcond=None)[0]
+
+    def residual_jac(self, t_all):
+        p = self.prob
+        A, mg, ts, sizes = self._A(t_all)
+        Q, Rr = np.linalg.qr(A)
+        w = np.linalg.lstsq(A, p.eqs.rhs, rcond=None)[0]
+        res = A @ w - p.eqs.rhs
+        J = np.zeros((p.neq, p.np))
+        col = 0
+        for k, o in enumerate(p.orbits):
+            if o.nparams:
+                dA = p.eqs.C @ (mg[k] @ o.A) * sizes[k]  # (neq, nparams): d column_k / dt
+                v = dA * w[k]
+                J[:, col:col + o.nparams] = v - Q @ (Q.T @ v)
+                col += o.nparams
+        return res, J
+
+
+def full_from_varpro(prob, t_all):
+    vp = VarPro(prob)
+    return np.concatenate([t_all, vp.weights(t_all)])
+
+
+class Penalized:
+    """Residual = exactness equations stacked with positivity penalties."""
+
+    def __init__(self, prob, delta, mu=1.0):
+        self.prob, self.delta, self.mu = prob, delta, mu
+
+    def residual_jac(self, z):
+        R, J = self.prob.residual_jac(z)
+        Rp, Jp = self.prob.constraint_terms(z, self.delta)
+        return np.concatenate([R, self.mu * Rp]), np.vstack([J, self.mu * Jp])
 
 
 def lm(prob, z, iters=300, tol=1e-28):
@@ -215,30 +299,47 @@ def unisolvence(space, nodes):
     return s[-1] / s[0]
 
 
-def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300):
+def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300, penalty_delta=0.0):
     orbits = []
     for name, c in pat:
         orbits.extend([ot_by_name[name]] * c)
     prob = Problem(eqs, orbits)
     sols = []
     best = np.inf
+    reasons = {}
     for s in range(starts):
         z0 = prob.random_start(rng)
         z, f = lm(prob, z0, iters=iters)
+        if penalty_delta > 0 and prob.nunk > prob.neq and f < 1e-20:
+            # move along the solution family towards strict feasibility
+            ok, _ = prob.valid(z)
+            if not ok:
+                z2, _ = lm(Penalized(prob, penalty_delta), z, iters=iters)
+                z3, f3 = lm(prob, z2, iters=50)
+                if f3 < 1e-24:
+                    z, f = z3, f3
+        elif penalty_delta > 0 and f >= 1e-20:
+            z2, _ = lm(Penalized(prob, penalty_delta), z0, iters=iters)
+            z3, f3 = lm(prob, z2, iters=100)
+            if f3 < f:
+                z, f = z3, f3
         best = min(best, f)
         if f > 1e-24:
             continue
         ok, why = prob.valid(z)
         if not ok:
+            reasons[why] = reasons.get(why, 0) + 1
             continue
         nodes, W = prob.nodes(z)
         u = unisolvence(space, nodes)
         if u < 1e-10:
+            reasons["unisolvence"] = reasons.get("unisolvence", 0) + 1
             continue
         ts, w = prob.split(z)
         sols.append({"residual2": float(f), "min_weight": float(w.min()), "unisolvence": float(u),
                      "params": [list(map(float, t)) for t in ts], "weights": list(map(float, w)),
                      "start": s})
+    search_pattern.last_reasons = reasons
     return prob, sols, best
 
 
@@ -265,6 +366,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--max-patterns", type=int, default=100000)
     ap.add_argument("--only-count", action="store_true")
+    ap.add_argument("--penalty", type=float, default=0.0,
+                    help="if > 0, also run penalized LM keeping weights/coordinates above this margin")
     ap.add_argument("--out", type=str)
     a = ap.parse_args()
 
@@ -304,10 +407,12 @@ def main():
                 outf.write(json.dumps(rec) + "\n")
             continue
         t0 = time.time()
-        prob, sols, best = search_pattern(space, eqs, pat, ot_by_name, a.starts, rng, a.iters)
+        prob, sols, best = search_pattern(space, eqs, pat, ot_by_name, a.starts, rng, a.iters,
+                                          penalty_delta=a.penalty)
         sols = dedupe(sols)
         rec = {"pattern": pat, "unknowns": nunk, "equations": len(rows), "best_residual2": best,
-               "n_solutions": len(sols), "seconds": round(time.time() - t0, 2), "solutions": sols}
+               "n_solutions": len(sols), "seconds": round(time.time() - t0, 2),
+               "rejected": search_pattern.last_reasons, "solutions": sols}
         summary = {k: v for k, v in rec.items() if k != "solutions"}
         if sols:
             summary["best_min_weight"] = max(s["min_weight"] for s in sols)
