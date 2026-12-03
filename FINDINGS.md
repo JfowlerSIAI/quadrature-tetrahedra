@@ -95,7 +95,9 @@ The time step is not yet competitive. The best degree-5 solution has λ_max·h²
 
 This is strong evidence of an exact real solution; it is not an interval certificate. The 50-digit values are in `results/elements/ML5n123-*-hiprec.json`.
 
-**Novelty:** no degree-5 mass-lumped tetrahedron was found in the literature searched (see BACKGROUND.md). Cui et al. 2017, Mulder 2023 and Geevers' thesis have not been read in full, so this is not yet a novelty claim.
+**Novelty:** no degree-5 mass-lumped tetrahedron was found in the literature searched (see BACKGROUND.md). Cui et al. 2017 (tetrahedra to degree 3) and Mulder 2023 (to degree 4) have now been read in full. Geevers' thesis is still unread, so this is not yet a novelty claim.
+
+The pattern found is the regular uniform-grid pattern of U(5,5,7,8) (face 3F + F6, interior C + I4 + I6 + 2×I12), as Mulder 2023 Thm 4 requires; it is the only admissible pattern for this space.
 
 ## F5. The choice of space changes the time step by 50× at fixed nodes (verified)
 
@@ -153,6 +155,50 @@ The system is square, with 24 unknowns and 24 equations. The interior nodes and 
   - The space with face orbits 2.2.2, 3.2.2, 4.2.2 and interior orbits 2.2.1.1, 4.2.1.1, 3.2.2.1 got 50,000 starts. It reaches exact solutions (residual² 1e-30), but all 41 have a negative weight.
   - The other five spaces got 20,000 starts each. All five stall at the same residual², 7.1662e-7, with no exact solution. That points to a shared local minimum rather than a solution the search missed.
   - **No valid 111-node element.**
+
+## F8. Per-block pattern filter (verified)
+
+Mulder 2023 Thm 1: unisolvence holds iff each sub-simplex block of the Vandermonde is nonsingular. The old filter in `enumerate_patterns` compared only whole-element S4 characters. Face orbits share stabilizers with interior orbits (F3~I4, F~I12, F6~I24), so a pattern could trade an F6 face orbit for an interior I24 and pass. The filter now also matches the S3 character of the face trace space against the nodes on one face.
+
+Re-applied to past runs: 5 of 313 stage-2 tasks below 123 nodes are dropped (all 121-node patterns with I24 in place of F6; none had solutions). All 110 tasks below 115 nodes pass, so the negative results there stand. ML5n123 and ML5n115 are still accepted, each as the only pattern of its space.
+
+## F8. Optimizing the space gives a 1.47x larger time step at degree 5 (verified)
+
+The nodes and weights of ML5n123-s27112 are kept fixed. With them fixed, exactness Q(u q) = ∫u q for all q ∈ P3 is linear in u, so the space U is redesigned (`src/spaceopt.py`).
+
+**What may change:**
+- Interior bubbles: chosen per S4 irrep, in the multiplicities the interior nodes require, from admissible bubbles b·P_k with k ≤ 5.
+- Face-function lifts: each gets an admissible correction (bubbles plus functions on its own face), invariant under the stabilizer of the lift.
+
+**Constraints:** the corrections must preserve every linear relation among P5 and the lift images, both in the volume and in the face trace. So dim U stays 123, the face trace stays 30-dimensional, and P5 stays in U.
+
+**Objective:** the largest eigenvalue of M⁻¹K over Bloch phases {0, π}³ on the periodic N=1 Kuhn mesh. This tracks the mesh λ_max·h² to within about 5%. Baselines:
+
+| Element | Bloch λ_max·h² |
+|---|---:|
+| ML2n15 | 162 |
+| ML3n32 | 506 |
+| ML4n60 (good space) | 8.3e3 |
+| ML5n123-s27112 | 4.20e4 |
+| ML5n115 | 8.56e4 |
+
+**Search:** evolution strategy, 152 parameters after the constraints, 600 generations (`results/spaceopt_bloch_n123_k5.*`).
+
+**Verified result (`src/verify_space.py`, L2-orthonormal basis, nodal condition number 37):**
+- P5 in U: residual 1.6e-14.
+- Exactness on U·P3: relative error 1.5e-15.
+- Face trace: dimension 30 on 30 face nodes.
+
+| Space | Bloch | N=2 λ_max·h² | λ1 error at N=1, 2, 3 | Rates |
+|---|---:|---:|---|---|
+| Original U(5,5,7,8) | 4.20e4 | 4.06e4 | 3.42e-3, 5.20e-6, 1.10e-7 | 9.36, 9.51 |
+| Optimized | **1.79e4** | **1.87e4** | 4.55e-3, 6.82e-6, 1.43e-7 | 9.38, 9.52 |
+
+The stable time step grows by √(40591/18665) ≈ **1.47**, at the cost of an error constant about 30% larger.
+
+**Caveats:**
+- A first attempt that let face corrections change the trace dimension broke conformity: dimension 31 on 30 face nodes, convergence rate 7. The relation constraints prevent this.
+- The optimized space is defined by floating-point coefficients (`space_rows_homog_D`). It is not yet a clean, closed-form space.
 
 ## Open
 

@@ -1,0 +1,52 @@
+setup 27s: n=123, interior=35, orbits [('C', 1), ('I4', 4), ('I6', 6), ('I12', 12), ('I12', 12)]; rank(P_p + lifts) 108; irreps interior {'triv': 5, 'sign': 0, 'two': 3, 'std': 6, 'stdsign': 2}, forced {'triv': 3, 'sign': 0, 'two': 1, 'std': 4, 'stdsign': 1}; face trace dim 30; lift params 197 -> 154 after 44 relations; slots [('lift', '(3, 2, 2, 0)', 42), ('lift', '(3, 3, 1, 0)', 42), ('lift', '(4, 2, 1, 0)', 71), ('lift', '(5, 1, 1, 0)', 42), ('irrep', 'triv#0', 5), ('irrep', 'triv#1', 5), ('irrep', 'two#0', 4), ('irrep', 'two#1', 4), ('irrep', 'std#0', 8), ('irrep', 'std#1', 8), ('irrep', 'stdsign#0', 3)]; parameters 191
+init_gesdd failed init
+Process SpawnPoolWorker-4:
+Traceback (most recent call last):
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 109, in worker
+    initializer(*initargs)
+  File "C:\Users\timja\code\quadrature-tetrahedra\src\spaceopt.py", line 533, in _winit
+    _ST["st"] = Setup(element, kmax, cache, face_moves=face, objective=objective)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\timja\code\quadrature-tetrahedra\src\spaceopt.py", line 389, in __init__
+    u, s_, vt = np.linalg.svd(Cm, full_matrices=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\linalg\_linalg.py", line 1840, in svd
+    u, s, vh = gufunc(a, signature=signature)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError
+random admissible spaces: 60/60 valid; lambda_max*h^2 min 2.695e+04, median 1.288e+05
+  es it 0: best lambda_max*h^2 26727, sigma 0.146, 92s
+  es it 20: best lambda_max*h^2 19321, sigma 0.123, 152s
+  es it 40: best lambda_max*h^2 19206, sigma 0.125, 177s
+  es it 60: best lambda_max*h^2 19163, sigma 0.13, 194s
+  es it 80: best lambda_max*h^2 19123, sigma 0.13, 210s
+  es it 100: best lambda_max*h^2 19014, sigma 0.136, 227s
+  es it 120: best lambda_max*h^2 18986, sigma 0.146, 244s
+  es it 140: best lambda_max*h^2 18935, sigma 0.145, 260s
+  es it 160: best lambda_max*h^2 18896, sigma 0.145, 274s
+  es it 180: best lambda_max*h^2 18848, sigma 0.147, 289s
+  es it 200: best lambda_max*h^2 18848, sigma 0.14, 305s
+  es it 220: best lambda_max*h^2 18820, sigma 0.134, 321s
+  es it 240: best lambda_max*h^2 18769, sigma 0.131, 337s
+  es it 260: best lambda_max*h^2 18561, sigma 0.13, 353s
+  es it 280: best lambda_max*h^2 18374, sigma 0.127, 369s
+  es it 300: best lambda_max*h^2 18290, sigma 0.122, 384s
+  es it 320: best lambda_max*h^2 18229, sigma 0.117, 400s
+  es it 340: best lambda_max*h^2 18189, sigma 0.108, 416s
+  es it 360: best lambda_max*h^2 18189, sigma 0.103, 432s
+  es it 380: best lambda_max*h^2 18189, sigma 0.101, 448s
+  es it 400: best lambda_max*h^2 18144, sigma 0.103, 463s
+  es it 420: best lambda_max*h^2 17986, sigma 0.102, 474s
+  es it 440: best lambda_max*h^2 17986, sigma 0.0989, 485s
+  es it 460: best lambda_max*h^2 17986, sigma 0.0996, 496s
+  es it 480: best lambda_max*h^2 17986, sigma 0.0988, 507s
+  es it 500: best lambda_max*h^2 17986, sigma 0.0955, 518s
+  es it 520: best lambda_max*h^2 17953, sigma 0.0963, 529s
+  es it 540: best lambda_max*h^2 17953, sigma 0.096, 540s
+  es it 560: best lambda_max*h^2 17891, sigma 0.0929, 552s
+  es it 580: best lambda_max*h^2 17891, sigma 0.0888, 563s
+best lambda_max*h^2 (N=1) 17892

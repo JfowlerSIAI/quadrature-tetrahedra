@@ -521,7 +521,7 @@ def evolve(f, x0, sigma, iters, rng, lam=12, log=None, pmap=None):
         if vals[order[0]] < best[0]:
             best = (vals[order[0]], x - sigma * zw + sigma * Z[order[0]] if False else (x - sigma * zw) + sigma * Z[order[0]])
         if log and it % 20 == 0:
-            log(it, best[0], sigma)
+            log(it, best[0], sigma, best[1])
     return best[1], best[0]
 
 
@@ -534,8 +534,11 @@ def _winit(args):
 
 
 def _wobj(c):
-    v, _ = _ST["st"].evaluate(np.asarray(c))
-    return float(np.log(v)) if np.isfinite(v) else 1e3
+    try:
+        v, _ = _ST["st"].evaluate(np.asarray(c))
+    except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+        return 1e3
+    return float(np.log(v)) if np.isfinite(v) and v > 0 else 1e3
 
 
 def main():
@@ -572,13 +575,19 @@ def main():
           f"{[(k, str(nm), A.shape[0]) for k, nm, _, A, _ in st.slots]}; parameters {st.nparams}", flush=True)
 
     def obj(c):
-        v, why = st.evaluate(c)
-        return np.log(v) if np.isfinite(v) else 1e3
+        try:
+            v, why = st.evaluate(c)
+        except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+            return 1e3
+        return np.log(v) if np.isfinite(v) and v > 0 else 1e3
 
     samples = []
     for i in range(a.random):
         c = rng.standard_normal(st.nparams)
-        v, why = st.evaluate(c)
+        try:
+            v, why = st.evaluate(c)
+        except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+            v = np.inf
         samples.append((v, c))
     fin = sorted([s for s in samples if np.isfinite(s[0])], key=lambda s: s[0])
     print(f"random admissible spaces: {len(fin)}/{a.random} valid; lambda_max*h^2 min {fin[0][0]:.4g}, "
@@ -599,8 +608,11 @@ def main():
         if v0 < best[0]:
             best = (v0, x0)
     if a.es_iters and best[1] is not None:
-        def lg(it, fb, sg):
+        def lg(it, fb, sg, xb):
             print(f"  es it {it}: best lambda_max*h^2 {np.exp(fb):.5g}, sigma {sg:.3g}, {time.time() - t0:.0f}s", flush=True)
+            if a.out:
+                json.dump({"checkpoint": it, "lambda_max_h2": float(np.exp(fb)), "params": list(map(float, xb))},
+                          open(a.out + ".ckpt", "w"))
         x, fx = evolve(obj, best[1], a.sigma, a.es_iters, rng, lam=a.lam, log=lg, pmap=pmap)
         v, _ = st.evaluate(x)
         if v < best[0]:
