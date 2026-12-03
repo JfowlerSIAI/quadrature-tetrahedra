@@ -1,0 +1,10 @@
+ML5n115 with optimized space spaceopt_bloch_n115_k5.json: dim 115, nodes 115, degree 9
+P_5 in U: max residual 2.11e-13
+exactness on U x P_3: max relative error 3.11e-15
+unisolvence (orthonormal basis): sigma_min/sigma_max 3.145e-02, cond 3.180e+01
+face trace: dim 28, face nodes 28, rank of trace values at face nodes 28
+Bloch lambda_max*h^2 (periodic N=1, theta in {0,pi}^3): 8743.3
+N=1: dofs 528, lambda1 rel error 5.460e-03, lambda_max*h^2 8316.8
+N=2: dofs 3659, lambda1 rel error 8.079e-06 rate 9.40, lambda_max*h^2 8676.2
+   inverse iteration: eigen-residual 6.91e-12
+N=3: dofs 11764, lambda1 rel error 1.685e-07 rate 9.54

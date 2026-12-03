@@ -222,6 +222,26 @@ In every box, all non-structural barycentric coordinates are proven positive.
 
 Geevers 2019 and Mulder 2026 require the stiffness rule to be exact on P_{p−1}·∇U and spurious-free. For ML5n115, ∇U has degree ≤ 7, so the products have degree ≤ 11. Their symmetrization spans **27** invariant equations, exactly as many as all of P11. Unlike at degree 2–4, there is no saving over a general symmetric degree-11 rule. Any published positive-interior degree-11 tetrahedral rule therefore works (Jaśkowiec–Sukumar, or the Cubature Atlas, whose degree-11 PI record is 91 points), after checking spurious-freeness: ∇u = 0 at all points only for constant u ∈ U. A dedicated search would not beat those tables.
 
+## F10. The optimized 115-node element has a time step comparable to degree 4 (verified)
+
+The F9 procedure was applied to ML5n115 (`results/spaceopt_bloch_n115_k5.*`). This element has much more freedom: rank(P5 + lifts) is 90, and only 7 of the 35 interior bubble dimensions are forced, against 20 for the 123-node element. That leaves 107 lift parameters after 38 relations.
+
+**Verified (`results/verify_spaceopt_n115_k5.log`, nodal condition number 32):**
+- P5 in U: residual 2.1e-13.
+- Exactness on U·P3: relative error 3.1e-15.
+- Face trace: dimension 28 on 28 face nodes.
+
+| Element | Nodes | Bloch | N=2 λ_max·h² | λ1 error at N=1, 2, 3 | Rates |
+|---|---:|---:|---:|---|---|
+| ML5n115, original space | 115 | 8.56e4 | 7.71e4 | 3.63e-3, 5.19e-6, 1.09e-7 | 9.45, 9.54 |
+| **ML5n115, optimized** | 115 | **8.74e3** | **8.68e3** | 5.46e-3, 8.08e-6, 1.69e-7 | 9.40, 9.54 |
+| ML5n123, optimized (F9) | 123 | 1.79e4 | 1.87e4 | 4.55e-3, 6.82e-6, 1.43e-7 | 9.38, 9.52 |
+| ML4n60, good space (degree 4) | 60 | 8.26e3 | 7.40e3 | 5.23e-3, 1.25e-4, 5.86e-6 | 5.39, 7.55 |
+
+Relative to the original space, the stable time step is **3.0× larger**. It is 1.47× larger than the optimized 123-node element, with 8 fewer nodes, and within about 8% of the degree-4 element (√(8676/7403) ≈ 1.08). The error constant is about 55% larger than the original space's. At N=3 the error is 35× smaller than the degree-4 element's.
+
+The space is still floating-point coefficients, not a closed form.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
