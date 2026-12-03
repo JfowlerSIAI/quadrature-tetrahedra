@@ -386,7 +386,9 @@ class Setup:
             cols.append(np.concatenate([(rel @ Fj).ravel(), (relf @ Fj[:, self.face_idx]).ravel()]))
         Cm = np.array(cols).T  # (nrel*nm, nl)
         if Cm.size:
-            u, s_, vt = np.linalg.svd(Cm, full_matrices=True)
+            # only V is needed; with rows >= cols the thin SVD has the same (square) V and avoids an
+            # (nrows x nrows) U, which is ~21 GB at degree 6
+            u, s_, vt = np.linalg.svd(Cm, full_matrices=Cm.shape[0] < Cm.shape[1])
             rk = int((s_ > 1e-9 * max(s_[0], 1e-300)).sum())
             self.Nlift = vt[rk:].T  # (nl, nfree)
         else:

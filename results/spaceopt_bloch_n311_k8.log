@@ -1,0 +1,4 @@
+setup 1s: n=311, lift parameters 574; original space lambda_max*h^2 277680; start 277680
+step 0: lambda_max*h^2 277680 -> 277680 (|g| 0.00105, length 0.0003) 230s
+step 1: lambda_max*h^2 277680 -> 277680 (|g| 0.00186, length 0.3) 450s
+best lambda_max*h^2 (N=1 Bloch) 277680 (original 277680)

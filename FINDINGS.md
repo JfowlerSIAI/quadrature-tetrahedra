@@ -354,6 +354,13 @@ At an error of about 6e-5, ML6n311b is about 3× costlier than degree 5 and abou
 
 Files: `results/elements/ML6n311b*.json`, `results/p6_ML6n311b.jsonl`, `results/p6_ML6n311_anneal.json`.
 
+**Space optimization (F9 method) does not help degree 6.** Applied to ML6n311b with nodes and weights fixed:
+
+- **kmax = 9** (pool b·P_9): 2,093 parameters. Random admissible spaces start at 4.4e5 or worse, and the evolution strategy reached 3.39e5 after generation 0, still worse than the element's own space. The first run also crashed. Every worker's `Setup` did a full SVD of a 53,550 × 996 matrix and allocated a 21 GB U; `src/spaceopt.py` now uses the thin SVD, which gives the same V when rows ≥ cols.
+- **kmax = 8:** the interior is pinned to the original b·P_8, since the pool dimension equals the 165 interior nodes. That leaves the 574 face-lift corrections, starting from the original space (Bloch 2.78e5), with `src/p6_spaceopt.py` (FD gradient, Lanczos top eigenvalue, 0.5 s per evaluation). The gradient is about 1e-3, and neither the ES nor the line search finds any improvement.
+
+**Reason:** the top mode of ML6n311b is 72% on face nodes (orbits F#7, F6#8, F6#9), 10% on vertices, 9% on edges and only 8% interior. λ_max is set by the 46-dimensional face trace and the face node set. Interior and lift changes that preserve conformity cannot change either. A better degree-6 time step therefore needs a different face space, which means a new face level p2 or face-bubble design and a new node solve. Logs: `results/spaceopt_bloch_n311_k{8,9}.log`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
