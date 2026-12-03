@@ -1,0 +1,11 @@
+{
+ "source": "../results/p5_n115.jsonl",
+ "hiprec": "../results/elements/ML5n115-hiprec.json",
+ "radius": "1e-30",
+ "grid_bits": 300,
+ "krawczyk_inside": true,
+ "max_K_offset_over_r": 1.2652740521001311e-10,
+ "min_weight_lower": "122366637513225773210858789878579543719168328562668702318853/1000000000000000000000000000000000000000000000000000000000000000",
+ "coordinates_positive": true,
+ "frozen_columns": []
+}

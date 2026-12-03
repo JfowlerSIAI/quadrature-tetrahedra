@@ -200,9 +200,25 @@ The stable time step grows by √(40591/18665) ≈ **1.47**, at the cost of an e
 - A first attempt that let face corrections change the trace dimension broke conformity: dimension 31 on 30 face nodes, convergence rate 7. The relation constraints prevent this.
 - The optimized space is defined by floating-point coefficients (`space_rows_homog_D`). It is not yet a clean, closed-form space.
 
+## F10. Rigorous existence certificates for the degree-5 elements (proven)
+
+**Exactness, positivity, interiority (`src/certify.py`):** a Krawczyk test on the invariant exactness equations in exact rational interval arithmetic. Interval endpoints are rounded outward to a 2⁻³⁰⁰ grid; floats are used only to choose the preconditioner. The box is the 50-digit point from `hiprec.py` ± 1e-30 in every free unknown. For the 123-node family, the first edge parameter is held at its stored value.
+
+**Unisolvence (`src/certify_uni.py`):** with R an approximate inverse of V(y) taken exactly as rationals, ‖I − R·V(X)‖∞ < 1 over the interval generalized Vandermonde V(X) of the same box. This is proven for U and for the face trace on one face's nodes.
+
+| Element | K(X) ⊂ int X | max offset of K(X) from the centre, / r | Proven min weight | ‖I−RV‖ (U) | ‖I−RV‖ (face) |
+|---|---|---:|---:|---:|---:|
+| ML5n115 | yes | 1.3e-10 | ≥ 1.2237e-4 | 1.4e-9 | 2.1e-12 |
+| ML5n123-s27112 | yes | 5.9e-11 | ≥ 9.385e-5 | 4.3e-9 | 1.3e-11 |
+| ML5n123-s1944 | yes | 6.2e-11 | ≥ 7.721e-5 | 4.3e-9 | 1.6e-11 |
+
+In every box, all non-structural barycentric coordinates are proven positive.
+
+**Negative control:** with the centre shifted by 5e-30 in one parameter, so that the true solution lies outside the box, the test fails (offset 28 r).
+
+**Conclusion:** each element provably exists. There is a unique exact solution of the Geevers accuracy equations within 1e-30 of the stored digits, with strictly positive weights, interior nodes, and a nodal basis on both the element and the face trace. Certificates are in `results/elements/*-certificate.json`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
-- Finish the 1,500-start rerun for the remaining 45 tasks below 115 nodes.
-- Interval-arithmetic certificate, since the high-precision Newton polish is done.
 - A stiffness quadrature rule for the new element, as in Geevers 2019.

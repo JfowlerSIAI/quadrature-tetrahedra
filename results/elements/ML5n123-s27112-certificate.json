@@ -1,0 +1,13 @@
+{
+ "source": "../results/p5_U5578_pat1.jsonl",
+ "hiprec": "../results/elements/ML5n123-s27112-hiprec.json",
+ "radius": "1e-30",
+ "grid_bits": 300,
+ "krawczyk_inside": true,
+ "max_K_offset_over_r": 5.897229963222891e-11,
+ "min_weight_lower": "469245848178752051659373259763655427018405151258249478692743/5000000000000000000000000000000000000000000000000000000000000000",
+ "coordinates_positive": true,
+ "frozen_columns": [
+  0
+ ]
+}
