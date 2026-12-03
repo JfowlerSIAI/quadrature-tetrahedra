@@ -116,6 +116,37 @@ At degree 5, no single orbit swap of U(5,5,7,8) preserves the equation span (`re
 
 λ_max·h² on the N=1 mesh has a minimum of 2.85e4 at t = 0.4216, against 3.0e4 at s27112 and 6.5e3 for consistent mass. It blows up near t = 0.5. The curve is in `results/p5_family_s27112.json`. Node positions are therefore not the bottleneck for the time step; the space is (F5).
 
+## F7. A 115-node degree-5 element (verified exactness; numerical convergence)
+
+Stage 2 ran 313 tasks with 300 starts each (1,905 s on 22 workers). Exactly one task produced a valid element.
+
+**Space:** P5 + face orbits 4.1.1, 3.2.1, 3.3.1 + interior orbits 4.1.1.1, 4.2.1.1, 3.2.2.1, dimension 115. The face trace has dimension 28 (13 face-interior nodes per face).
+
+**Pattern:**
+
+| Part | Orbits | Nodes |
+|---|---|---:|
+| Vertices | V | 4 |
+| Edges | 2 × E | 24 |
+| Faces | F3 + 2 × F + F6 | 52 |
+| Interior | C + I4 + I6 + 2 × I12 | 35 |
+
+The system is square, with 24 unknowns and 24 equations. The interior nodes and weights are identical to those of the 123-node element; the files are `results/elements/ML5n115.json` and `results/p5_n115.jsonl`.
+
+**Checks:**
+- Exactness on the full U·P3: relative error 1.6e-15.
+- Unisolvence ratio 6.9e-8, against a random same-pattern median of 2.1e-9.
+- Face trace unisolvent; all weights positive, the smallest 1.22e-4 (×n = 0.014).
+- Smallest positive barycentric coordinate 0.063; nodes at least 0.10 apart.
+- 60-digit Newton converges quadratically: 2.8e-17, then 1.2e-29, then 1.5e-53.
+
+**Eigenvalue test (hp):** relative error 3.63e-3 at N=1 and 5.19e-6 at N=2, rate **9.45**. λ_max·h² at N=2 is 7.7e4, against 6.65e3 for consistent mass and 4.1e4 for the best 123-node solution.
+
+**Smaller node counts tried:**
+- 109 nodes, 5,000 starts: 3 distinct exact solutions, all with negative weights.
+- 113 nodes, two spaces with 5,000 starts each: 6 distinct exact solutions, all with negative weights.
+- 104–108 nodes: no exact solutions in 300 starts. A 1,500-start rerun of every task below 115 nodes is running.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
