@@ -72,6 +72,8 @@ The pattern has 25 unknowns for 24 equations, so the solutions form a one-parame
 
 The rates are consistent with the O(h^{2p}) = O(h^10) expected at degree 5. For s1944, λ_max·h² is lower than the degree-4 control's, so its time step is about 1.6× larger than that degree-4 element's. The N=3 runs were still pending when this was written.
 
+**High precision (`src/hiprec.py`):** with the first edge parameter frozen to make the system square, Newton in 60-digit decimal arithmetic converges quadratically from s1944: max residual 1.8e-17, then 8.7e-30, then 9.3e-55. This is strong evidence of an exact real solution; it is not an interval certificate. The 50-digit values are in `results/elements/ML5n123-s1944-hiprec.json`.
+
 **Novelty:** no degree-5 mass-lumped tetrahedron was found in the literature searched (see BACKGROUND.md). Cui et al. 2017, Mulder 2023 and Geevers' thesis have not been read in full, so this is not yet a novelty claim.
 
 ## Open
@@ -79,5 +81,5 @@ The rates are consistent with the O(h^{2p}) = O(h^10) expected at degree 5. For 
 - N=3 (and N=4 if memory allows) to confirm the rate.
 - Optimize along the one-parameter family: maximize CFL, i.e. minimize λ_max.
 - Spaces below 123 nodes with gap ≥ 0 and larger orbit subsets (stage-1 run in progress).
-- High-precision certification (Newton in extended precision, or interval arithmetic) for publication.
+- Interval-arithmetic certificate, since the high-precision Newton polish is done.
 - A stiffness quadrature rule for the new element, as in Geevers 2019.
