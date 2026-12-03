@@ -145,7 +145,10 @@ The system is square, with 24 unknowns and 24 equations. The interior nodes and 
 **Smaller node counts tried:**
 - 109 nodes, 5,000 starts: 3 distinct exact solutions, all with negative weights.
 - 113 nodes, two spaces with 5,000 starts each: 6 distinct exact solutions, all with negative weights.
-- 104–110 nodes: no exact solutions in 300 starts. A 1,500-start rerun (`results/p5_below115_stage2b_aborted.*`) was interrupted after 65 of 110 tasks (104: 5, 106: 23, 108: 8, 109: 20, 110: 9). It found no valid element; its only exact solutions were 4 at 109 nodes, all with negative weights. Tasks at 110–114 nodes are not finished.
+- 104–110 nodes: no exact solutions in 300 starts. A first 1,500-start rerun (`results/p5_below115_stage2b_aborted.*`) was stopped after 65 of 110 tasks so the faster solver could be used.
+- Complete rerun on the faster solver (`results/p5_below115_stage2b.*`): all 110 tasks from 104 to 113 nodes, 1,500 starts each, 204 s on 22 workers. **No valid element.** Exact solutions appear only at 109 nodes (4 tasks) and 113 nodes (4 tasks), and every one has a negative weight (31 rejections).
+
+  Best residual² by node count elsewhere: 104: 5e-5, 106: 5e-6, 108: 2e-6, 110: 4e-6, 111: 3e-9, 112: 2e-6. Under the stop rule these plateaus suggest no solutions; 111 nodes is the closest call. Within this family and search, **115 nodes is the smallest degree-5 element found**. That is not a nonexistence proof.
 
 ## Open
 
