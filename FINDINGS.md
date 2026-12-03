@@ -299,6 +299,10 @@ Searched with `src/pushrun.py` (fast solver, positivity penalty), results in `re
 
 The accuracy equations are solvable at degree 6 within this family, but no positive-weight element has been found. At about one exact hit per 5,000 starts, random starts are an inefficient way to explore the 4- to 6-dimensional solution families for positivity. A next step would be continuation along a family that maximizes the minimum weight, or other face and interior enrichments (stage 1 for degree 6).
 
+## F14. No new degree-5 elements between 123 and 140 nodes (numerical)
+
+Stage 1 over P5 + ≤3 face orbits (degrees 6–8) + ≤3 interior orbits (degrees 6–9), 123–140 nodes, gives 42,478 distinct spaces and 1,133 tasks with at least as many unknowns as equations (4,522 s). Stage 2 ran 300 starts per task (1,311 s, 12 workers) and found **no valid element**. Exact solutions appeared in only 3 tasks (two at 123 nodes, one at 133), all with negative weights. U(5,5,7,8) has more orbits than this family allows, so ML5n123 is not among these spaces. The search for a degree-5 element with a smaller λ_max through other node sets found nothing; improving the space (F9) remains the lever. Results: `results/p5_123_140_stage2*`, `results/p5_stage1_123_140*`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
