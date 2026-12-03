@@ -72,7 +72,7 @@ The reference-element matrices must be computed in high precision (`--hp`, 40-di
 |---|---:|---:|---:|---|---:|
 | ML4n60 (control) | 5.23e-3 | 1.25e-4 | 5.86e-6 | 5.39, 7.55 (theory 8) | 7.40e3 |
 | ML5n123-s1944 | 3.42e-3 | 5.35e-6 | 1.13e-7 | **9.32, 9.50** (theory 10) | 1.51e5 |
-| ML5n123-s27112 | 3.42e-3 | 5.20e-6 | pending | 9.36 | 4.06e4 |
+| ML5n123-s27112 | 3.42e-3 | 5.20e-6 | 1.10e-7 | **9.36, 9.51** | 4.06e4 |
 | Consistent mass, s1944 nodes, U(5,5,7,8) | 2.39e-3 | 4.62e-6 | | 9.02 | 6.78e3 |
 
 The rates match O(h^{2p}) = O(h^10) at degree 5.
