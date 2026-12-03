@@ -285,3 +285,45 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def bloch_lambda_max(X, W, Sl, thetas=None):
+    """Largest eigenvalue of M^-1 K(theta) over Bloch phases on the periodic N=1 Kuhn mesh.
+
+    Every node is interior, so this approximates lambda_max * h^2 of a large mesh.
+    thetas default: all 8 combinations of {0, pi} per axis."""
+    if thetas is None:
+        thetas = [np.array(t) * np.pi for t in np.ndindex(2, 2, 2)]
+    tets = kuhn_mesh(1)
+    keys, dofs, shifts = {}, [], []
+    for T in tets:
+        P = X @ T
+        canon = np.mod(np.round(P, 12), 1.0)
+        sh = np.round(P - canon).astype(int)
+        d = []
+        for c in canon:
+            k = tuple(np.round(c * 1e8).astype(np.int64))
+            if k not in keys:
+                keys[k] = len(keys)
+            d.append(keys[k])
+        dofs.append(np.array(d))
+        shifts.append(sh)
+    n = len(keys)
+    M = np.zeros(n)
+    Kes = []
+    for T, d in zip(tets, dofs):
+        B = (T[1:] - T[0]).T
+        detB = abs(np.linalg.det(B))
+        Bi = np.linalg.inv(B)
+        Kes.append(detB * np.einsum("ab,abij->ij", Bi @ Bi.T, Sl))
+        np.add.at(M, d, detB / 6.0 * W)
+    s = 1 / np.sqrt(M)
+    best = 0.0
+    for th in thetas:
+        K = np.zeros((n, n), dtype=complex)
+        for Ke, d, sh in zip(Kes, dofs, shifts):
+            ph = np.exp(1j * (sh @ th))
+            K[np.ix_(d, d)] += np.conj(ph)[:, None] * Ke * ph[None, :]
+        ev = np.linalg.eigvalsh(K * s[:, None] * s[None, :])
+        best = max(best, ev[-1])
+    return best
