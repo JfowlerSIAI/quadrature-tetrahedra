@@ -100,6 +100,12 @@ Accuracy is identical, but the stable time step is 7.3× larger with 2.2.2.1. Fo
 
 At degree 5, no single orbit swap of U(5,5,7,8) preserves the equation span (`results/scratch_spacevariants.py`). Broader space variants remain to be searched.
 
+## F6. Optimizing along the 123-node family gains little (numerical)
+
+`src/family_scan.py` traced the solution curve through s27112, stepping the first edge parameter and correcting with Newton. The curve stays valid for t ∈ [0.364, 0.500]. At t = 0.5 an edge node reaches the edge midpoint, and at the low end Newton fails.
+
+λ_max·h² on the N=1 mesh has a minimum of 2.85e4 at t = 0.4216, against 3.0e4 at s27112 and 6.5e3 for consistent mass. It blows up near t = 0.5. The curve is in `results/p5_family_s27112.json`. Node positions are therefore not the bottleneck for the time step; the space is (F5).
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
