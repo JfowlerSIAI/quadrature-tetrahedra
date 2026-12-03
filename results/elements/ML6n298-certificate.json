@@ -1,0 +1,20 @@
+{
+ "source": "../results/p6_ML6n298.jsonl",
+ "hiprec": "../results/elements/ML6n298-hiprec.json",
+ "radius": "1e-30",
+ "grid_bits": 300,
+ "krawczyk_inside": true,
+ "max_K_offset_over_r": 1.239960559769863e-07,
+ "min_weight_lower": "118331485612254572411560360863960116396710574892677586565777872473853/4000000000000000000000000000000000000000000000000000000000000000000000000",
+ "coordinates_positive": true,
+ "frozen_columns": [
+  0,
+  1,
+  2,
+  7,
+  11,
+  13,
+  18,
+  32
+ ]
+}

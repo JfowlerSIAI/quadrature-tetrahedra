@@ -361,6 +361,28 @@ Files: `results/elements/ML6n311b*.json`, `results/p6_ML6n311b.jsonl`, `results/
 
 **Reason:** the top mode of ML6n311b is 72% on face nodes (orbits F#7, F6#8, F6#9), 10% on vertices, 9% on edges and only 8% interior. λ_max is set by the 46-dimensional face trace and the face node set. Interior and lift changes that preserve conformity cannot change either. A better degree-6 time step therefore needs a different face space, which means a new face level p2 or face-bubble design and a new node solve. Logs: `results/spaceopt_bloch_n311_k{8,9}.log`.
 
+**A different face space: ML6n298 in U(6,6,10,11) (proven).** Since λ_max is set by the face space, I looked for positive solutions with p2 ≠ 9.
+
+1. **Fine LP push on all 78 saved exact degree-6 solutions** (`src/p6_lp_all.py`, radius 0.01): only ML6n311's solution 30 becomes positive. Near-misses: U(6,6,9,12) #0 −0.031 and #18 −0.040; U(6,6,10,11) #3 −0.036 and #5 −0.093.
+2. **Simulated annealing on the minimum margin** (`src/p6_anneal_margin.py`, 12 walkers each): 16 of 48 walks become positive, covering all four near-miss families. Fifteen of them were rejected only because an E-orbit parameter t > 1/2; that is the same point set as 1−t, so it needs canonicalizing, not rejection.
+3. **λ_max annealing** (`src/p6_anneal.py`, single-threaded BLAS; minutes instead of hours): best reference λ_max per family was 2.78e5 for U(6,6,10,11) #5, 1.65e6 for U(6,6,9,12) #0, 2.31e6 for #18, and 4.0e7 for U(6,6,10,11) #3. A longer run on #5 (12 × 1,600 steps) reached **2.52e5**, with all walkers between 2.52e5 and 2.70e5.
+
+**ML6n298** has pattern V, E2, 2E, 4F, 4F6, 3I4, 7I12, I24; 49 equations and 57 unknowns. It is proven:
+
+- **Krawczyk:** passes; minimum weight ≥ 2.958e-5; all coordinates > 0.
+- **Unisolvence:** U (≤ 2.2e-5) and the 54-dimensional face trace (≤ 2.0e-8).
+- **Independent checks:** exactness to 1.5e-15; unisolvence ratio 8.5e-12 (ML6n311b: 4.7e-13); minimum node distance 0.055.
+
+| Element | Nodes | Ref. λ_max | λ_max·h² (N=1) | λ1 error at N=1, 2 | Rate | Cost at ~5e-5 |
+|---|---:|---:|---:|---|---:|---:|
+| ML6n311b | 311 | 3.50e5 | 2.48e5 | 3.15e-5, 9.44e-8 | 8.38 | 4.8e9 (5.9e-5) |
+| **ML6n298** | 298 | **2.52e5** | **1.70e5** | 5.14e-5, 7.61e-8 | **9.40** | **3.9e9** (5.1e-5) |
+| ML5n123-s27112 | 123 | | 4.2e4 | | | 1.5e9 (6.6e-5) |
+
+The time step is 1.21× larger than ML6n311b's, with 13 fewer nodes, and the cost is about 20% lower. Degree 6 is still about 2.6× costlier than degree 5 at this error.
+
+Files: `results/elements/ML6n298*.json`, `results/p6_ML6n298.jsonl`, `results/p6_anneal_margin.*`, `results/p6_anneal_lmax_*`, `results/p6_lp_fine_all.*`, `results/cost_ML6n298.json`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
