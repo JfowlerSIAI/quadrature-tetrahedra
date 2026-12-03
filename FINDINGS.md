@@ -297,7 +297,11 @@ Searched with `src/pushrun.py` (fast solver, positivity penalty), results in `re
 | U(6,6,8,11) | 100,000 | **11 exact solutions, all with a negative weight** |
 | U(6,6,9,11) | 100,000 | **24 exact solutions, all with a negative weight** |
 
-The accuracy equations are solvable at degree 6 within this family, but no positive-weight element has been found. At about one exact hit per 5,000 starts, random starts are an inefficient way to explore the 4- to 6-dimensional solution families for positivity. A next step would be continuation along a family that maximizes the minimum weight, or other face and interior enrichments (stage 1 for degree 6).
+The accuracy equations are solvable at degree 6 within this family, but no positive-weight element has been found. At about one exact hit per 5,000 starts, random starts are an inefficient way to explore the 4- to 6-dimensional solution families for positivity. **Continuation toward positivity.** 14 exact solutions were collected with 60,000 more starts per space (`src/maxmin.py`). Each was then pushed along its solution family:
+- by projected ascent on a soft minimum of the margins, n·w and nonstructural barycentric coordinates;
+- then by a trust-region LP on the tangent space (`src/maxmin_lp.py`).
+
+Margins improved in some cases (for example −329 to −13, −3.4 to −0.27, −1.53 to −0.16), but every solution stalls at a negative local maximum of its worst margin. **No positive-weight degree-6 element.** Results: `results/p6_maxmin*_669{10,11}*.json`. Next: smaller and other spaces, found by removing orbits from the Mulder spaces (`src/downward.py`).
 
 ## F14. No new degree-5 elements between 123 and 140 nodes (numerical)
 
