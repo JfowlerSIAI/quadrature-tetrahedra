@@ -341,6 +341,17 @@ The resulting element **ML6n311b** is also proven:
 
 **Eigenvalue test (hp):** λ1 error 3.15e-5 at N=1 and 9.44e-8 at N=2, a rate of 8.38. λ_max·h² = 2.48e5 at N=1, against about 8.4e4 for ML5n115 and 8.2e3 for ML4. The time step is therefore about 1.7× smaller than ML5n115's.
 
+**Cost (F12 method, worst error over the 11 lowest modes):**
+
+| Element | N | Error | Cost |
+|---|---|---|---|
+| ML6n311b | 1 | 8.4e-3 | 2.9e8 |
+| ML6n311b | 2 | 5.9e-5 | 4.8e9 |
+| ML5n123-s27112 | 3 | 6.6e-5 | 1.5e9 |
+| ML4n60-space2221 | 4–5 | ~5e-5 (interpolated) | ~9e8 |
+
+At an error of about 6e-5, ML6n311b is about 3× costlier than degree 5 and about 5× costlier than degree 4. The observed rate of the worst mode between N=1 and N=2 is only 7.2. Extrapolating that rate to N=3 gives about 3e-6 at a cost of 2.5e10, still worse than ML5n123 at N=5 (6.3e-7 at 1.2e10). At this stage degree 6 is a proof of existence, not a practical gain. Making it worthwhile needs a smaller node count or a much smaller λ_max (space optimization as in F9). Results: `results/cost_ML6n311b.json`.
+
 Files: `results/elements/ML6n311b*.json`, `results/p6_ML6n311b.jsonl`, `results/p6_ML6n311_anneal.json`.
 
 ## Open
