@@ -140,16 +140,16 @@ The system is square, with 24 unknowns and 24 equations. The interior nodes and 
 - Smallest positive barycentric coordinate 0.063; nodes at least 0.10 apart.
 - 60-digit Newton converges quadratically: 2.8e-17, then 1.2e-29, then 1.5e-53.
 
-**Eigenvalue test (hp):** relative error 3.63e-3 at N=1 and 5.19e-6 at N=2, rate **9.45**. λ_max·h² at N=2 is 7.7e4, against 6.65e3 for consistent mass and 4.1e4 for the best 123-node solution.
+**Eigenvalue test (hp):** relative error 3.63e-3 at N=1, 5.19e-6 at N=2 and 1.09e-7 at N=3, rates **9.45 and 9.54**. λ_max·h² at N=2 is 7.7e4, against 6.65e3 for consistent mass and 4.1e4 for the best 123-node solution.
 
 **Smaller node counts tried:**
 - 109 nodes, 5,000 starts: 3 distinct exact solutions, all with negative weights.
 - 113 nodes, two spaces with 5,000 starts each: 6 distinct exact solutions, all with negative weights.
-- 104–108 nodes: no exact solutions in 300 starts. A 1,500-start rerun of every task below 115 nodes is running.
+- 104–110 nodes: no exact solutions in 300 starts. A 1,500-start rerun (`results/p5_below115_stage2b_aborted.*`) was interrupted after 65 of 110 tasks (104: 5, 106: 23, 108: 8, 109: 20, 110: 9). It found no valid element; its only exact solutions were 4 at 109 nodes, all with negative weights. Tasks at 110–114 nodes are not finished.
 
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
-- Spaces below 123 nodes with gap ≥ 0 and larger orbit subsets (stage-1 run in progress).
+- Finish the 1,500-start rerun for the remaining 45 tasks below 115 nodes.
 - Interval-arithmetic certificate, since the high-precision Newton polish is done.
 - A stiffness quadrature rule for the new element, as in Geevers 2019.

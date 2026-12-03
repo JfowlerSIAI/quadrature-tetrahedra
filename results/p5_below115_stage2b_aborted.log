@@ -1,0 +1,65 @@
+candidates: face 0 interior 0; subsets 1 x 1
+stage 1: 110 distinct spaces, 110 tasks, 3s
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:282: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:296: RuntimeWarning: overflow encountered in power
+  self._S[np.arange(len(self._E)), self.owner] = 1.0
+C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\fromnumeric.py:83: RuntimeWarning: overflow encountered in reduce
+  return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:303: RuntimeWarning: invalid value encountered in multiply
+  P[:, :, 0] = 1.0
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:306: RuntimeWarning: invalid value encountered in at
+  F = P[:, self._cols, self._E]               # (npts, nterms, n): x_i^e_i
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:128: RuntimeWarning: invalid value encountered in matmul
+  R = self.eqs.C @ M - self.eqs.rhs
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:136: RuntimeWarning: overflow encountered in multiply
+  J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:136: RuntimeWarning: overflow encountered in matmul
+  J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:136: RuntimeWarning: invalid value encountered in matmul
+  J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:136: RuntimeWarning: overflow encountered in matmul
+  J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+[50/110] 2026s
