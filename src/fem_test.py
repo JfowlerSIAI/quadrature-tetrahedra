@@ -75,6 +75,93 @@ def reference_matrices(space, X, W):
     return Sl
 
 
+def consistent_mass(space, X):
+    """Exact consistent mass matrix of the Lagrange basis on the reference element (volume 1/6)."""
+    basis = space.basis
+    n = len(basis)
+    C = np.linalg.solve(space.eval_basis(X), np.eye(n))
+    Mm = np.array([[float(simplex_integral(tuple(x + y for x, y in zip(a, b)), 3)) / 6.0
+                    for b in basis] for a in basis])
+    return C.T @ Mm @ C
+
+
+def reference_matrices_hp(space, X, W, digits=40, mass=False):
+    """Same as reference_matrices (and consistent_mass) but computed in decimal arithmetic,
+    so the Lagrange basis is not limited by the conditioning of the monomial Vandermonde."""
+    from decimal import Decimal, getcontext
+    getcontext().prec = digits
+    basis = space.basis
+    n = len(basis)
+    Xd = [[Decimal(repr(float(v))) for v in row] for row in X]
+
+    def pw(x, e):
+        return x ** e if e else Decimal(1)
+
+    V = [[_prod(pw(x[i], a[i]) for i in range(4)) for a in basis] for x in Xd]
+    # Gauss-Jordan inverse
+    M = [row[:] + [Decimal(int(i == j)) for j in range(n)] for i, row in enumerate(V)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[piv] = M[piv], M[c]
+        inv = 1 / M[c][c]
+        M[c] = [v * inv for v in M[c]]
+        for r in range(n):
+            if r != c and M[r][c]:
+                f = M[r][c]
+                Mc = M[c]
+                M[r] = [vr - f * vc for vr, vc in zip(M[r], Mc)]
+    C = [row[n:] for row in M]  # C = V^-1, phi_j = sum_k C[k][j] b_k
+
+    def dmono(alpha, a):
+        terms = []
+        if alpha[a]:
+            e = list(alpha)
+            e[a] -= 1
+            terms.append((alpha[a], tuple(e)))
+        if alpha[0]:
+            e = list(alpha)
+            e[0] -= 1
+            terms.append((-alpha[0], tuple(e)))
+        return terms
+
+    def integ(e):
+        f = simplex_integral(e, 3)
+        return Decimal(f.numerator) / Decimal(f.denominator) / 6
+
+    Cn = np.array([[float(0)] * n] * n, dtype=object)
+    for i in range(n):
+        for j in range(n):
+            Cn[i, j] = C[i][j]
+    Sl = np.zeros((3, 3, n, n))
+    for a in range(3):
+        for b in range(3):
+            S = np.empty((n, n), dtype=object)
+            for k in range(n):
+                dk = dmono(basis[k], a + 1)
+                for l in range(n):
+                    s = Decimal(0)
+                    for c1, e1 in dk:
+                        for c2, e2 in dmono(basis[l], b + 1):
+                            s += c1 * c2 * integ(tuple(x + y for x, y in zip(e1, e2)))
+                    S[k, l] = s
+            Sl[a, b] = (Cn.T.dot(S).dot(Cn)).astype(float)
+    Mc = None
+    if mass:
+        Mm = np.empty((n, n), dtype=object)
+        for k in range(n):
+            for l in range(n):
+                Mm[k, l] = integ(tuple(x + y for x, y in zip(basis[k], basis[l])))
+        Mc = (Cn.T.dot(Mm).dot(Cn)).astype(float)
+    return Sl, Mc
+
+
+def _prod(it):
+    r = None
+    for v in it:
+        r = v if r is None else r * v
+    return r
+
+
 def kuhn_mesh(N):
     tets = []
     h = 1.0 / N
@@ -93,7 +180,7 @@ def kuhn_mesh(N):
     return tets
 
 
-def assemble(N, X, W, Sl):
+def assemble(N, X, W, Sl, Mcons=None):
     tets = kuhn_mesh(N)
     keys = {}
     coords = []
@@ -115,7 +202,7 @@ def assemble(N, X, W, Sl):
     idx[interior] = np.arange(interior.sum())
     n = interior.sum()
     K = np.zeros((n, n))
-    M = np.zeros(n)
+    M = np.zeros(n) if Mcons is None else np.zeros((n, n))
     for T, dofs in zip(tets, elem_dofs):
         B = (T[1:] - T[0]).T
         detB = abs(np.linalg.det(B))
@@ -127,11 +214,20 @@ def assemble(N, X, W, Sl):
         m = loc >= 0
         li = loc[m]
         K[np.ix_(li, li)] += Ke[np.ix_(m, m)]
-        np.add.at(M, li, Me[m])
+        if Mcons is None:
+            np.add.at(M, li, Me[m])
+        else:
+            M[np.ix_(li, li)] += (detB * Mcons)[np.ix_(m, m)]
     return K, M, ndof
 
 
 def smallest_eig(K, M):
+    if M.ndim == 2:
+        L = np.linalg.cholesky(M)
+        Li = np.linalg.inv(L)
+        ev = np.linalg.eigvalsh(Li @ K @ Li.T)
+        smallest_eig.lmax = ev[-1]
+        return ev[0]
     s = 1.0 / np.sqrt(M)
     A = K * s[:, None] * s[None, :]
     if A.shape[0] <= 6000:
@@ -139,27 +235,34 @@ def smallest_eig(K, M):
         smallest_eig.lmax = ev[-1]
         return ev[0]
     smallest_eig.lmax = None
-    # inverse iteration with a dense Cholesky factor
-    L = np.linalg.cholesky(A)
+    # power iteration on A^-1 (explicit inverse, one O(n^3) factorization)
+    Ainv = np.linalg.inv(A)
     x = np.ones(A.shape[0])
-    lam = 0.0
-    for _ in range(60):
-        y = np.linalg.solve(L.T, np.linalg.solve(L, x))
-        nl = (x @ x) / (x @ y)
+    x /= np.linalg.norm(x)
+    for _ in range(200):
+        y = Ainv @ x
         x = y / np.linalg.norm(y)
-        if abs(nl - lam) < 1e-15 * nl:
-            break
-        lam = nl
-    return x @ A @ x
+    lam = x @ A @ x
+    res = np.linalg.norm(A @ x - lam * x)
+    print(f"   inverse iteration: eigen-residual {res:.2e}")
+    return lam
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("element")
     ap.add_argument("--N", type=str, default="1,2")
+    ap.add_argument("--mass", choices=["lumped", "consistent"], default="lumped")
+    ap.add_argument("--hp", action="store_true", help="reference matrices in 40-digit decimal arithmetic")
     a = ap.parse_args()
     e, space, X, W = load_element(a.element)
-    Sl = reference_matrices(space, X, W)
+    if a.hp:
+        Sl, Mc = reference_matrices_hp(space, X, W, mass=(a.mass == "consistent"))
+        Sl_f = reference_matrices(space, X, W)
+        print(f"max |Sl(hp) - Sl(float)| / max|Sl| = {np.abs(Sl - Sl_f).max() / np.abs(Sl).max():.2e}")
+    else:
+        Sl = reference_matrices(space, X, W)
+        Mc = consistent_mass(space, X) if a.mass == "consistent" else None
     # CFL proxy on the reference element (unit right tetrahedron, no BCs)
     Kref = np.einsum("ab,abij->ij", np.eye(3), Sl)
     Mref = W / 6.0
@@ -169,7 +272,7 @@ def main():
     exact = 3 * np.pi ** 2
     prev = None
     for N in [int(x) for x in a.N.split(",")]:
-        K, M, ndof = assemble(N, X, W, Sl)
+        K, M, ndof = assemble(N, X, W, Sl, Mc if a.mass == "consistent" else None)
         lam = smallest_eig(K, M)
         err = abs(lam - exact) / exact
         rate = "" if prev is None else f" rate {np.log(prev[1] / err) / np.log(N / prev[0]):.2f}"

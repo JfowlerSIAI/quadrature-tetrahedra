@@ -62,24 +62,47 @@ The pattern has 25 unknowns for 24 equations, so the solutions form a one-parame
 - Face trace: unisolvent on the 30 face nodes.
 - Every weight positive; the smallest barycentric coordinate is 0.063 and 0.037.
 
-**Eigenvalue test (`src/fem_test.py`):** Laplacian on the unit cube with Dirichlet conditions, Kuhn mesh, exact stiffness, lumped mass. The degree-4 control converges at rates 5.37 and then 7.51 (theory 8).
+**More solutions:** 20,000 further starts gave 125 exact and 20 more valid solutions, 21 distinct valid ones in total. They are ranked by the time-step measure in `results/p5_U5578_cfl_N1.json`. The best is s27112.
 
-| Element | N=1 rel. error | N=2 rel. error | Rate | λ_max·h² at N=2 |
-|---|---:|---:|---:|---:|
-| ML4n60 control | 5.2e-3 | 1.3e-4 | 5.37 | 3.98e5 |
-| ML5n123-s1944 | 3.4e-3 | 5.7e-6 | **9.22** | **1.51e5** |
-| ML5n123-s2434 | 3.4e-3 | 5.3e-6 | **9.33** | 1.27e6 |
+**Eigenvalue test (`src/fem_test.py --hp`):** Laplacian on the unit cube with Dirichlet conditions, Kuhn mesh with N³ cubes, exact stiffness, lumped mass, exact λ1 = 3π².
 
-The rates are consistent with the O(h^{2p}) = O(h^10) expected at degree 5. For s1944, λ_max·h² is lower than the degree-4 control's, so its time step is about 1.6× larger than that degree-4 element's. The N=3 runs were still pending when this was written.
+The reference-element matrices must be computed in high precision (`--hp`, 40-digit decimal). In float64 the monomial Vandermonde (cond ≈ 1e8) leaves a relative error of about 1e-8 in the matrices. That error put a false floor at about 1e-6 in the N=3 eigenvalue: the float runs showed rate 3.2, falsely suggesting lost accuracy. The DOF counts were checked to match the mesh exactly, and the eigen-residual is 4e-11.
 
-**High precision (`src/hiprec.py`):** with the first edge parameter frozen to make the system square, Newton in 60-digit decimal arithmetic converges quadratically from s1944: max residual 1.8e-17, then 8.7e-30, then 9.3e-55. This is strong evidence of an exact real solution; it is not an interval certificate. The 50-digit values are in `results/elements/ML5n123-s1944-hiprec.json`.
+| Element | N=1 rel. error | N=2 | N=3 | Rates | λ_max·h² (N=2) |
+|---|---:|---:|---:|---|---:|
+| ML4n60 (control) | 5.23e-3 | 1.25e-4 | 5.86e-6 | 5.39, 7.55 (theory 8) | 7.40e3 |
+| ML5n123-s1944 | 3.42e-3 | 5.35e-6 | 1.13e-7 | **9.32, 9.50** (theory 10) | 1.51e5 |
+| ML5n123-s27112 | 3.42e-3 | 5.20e-6 | pending | 9.36 | 4.06e4 |
+| Consistent mass, s1944 nodes, U(5,5,7,8) | 2.39e-3 | 4.62e-6 | | 9.02 | 6.78e3 |
+
+The rates match O(h^{2p}) = O(h^10) at degree 5.
+
+The time step is not yet competitive. The best degree-5 solution has λ_max·h² about 6× that of consistent mass, and about 5× that of ML4n60 with its better space (F5).
+
+**High precision (`src/hiprec.py`):** with the first edge parameter frozen to make the system square, Newton in 60-digit decimal arithmetic converges quadratically:
+- from s1944: max residual 1.8e-17, then 8.7e-30, then 9.3e-55;
+- from s27112: 7.1e-18, then 6.0e-30, then 4.4e-55.
+
+This is strong evidence of an exact real solution; it is not an interval certificate. The 50-digit values are in `results/elements/ML5n123-*-hiprec.json`.
 
 **Novelty:** no degree-5 mass-lumped tetrahedron was found in the literature searched (see BACKGROUND.md). Cui et al. 2017, Mulder 2023 and Geevers' thesis have not been read in full, so this is not yet a novelty claim.
 
+## F5. The choice of space changes the time step by 50× at fixed nodes (verified)
+
+For ML4n60, two spaces give identical invariant accuracy equations, so they admit the same single valid node and weight set: 3000 starts gave 49 valid hits, all the same solution. The two spaces are P4 + face orbits + interior orbit **4.1.1.1** and the same with interior orbit **2.2.2.1**. Their stiffness matrices differ:
+
+| Interior orbit | λ_max·h² (N=2) | λ_max·h² (N=3) | λ1 rel. error at N=1, 2, 3 |
+|---|---:|---:|---|
+| 4.1.1.1 | 3.98e5 | 4.23e5 | 5.2e-3, 1.3e-4, 5.9e-6 |
+| 2.2.2.1 | 7.40e3 | 7.88e3 | 5.2e-3, 1.3e-4, 5.9e-6 |
+
+Accuracy is identical, but the stable time step is 7.3× larger with 2.2.2.1. For calibration, ML2n15 and ML3n32 have λ_max below consistent mass (157.8 against 721.6, and 486.9 against 1415.7), as a good lumped element should. The space is therefore a design variable alongside the nodes.
+
+At degree 5, no single orbit swap of U(5,5,7,8) preserves the equation span (`results/scratch_spacevariants.py`). Broader space variants remain to be searched.
+
 ## Open
 
-- N=3 (and N=4 if memory allows) to confirm the rate.
-- Optimize along the one-parameter family: maximize CFL, i.e. minimize λ_max.
+- Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
 - Spaces below 123 nodes with gap ≥ 0 and larger orbit subsets (stage-1 run in progress).
 - Interval-arithmetic certificate, since the high-precision Newton polish is done.
 - A stiffness quadrature rule for the new element, as in Geevers 2019.

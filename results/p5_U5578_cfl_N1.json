@@ -1,0 +1,149 @@
+[
+ {
+  "seed": 27112,
+  "lambda_max_h2": 30051.779127476482,
+  "lambda1_rel_err": 0.003416959271891423,
+  "min_weight_times_n": 0.011543447865194912,
+  "unisolvence": 2.0347606395351938e-08
+ },
+ {
+  "seed": 29940,
+  "lambda_max_h2": 30734.317217424523,
+  "lambda1_rel_err": 0.003420429401123753,
+  "min_weight_times_n": 0.011806985491367153,
+  "unisolvence": 2.0390834006382635e-08
+ },
+ {
+  "seed": 15198,
+  "lambda_max_h2": 39052.738252584924,
+  "lambda1_rel_err": 0.003440423011221333,
+  "min_weight_times_n": 0.01210131753919653,
+  "unisolvence": 2.02443753603984e-08
+ },
+ {
+  "seed": 25752,
+  "lambda_max_h2": 52215.752261006775,
+  "lambda1_rel_err": 0.0034541881883071654,
+  "min_weight_times_n": 0.013519538021665733,
+  "unisolvence": 2.0135540260995625e-08
+ },
+ {
+  "seed": 15725,
+  "lambda_max_h2": 73854.45117749127,
+  "lambda1_rel_err": 0.003462886093268767,
+  "min_weight_times_n": 0.014170443261050783,
+  "unisolvence": 1.9919026675832034e-08
+ },
+ {
+  "seed": 26887,
+  "lambda_max_h2": 77862.63320258299,
+  "lambda1_rel_err": 0.003463996761005501,
+  "min_weight_times_n": 0.014234134132160315,
+  "unisolvence": 1.9886230073951814e-08
+ },
+ {
+  "seed": 21430,
+  "lambda_max_h2": 81087.04989387776,
+  "lambda1_rel_err": 0.003433053937070222,
+  "min_weight_times_n": 0.008903408062595814,
+  "unisolvence": 1.746481326652174e-08
+ },
+ {
+  "seed": 16045,
+  "lambda_max_h2": 92744.99036744957,
+  "lambda1_rel_err": 0.003435667661981391,
+  "min_weight_times_n": 0.009328459544493522,
+  "unisolvence": 1.745127143789297e-08
+ },
+ {
+  "seed": 20972,
+  "lambda_max_h2": 99326.57562502903,
+  "lambda1_rel_err": 0.003436431474175186,
+  "min_weight_times_n": 0.009472149660104153,
+  "unisolvence": 1.7430618326658368e-08
+ },
+ {
+  "seed": 22840,
+  "lambda_max_h2": 99849.79628137185,
+  "lambda1_rel_err": 0.003436167734813212,
+  "min_weight_times_n": 0.009482289859916728,
+  "unisolvence": 1.7428767382675935e-08
+ },
+ {
+  "seed": 1944,
+  "lambda_max_h2": 123478.93338645643,
+  "lambda1_rel_err": 0.0034233173677925763,
+  "min_weight_times_n": 0.009497251772821513,
+  "unisolvence": 1.6033421161258497e-08
+ },
+ {
+  "seed": 11635,
+  "lambda_max_h2": 129387.09617841072,
+  "lambda1_rel_err": 0.0034377187428284864,
+  "min_weight_times_n": 0.009850566073483061,
+  "unisolvence": 1.7276052036256777e-08
+ },
+ {
+  "seed": 19364,
+  "lambda_max_h2": 129888.92859591993,
+  "lambda1_rel_err": 0.003438184706736679,
+  "min_weight_times_n": 0.009854323831021153,
+  "unisolvence": 1.7272716835440405e-08
+ },
+ {
+  "seed": 25125,
+  "lambda_max_h2": 129902.8658699819,
+  "lambda1_rel_err": 0.0034380006493359458,
+  "min_weight_times_n": 0.00985442732941976,
+  "unisolvence": 1.7272623916543814e-08
+ },
+ {
+  "seed": 10504,
+  "lambda_max_h2": 132093.1419270946,
+  "lambda1_rel_err": 0.003438106997550072,
+  "min_weight_times_n": 0.009870127666312808,
+  "unisolvence": 1.7257829175333563e-08
+ },
+ {
+  "seed": 16666,
+  "lambda_max_h2": 133025.02542310394,
+  "lambda1_rel_err": 0.0034382707810670134,
+  "min_weight_times_n": 0.009876476691850792,
+  "unisolvence": 1.7251421837444427e-08
+ },
+ {
+  "seed": 18483,
+  "lambda_max_h2": 371659.53131788527,
+  "lambda1_rel_err": 0.003395035559799536,
+  "min_weight_times_n": 0.009689224007766499,
+  "unisolvence": 1.2966429858202057e-08
+ },
+ {
+  "seed": 24028,
+  "lambda_max_h2": 758915.9224093477,
+  "lambda1_rel_err": 0.003440876433597956,
+  "min_weight_times_n": 0.005143410917087674,
+  "unisolvence": 1.3727650710329984e-08
+ },
+ {
+  "seed": 29179,
+  "lambda_max_h2": 762055.0557464696,
+  "lambda1_rel_err": 0.003440438568599046,
+  "min_weight_times_n": 0.005138476039382328,
+  "unisolvence": 1.3718370371864134e-08
+ },
+ {
+  "seed": 29909,
+  "lambda_max_h2": 838272.1941163586,
+  "lambda1_rel_err": 0.003440703245401955,
+  "min_weight_times_n": 0.005047611321158333,
+  "unisolvence": 1.3505676970665348e-08
+ },
+ {
+  "seed": 2434,
+  "lambda_max_h2": 927773.0499605848,
+  "lambda1_rel_err": 0.0034405560363413926,
+  "min_weight_times_n": 0.004996425071339258,
+  "unisolvence": 1.3282505031915837e-08
+ }
+]
