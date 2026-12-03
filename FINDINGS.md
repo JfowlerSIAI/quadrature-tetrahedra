@@ -162,7 +162,7 @@ Mulder 2023 Thm 1: unisolvence holds iff each sub-simplex block of the Vandermon
 
 Re-applied to past runs: 5 of 313 stage-2 tasks below 123 nodes are dropped (all 121-node patterns with I24 in place of F6; none had solutions). All 110 tasks below 115 nodes pass, so the negative results there stand. ML5n123 and ML5n115 are still accepted, each as the only pattern of its space.
 
-## F8. Optimizing the space gives a 1.47x larger time step at degree 5 (verified)
+## F9. Optimizing the space gives a 1.47x larger time step at degree 5 (verified)
 
 The nodes and weights of ML5n123-s27112 are kept fixed. With them fixed, exactness Q(u q) = ∫u q for all q ∈ P3 is linear in u, so the space U is redesigned (`src/spaceopt.py`).
 
