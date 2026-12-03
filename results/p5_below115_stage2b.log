@@ -1,0 +1,5 @@
+candidates: face 0 interior 0; subsets 1 x 1
+stage 1: 110 distinct spaces, 110 tasks, 4s
+[50/110] 121s
+[100/110] 204s
+done
