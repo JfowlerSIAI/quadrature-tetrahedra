@@ -130,7 +130,7 @@ def run_task(task):
     rng = np.random.default_rng(task["seed"])
     t0 = time.time()
     prob, sols, best = search_pattern(space, eqs, task["pattern"], ot_by_name, task["starts"], rng,
-                                      task["iters"])
+                                      task["iters"], penalty_delta=task.get("penalty", 1e-4))
     sols = dedupe(sols)
     task = dict(task)
     task.update({"best_residual2": float(best), "n_solutions": len(sols),

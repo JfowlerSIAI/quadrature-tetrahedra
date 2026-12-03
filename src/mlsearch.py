@@ -309,20 +309,17 @@ def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300, penalty_
     reasons = {}
     for s in range(starts):
         z0 = prob.random_start(rng)
-        z, f = lm(prob, z0, iters=iters)
-        if penalty_delta > 0 and prob.nunk > prob.neq and f < 1e-20:
+        # variable projection over node parameters, then a full polish
+        t, _ = lm(VarPro(prob), z0[:prob.np], iters=iters)
+        z, f = lm(prob, full_from_varpro(prob, t), iters=100)
+        if penalty_delta > 0 and prob.nunk > prob.neq and f < 1e-24:
             # move along the solution family towards strict feasibility
             ok, _ = prob.valid(z)
             if not ok:
-                z2, _ = lm(Penalized(prob, penalty_delta), z, iters=iters)
-                z3, f3 = lm(prob, z2, iters=50)
+                z2, _ = lm(Penalized(prob, penalty_delta), z, iters=800)
+                z3, f3 = lm(prob, z2, iters=100)
                 if f3 < 1e-24:
                     z, f = z3, f3
-        elif penalty_delta > 0 and f >= 1e-20:
-            z2, _ = lm(Penalized(prob, penalty_delta), z0, iters=iters)
-            z3, f3 = lm(prob, z2, iters=100)
-            if f3 < f:
-                z, f = z3, f3
         best = min(best, f)
         if f > 1e-24:
             continue
@@ -332,7 +329,7 @@ def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300, penalty_
             continue
         nodes, W = prob.nodes(z)
         u = unisolvence(space, nodes)
-        if u < 1e-10:
+        if u < 1e-13:
             reasons["unisolvence"] = reasons.get("unisolvence", 0) + 1
             continue
         ts, w = prob.split(z)
