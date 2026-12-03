@@ -301,7 +301,9 @@ The accuracy equations are solvable at degree 6 within this family, but no posit
 - by projected ascent on a soft minimum of the margins, n·w and nonstructural barycentric coordinates;
 - then by a trust-region LP on the tangent space (`src/maxmin_lp.py`).
 
-Margins improved in some cases (for example −329 to −13, −3.4 to −0.27, −1.53 to −0.16), but every solution stalls at a negative local maximum of its worst margin. **No positive-weight degree-6 element.** Results: `results/p6_maxmin*_669{10,11}*.json`. Next: smaller and other spaces, found by removing orbits from the Mulder spaces (`src/downward.py`).
+Margins improved in some cases (for example −329 to −13, −3.4 to −0.27, −1.53 to −0.16), but every solution stalls at a negative local maximum of its worst margin. **No positive-weight degree-6 element.** Results: `results/p6_maxmin*_669{10,11}*.json`. **Smaller spaces by removing monomial orbits (`src/downward.py`): degenerate.** Removing arbitrary orbits from four degree-6 Mulder spaces gave 4,133 candidates but only 8 distinct spaces; removing top-degree orbits gave 34,336 candidates but only 6. The face level of U(pm) contains support-4 monomials of degree p2, and these, multiplied by (Σx)^k = 1, regenerate most interior functions. A single removed orbit is almost always still in the span. Smaller spaces must instead be built from admissible bubble multipliers, as in F9. The one new space found is a 229-node variant with gap +2.
+
+**Larger spaces:** U(6,6,8,12) (283 nodes, gap +7), U(6,6,10,11) (298, +8), U(6,6,9,12) (311, +9), U(6,6,11,11) (334, +10) and U(6,6,10,12) (343, +11). Collection plus continuation is running on the first three.
 
 ## F14. No new degree-5 elements between 123 and 140 nodes (numerical)
 
