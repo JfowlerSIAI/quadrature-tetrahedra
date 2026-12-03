@@ -328,6 +328,21 @@ As far as the prior-art check in BACKGROUND.md goes, this is the first degree-6 
 
 Files: `results/elements/ML6n311{,-hiprec,-certificate,-unisolvence-certificate}.json`.
 
+**Follow-up: λ_max along the family (ML6n311b).** The top eigenvector of the first point sits on a face orbit (F6) close to the edges, next to a light edge orbit. Widening all margins does not control λ_max: it swung between 2.6e6 and 1.7e11 while the minimum margin barely moved.
+
+- **Gradient descent** in the 9-dimensional tangent space (`src/p6_lmax.py`, margins ≥ 0.005) stalls at 1.04e8. The top eigenvalues come in near-degenerate pairs, so λ_max is non-smooth.
+- **Simulated annealing** (`src/p6_anneal.py`, 12 walkers × 800 steps) reached a reference λ_max of **3.5e5**, a 12,000× reduction.
+
+The resulting element **ML6n311b** is also proven:
+
+- **Krawczyk:** passes; minimum weight ≥ 2.522e-5; all coordinates > 0.
+- **Unisolvence:** proven for U (≤ 4.5e-4) and for the face trace (≤ 3.4e-9).
+- **Nodes:** minimum barycentric coordinate 0.023; minimum node distance 0.044.
+
+**Eigenvalue test (hp):** λ1 error 3.15e-5 at N=1 and 9.44e-8 at N=2, a rate of 8.38. λ_max·h² = 2.48e5 at N=1, against about 8.4e4 for ML5n115 and 8.2e3 for ML4. The time step is therefore about 1.7× smaller than ML5n115's.
+
+Files: `results/elements/ML6n311b*.json`, `results/p6_ML6n311b.jsonl`, `results/p6_ML6n311_anneal.json`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
