@@ -1,0 +1,52 @@
+[
+ {
+  "element": "ML4n60-space2221",
+  "N": 2,
+  "dofs": 1713,
+  "rel_error": 0.008335621361834097,
+  "modes": 11,
+  "lambda_max": 29611.91318523237,
+  "work_per_step": 172800,
+  "cost": 29735618.20115615
+ },
+ {
+  "element": "ML4n60-space2221",
+  "N": 3,
+  "dofs": 5437,
+  "rel_error": 0.0009160067462113419,
+  "modes": 11,
+  "lambda_max": 70890.19375242661,
+  "work_per_step": 583200,
+  "cost": 155278238.95546132
+ },
+ {
+  "element": "ML4n60-space2221",
+  "N": 4,
+  "dofs": 12497,
+  "rel_error": 0.00011832956857456042,
+  "modes": 11,
+  "lambda_max": 129470.90603166078,
+  "work_per_step": 1382400,
+  "cost": 497416077.82687044
+ },
+ {
+  "element": "ML4n60-space2221",
+  "N": 5,
+  "dofs": 23961,
+  "rel_error": 2.220227146095212e-05,
+  "modes": 11,
+  "lambda_max": 205136.18104917475,
+  "work_per_step": 2700000,
+  "cost": 1222882970.626578
+ },
+ {
+  "element": "ML4n60-space2221",
+  "N": 6,
+  "dofs": 40897,
+  "rel_error": 5.535051784977298e-06,
+  "modes": 11,
+  "lambda_max": 297768.3971930706,
+  "work_per_step": 4665600,
+  "cost": 2545932024.2868
+ }
+]

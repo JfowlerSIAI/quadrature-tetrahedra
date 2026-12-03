@@ -242,6 +242,35 @@ Relative to the original space, the stable time step is **3.0× larger**. It is 
 
 The space is still floating-point coefficients, not a closed form.
 
+## F12. Cost at equal accuracy: degree 5 does not yet beat degree 4 (numerical)
+
+`src/cost_compare.py` measures the worst relative error over the 11 lowest Dirichlet eigenvalues of the unit cube (up to mode (2,2,2), λ = 12π², index-matched). Matrices are sparse and the reference matrices are computed in high precision. The cost model for explicit time stepping to a fixed time is (#elements × nodes²) × √λ_max. λ_max·h² is flat in N for every element (ML3 about 500, ML4 about 8.2e3, ML5n123 about 4.2e4, ML5n115 about 8.4e4), so these meshes are in the asymptotic regime.
+
+| Element | N | DOFs | Max error | Cost |
+|---|---:|---:|---:|---:|
+| ML3n32 | 6 | 17,659 | 2.4e-4 | 1.8e8 |
+| ML3n32 | 8 | 40,969 | 4.3e-5 | 5.7e8 |
+| ML4n60 (2.2.2.1 space) | 4 | 12,497 | 1.2e-4 | 5.0e8 |
+| ML4n60 | 5 | 23,961 | 2.2e-5 | 1.2e9 |
+| ML4n60 | 6 | 40,897 | 5.5e-6 | 2.6e9 |
+| ML5n123-s27112 | 3 | 12,520 | 6.6e-5 | 1.5e9 |
+| ML5n123-s27112 | 4 | 28,941 | 5.1e-6 | 4.8e9 |
+| ML5n123-s27112 | 5 | 55,676 | 6.3e-7 | 1.2e10 |
+| ML5n115 | 5 | 52,376 | 6.2e-7 | 1.4e10 |
+
+Observed cost ∝ error^−0.53 for degree 4 and error^−0.43 for degree 5; the theory for this cost model is error^−4/(2p): 0.5 and 0.4.
+
+| At error | Degree 4 | Degree 5 | Degree-5 cost / degree-4 cost |
+|---|---:|---:|---:|
+| 5e-6 | 2.6e9 | 4.8e9 | about 1.8× |
+| 1e-6 | about 6.3e9 | about 9.6e9 | about 1.5× |
+
+Extrapolating, degree 5 breaks even near an error of 1e-8 with the s27112 space. With the 1.47× larger time step from the optimized space (F9) it breaks even near 1e-6. ML5n115 has fewer nodes but costs more than ML5n123, because its λ_max is twice as large.
+
+As a check against the literature, degree 3 is cheaper than degree 4 at moderate accuracy (about 5.7e8 against about 9e8 at an error of 4e-5), as Geevers et al. reported.
+
+**Consequence:** the practical value of the degree-5 elements depends on improving λ_max, through the space (F9) or other patterns, and on applications that need errors of 1e-6 or below. Results: `results/cost_ML{3,4,5}.json`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
