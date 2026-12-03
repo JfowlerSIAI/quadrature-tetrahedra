@@ -309,6 +309,25 @@ Margins improved in some cases (for example −329 to −13, −3.4 to −0.27, 
 
 Stage 1 over P5 + ≤3 face orbits (degrees 6–8) + ≤3 interior orbits (degrees 6–9), 123–140 nodes, gives 42,478 distinct spaces and 1,133 tasks with at least as many unknowns as equations (4,522 s). Stage 2 ran 300 starts per task (1,311 s, 12 workers) and found **no valid element**. Exact solutions appeared in only 3 tasks (two at 123 nodes, one at 133), all with negative weights. U(5,5,7,8) has more orbits than this family allows, so ML5n123 is not among these spaces. The search for a degree-5 element with a smaller λ_max through other node sets found nothing; improving the space (F9) remains the lever. Results: `results/p5_123_140_stage2*`, `results/p5_stage1_123_140*`.
 
+## F15. A degree-6 mass-lumped tetrahedron with 311 nodes (proven existence and unisolvence)
+
+**ML6n311** is in Mulder's U(6,6,9,12), with pattern V, E2, 2E, F3, 3F, 3F6, C, 2I4, 2I6, 8I12, 2I24. It has 54 invariant equations and 63 unknowns, so the solution family is 9-dimensional.
+
+**How it was found.** `src/maxmin.py` (seed0 950000, solution 30) gave an exact solution whose only negative margin was the vertex weight, at about −6e-6. `maxmin_lp.lp_push` with a trust radius of 0.01 then reached a minimum margin of +0.0077. The default radius of 0.05 had stalled.
+
+**Checks:**
+
+- **Independent** (`verify.py`, `results/p6_ML6n311.jsonl` seed 30): exactness on U⊗P_4 to 1.6e-15; minimum weight 2.46e-5; minimum barycentric coordinate 0.016; minimum node distance 0.029.
+- **Rigorous** (`hiprec.py`, `certify.py`, `certify_uni.py`): Krawczyk passes with radius 1e-30 and 9 frozen parameters. The minimum weight is proven ≥ 2.463e-5 and all non-structural coordinates are proven > 0. Unisolvence is proven for U (‖I−RV‖∞ ≤ 9.5e-3) and for the 46-dimensional face trace (≤ 1.8e-8).
+
+**Eigenvalue test (hp):** λ1 relative error 4.99e-5 at N=1 and 9.89e-8 at N=2, a rate of 8.98.
+
+**Time step:** this first point is unusable, with reference λ_max = 4.3e9 and λ_max·h² = 3.8e9 at N=1. Moving along the family to widen the margins (`src/p6_widen.py`) lowers it quickly, to 2.6e6 after 50 LP steps. See the follow-up below.
+
+As far as the prior-art check in BACKGROUND.md goes, this is the first degree-6 mass-lumped tetrahedron; published 3D elements stop at degree 4.
+
+Files: `results/elements/ML6n311{,-hiprec,-certificate,-unisolvence-certificate}.json`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
