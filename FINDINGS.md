@@ -39,6 +39,16 @@ Mulder's U(5,5,p2,p3) family:
 
 This plausibly explains why earlier hand searches stopped at degree 4.
 
+**Larger sweep** (`results/p5_stage1_big*`, 3,814 s on 22 workers): P5 + ≤3 face orbits (degrees 6–8) + ≤3 interior orbits (degrees 6–9), below 123 nodes. It gives 89,719 distinct spaces, 80,157 with character-compatible patterns.
+
+| Best unknowns − equations | Spaces |
+|---:|---:|
+| +1 | 32 |
+| 0 | 276 |
+| −1 | 1,253 |
+
+The smallest spaces with a gap of at least 0 have **104 nodes**: face count 12 per face (a 27-node face trace), interior 28, 24 equations and 24 unknowns, pattern V, 2E, 4F, 4I4, I12. Stage 2 runs the solver on these 313 tasks.
+
 ## F4. A degree-5 mass-lumped tetrahedron with 123 nodes (verified exactness; numerical convergence)
 
 **Space:** U(5,5,7,8) = P5 + face bubbles x0x1x2·P4 + interior bubbles x0x1x2x3·P4. The face trace is the 30-node degree-5 triangle space.

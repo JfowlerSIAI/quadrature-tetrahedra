@@ -156,6 +156,8 @@ def main():
     ap.add_argument("--max-extra-unknowns", type=int, default=6,
                     help="skip patterns with more than this many unknowns beyond the equation count")
     ap.add_argument("--stage1-only", action="store_true")
+    ap.add_argument("--from-spaces", type=str,
+                    help="skip stage-1 enumeration: re-analyse the spaces with best_gap >= 0 in this *_spaces.jsonl")
     ap.add_argument("--out", type=str, required=True)
     a = ap.parse_args()
 
@@ -177,9 +179,14 @@ def main():
     seen = set()
     tasks = []
     nspaces = 0
-    spaces_out = open(a.out.replace(".jsonl", "") + "_spaces.jsonl", "w")
+    spaces_out = open(a.out.replace(".jsonl", "") + "_spaces.jsonl", "w", encoding="utf-8")
     seed = a.seed
-    jobs = [(fmt(list(F) + list(I)), a.max_nodes, a.max_extra_unknowns) for F in face_sets for I in int_sets]
+    if a.from_spaces:
+        prev = [json.loads(l) for l in open(a.from_spaces, encoding="utf-8")]
+        jobs = [(r["extras"], a.max_nodes, a.max_extra_unknowns) for r in prev
+                if r.get("best_gap") is not None and r["best_gap"] >= 0]
+    else:
+        jobs = [(fmt(list(F) + list(I)), a.max_nodes, a.max_extra_unknowns) for F in face_sets for I in int_sets]
     with Pool(a.workers, initializer=worker_init, initargs=(d, p, a.criterion)) as pool:
         results = pool.map(stage1_eval, jobs, chunksize=8)
     for res in results:
