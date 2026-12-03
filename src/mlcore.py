@@ -287,25 +287,35 @@ class EquationSystem:
         self.exps = np.array(self.exps, dtype=float)
         self.owner = np.array(self.owner)
         self.nparts = len(parts)
+        # integer exponents, x_i^(e_i - 1) indices, and the term -> partition summation matrix
+        self._E = self.exps.astype(np.intp)
+        self._Em1 = np.maximum(self._E - 1, 0)
+        self._maxe = int(self._E.max())
+        self._cols = np.arange(d + 1)
+        self._S = np.zeros((len(self._E), self.nparts))
+        self._S[np.arange(len(self._E)), self.owner] = 1.0
 
     def msym(self, x):
         """Values of m_lambda at barycentric points x: (npts, d+1) -> (npts, nparts),
         and gradients (npts, nparts, d+1)."""
-        X = x[:, None, :]
-        E = self.exps[None, :, :]
-        powv = X ** E
-        vals = np.prod(powv, axis=2)  # (npts, nterms)
-        grads = np.empty(vals.shape + (self.d + 1,))
-        for i in range(self.d + 1):
-            Ei = self.exps[:, i]
-            dpow = np.where(Ei > 0, Ei * x[:, None, i] ** np.maximum(Ei - 1, 0), 0.0)
-            others = np.prod(np.delete(powv, i, axis=2), axis=2)
-            grads[:, :, i] = dpow * others
-        mv = np.zeros((x.shape[0], self.nparts))
-        mg = np.zeros((x.shape[0], self.nparts, self.d + 1))
-        np.add.at(mv.T, self.owner, vals.T)
-        for i in range(self.d + 1):
-            np.add.at(mg[:, :, i].T, self.owner, grads[:, :, i].T)
+        n = self.d + 1
+        P = np.empty((x.shape[0], n, self._maxe + 1))  # P[p, i, k] = x_i^k
+        P[:, :, 0] = 1.0
+        for k in range(1, self._maxe + 1):
+            P[:, :, k] = P[:, :, k - 1] * x
+        F = P[:, self._cols, self._E]               # (npts, nterms, n): x_i^e_i
+        G = self._E * P[:, self._cols, self._Em1]   # d/dx_i of x_i^e_i
+        # products over all coordinates except i, via prefix and suffix products
+        pre = np.ones_like(F)
+        suf = np.ones_like(F)
+        for i in range(1, n):
+            pre[:, :, i] = pre[:, :, i - 1] * F[:, :, i - 1]
+        for i in range(n - 2, -1, -1):
+            suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+        vals = pre[:, :, -1] * F[:, :, -1]
+        grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+        mv = vals @ self._S
+        mg = (grads @ self._S).transpose(0, 2, 1)
         return mv, mg
 
 

@@ -17,6 +17,12 @@ import time
 from itertools import product
 import numpy as np
 
+try:
+    from mlfast import FastProblem  # numba-compiled LM; optional
+except ImportError:
+    FastProblem = None
+USE_FAST = True  # set False to force the pure-Python LM path
+
 from mlcore import (Space, face_space, invariant_equations, EquationSystem, orbit_types,
                     orbit_character, conjugacy_reps, generic_params, generators_from_spec)
 
@@ -299,19 +305,34 @@ def unisolvence(space, nodes):
     return s[-1] / s[0]
 
 
+POLISH_GATE = 1e-12  # skip the full polish when the VarPro residual^2 is above this
+
+
 def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300, penalty_delta=0.0):
     orbits = []
     for name, c in pat:
         orbits.extend([ot_by_name[name]] * c)
     prob = Problem(eqs, orbits)
+    fast = FastProblem(prob) if FastProblem is not None and USE_FAST else None
     sols = []
     best = np.inf
     reasons = {}
     for s in range(starts):
         z0 = prob.random_start(rng)
         # variable projection over node parameters, then a full polish
-        t, _ = lm(VarPro(prob), z0[:prob.np], iters=iters)
-        z, f = lm(prob, full_from_varpro(prob, t), iters=100)
+        if fast is not None:
+            t, fvp = fast.lm_varpro(z0[:prob.np], iters)
+        else:
+            t, fvp = lm(VarPro(prob), z0[:prob.np], iters=iters)
+        if fvp > POLISH_GATE:
+            # VarPro stalled at a local minimum, which is also one of the full problem:
+            # the polish cannot reach an exact solution from here, so skip it
+            best = min(best, fvp)
+            continue
+        if fast is not None:
+            z, f = fast.lm_full(np.concatenate([t, fast.varpro_weights(t)]), 100)
+        else:
+            z, f = lm(prob, full_from_varpro(prob, t), iters=100)
         if penalty_delta > 0 and prob.nunk > prob.neq and f < 1e-24:
             # move along the solution family towards strict feasibility
             ok, _ = prob.valid(z)

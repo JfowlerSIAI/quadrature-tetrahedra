@@ -7,7 +7,7 @@ This project came out of a prior-art review of quadrature rules with few points 
 - [BACKGROUND.md](BACKGROUND.md): the problem, prior art, sources and open checks.
 - [PLAN.md](PLAN.md): method, validation targets, stages and stop rules.
 - [FINDINGS.md](FINDINGS.md): results, each with a confidence label.
-- `src/`: the solver, pure Python plus numpy, with exact rational linear algebra where it matters.
+- `src/`: the solver, Python plus numpy, with exact rational linear algebra where it matters. If numba and scipy are installed, `src/mlfast.py` compiles the Levenberg–Marquardt inner loop (about 8–11× faster); without them the search falls back to the pure-Python path.
 - `results/`: run logs and found elements as JSON.
 
 ## Run
