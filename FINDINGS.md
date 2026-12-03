@@ -271,6 +271,34 @@ As a check against the literature, degree 3 is cheaper than degree 4 at moderate
 
 **Consequence:** the practical value of the degree-5 elements depends on improving λ_max, through the space (F9) or other patterns, and on applications that need errors of 1e-6 or below. Results: `results/cost_ML{3,4,5}.json`.
 
+## F13. Degree 6: exact solutions exist, none with positive weights yet (numerical)
+
+Equation and unknown counts for Mulder's U(6,6,p2,p3) family (exact):
+
+| Space | Nodes | Equations | Best unknowns − equations |
+|---|---:|---:|---:|
+| U(6,6,7,8) | 129 | 31 | −5 |
+| U(6,6,8,9) | 174 | 36 | −2 |
+| U(6,6,8,10) | 202 | 41 | 0 |
+| U(6,6,9,9) | 202 | 38 | 0 |
+| U(6,6,9,10) | 230 | 43 | +2 |
+| U(6,6,8,11) | 238 | 45 | +4 |
+| U(6,6,10,10) | 262 | 45 | +4 |
+| U(6,6,9,11) | 266 | 47 | +6 |
+
+Searched with `src/pushrun.py` (fast solver, positivity penalty), results in `results/p6_push.jsonl`:
+
+| Space | Starts | Outcome |
+|---|---:|---|
+| U(6,6,8,10) | 40,000 + 10,000 (5,000 iterations) | best residual² 2e-10, no exact solution |
+| U(6,6,9,9) | 40,000 | best 1.2e-7, no exact solution |
+| U(6,6,9,10) | 40,000 | best 3.3e-9, no exact solution |
+| U(6,6,10,10) | 20,000 | best 7.9e-9, no exact solution |
+| U(6,6,8,11) | 100,000 | **11 exact solutions, all with a negative weight** |
+| U(6,6,9,11) | 100,000 | **24 exact solutions, all with a negative weight** |
+
+The accuracy equations are solvable at degree 6 within this family, but no positive-weight element has been found. At about one exact hit per 5,000 starts, random starts are an inefficient way to explore the 4- to 6-dimensional solution families for positivity. A next step would be continuation along a family that maximizes the minimum weight, or other face and interior enrichments (stage 1 for degree 6).
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.

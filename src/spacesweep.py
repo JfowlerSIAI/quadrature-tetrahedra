@@ -90,11 +90,12 @@ def worker_init(d, p, criterion):
 
 def stage1_eval(job):
     """Exact stage-1 analysis of one candidate space (runs in a worker)."""
-    extras_s, max_nodes, max_extra = job
+    extras_s, max_nodes, max_extra = job[:3]
+    min_nodes = job[3] if len(job) > 3 else 0
     d, p = _W["d"], _W["p"]
     extras = [tuple(int(c) for c in s.split(".")) for s in extras_s.split(",") if s]
     space = Space(d, gens=generators_from_spec(d, p, extras))
-    if space.dim > max_nodes:
+    if space.dim > max_nodes or space.dim < min_nodes:
         return None
     counts = trace_counts(space)
     if any(v < 0 for v in counts.values()):
@@ -148,6 +149,7 @@ def main():
     ap.add_argument("--max-face", type=int, default=2)
     ap.add_argument("--max-int", type=int, default=2)
     ap.add_argument("--max-nodes", type=int, default=10**9)
+    ap.add_argument("--min-nodes", type=int, default=0)
     ap.add_argument("--criterion", choices=["new", "old"], default="new")
     ap.add_argument("--starts", type=int, default=100)
     ap.add_argument("--iters", type=int, default=500)
@@ -183,10 +185,11 @@ def main():
     seed = a.seed
     if a.from_spaces:
         prev = [json.loads(l) for l in open(a.from_spaces, encoding="utf-8")]
-        jobs = [(r["extras"], a.max_nodes, a.max_extra_unknowns) for r in prev
+        jobs = [(r["extras"], a.max_nodes, a.max_extra_unknowns, a.min_nodes) for r in prev
                 if r.get("best_gap") is not None and r["best_gap"] >= 0]
     else:
-        jobs = [(fmt(list(F) + list(I)), a.max_nodes, a.max_extra_unknowns) for F in face_sets for I in int_sets]
+        jobs = [(fmt(list(F) + list(I)), a.max_nodes, a.max_extra_unknowns, a.min_nodes)
+                for F in face_sets for I in int_sets]
     with Pool(a.workers, initializer=worker_init, initargs=(d, p, a.criterion)) as pool:
         results = pool.map(stage1_eval, jobs, chunksize=8)
     for res in results:
