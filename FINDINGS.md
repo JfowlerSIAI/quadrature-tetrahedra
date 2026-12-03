@@ -149,6 +149,10 @@ The system is square, with 24 unknowns and 24 equations. The interior nodes and 
 - Complete rerun on the faster solver (`results/p5_below115_stage2b.*`): all 110 tasks from 104 to 113 nodes, 1,500 starts each, 204 s on 22 workers. **No valid element.** Exact solutions appear only at 109 nodes (4 tasks) and 113 nodes (4 tasks), and every one has a negative weight (31 rejections).
 
   Best residual² by node count elsewhere: 104: 5e-5, 106: 5e-6, 108: 2e-6, 110: 4e-6, 111: 3e-9, 112: 2e-6. Under the stop rule these plateaus suggest no solutions; 111 nodes is the closest call. Within this family and search, **115 nodes is the smallest degree-5 element found**. That is not a nonexistence proof.
+- 111-node push (`src/pushrun.py`, `results/p5_n111_push.jsonl`). All six tasks share the pattern V, 2E, 4F, C, I4, I6, 2 I12 (24 equations, 24 unknowns).
+  - The space with face orbits 2.2.2, 3.2.2, 4.2.2 and interior orbits 2.2.1.1, 4.2.1.1, 3.2.2.1 got 50,000 starts. It reaches exact solutions (residual² 1e-30), but all 41 have a negative weight.
+  - The other five spaces got 20,000 starts each. All five stall at the same residual², 7.1662e-7, with no exact solution. That points to a shared local minimum rather than a solution the search missed.
+  - **No valid 111-node element.**
 
 ## Open
 
