@@ -218,6 +218,10 @@ In every box, all non-structural barycentric coordinates are proven positive.
 
 **Conclusion:** each element provably exists. There is a unique exact solution of the Geevers accuracy equations within 1e-30 of the stored digits, with strictly positive weights, interior nodes, and a nodal basis on both the element and the face trace. Certificates are in `results/elements/*-certificate.json`.
 
+## F11. The stiffness quadrature for ML5n115 is just a full degree-11 rule (verified exact count)
+
+Geevers 2019 and Mulder 2026 require the stiffness rule to be exact on P_{p−1}·∇U and spurious-free. For ML5n115, ∇U has degree ≤ 7, so the products have degree ≤ 11. Their symmetrization spans **27** invariant equations, exactly as many as all of P11. Unlike at degree 2–4, there is no saving over a general symmetric degree-11 rule. Any published positive-interior degree-11 tetrahedral rule therefore works (Jaśkowiec–Sukumar, or the Cubature Atlas, whose degree-11 PI record is 91 points), after checking spurious-freeness: ∇u = 0 at all points only for constant u ∈ U. A dedicated search would not beat those tables.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.

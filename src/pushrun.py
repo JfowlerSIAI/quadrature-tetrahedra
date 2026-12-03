@@ -18,8 +18,11 @@ from mlsearch import search_pattern, dedupe, parse_partitions
 _G = {}
 
 
-def setup(d, p, extras, criterion):
-    space = Space(d, gens=generators_from_spec(d, p, parse_partitions(extras)))
+def setup(d, p, extras, criterion, pm=None):
+    if pm:
+        space = Space(d, pm=tuple(int(x) for x in pm.split(",")))
+    else:
+        space = Space(d, gens=generators_from_spec(d, p, parse_partitions(extras)))
     D, rows = invariant_equations(space, p - 2, criterion)
     _G.update(space=space, eqs=EquationSystem(d, D, rows), ot={o.name: o for o in orbit_types(d)})
 
@@ -37,7 +40,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--d", type=int, default=3)
     ap.add_argument("--p", type=int, required=True)
-    ap.add_argument("--extras", type=str, required=True)
+    ap.add_argument("--extras", type=str, default="")
+    ap.add_argument("--pm", type=str, default="", help="Mulder U(p0,...,pd) instead of --extras")
     ap.add_argument("--pattern", type=str, required=True)
     ap.add_argument("--starts", type=int, default=20000)
     ap.add_argument("--chunk", type=int, default=250)
@@ -56,8 +60,8 @@ def main():
     reasons = {}
     sols = []
     with open(a.out, "a", encoding="utf-8") as f, \
-            Pool(a.workers, initializer=setup, initargs=(a.d, a.p, a.extras, a.criterion)) as pool:
-        f.write(json.dumps({"header": {"d": a.d, "p": a.p, "extras": a.extras, "pattern": pattern},
+            Pool(a.workers, initializer=setup, initargs=(a.d, a.p, a.extras, a.criterion, a.pm)) as pool:
+        f.write(json.dumps({"header": {"d": a.d, "p": a.p, "extras": a.extras, "pm": a.pm, "pattern": pattern},
                             "command": " ".join(sys.argv)}) + "\n")
         for r in pool.imap_unordered(chunk, jobs):
             f.write(json.dumps(r) + "\n")
