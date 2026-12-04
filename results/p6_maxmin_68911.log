@@ -1,0 +1,13 @@
+phase 1: 11 exact solutions from 60000 starts in 676s
+  solution 0: min margin -938.5 -> -938.5  valid=False weight
+  solution 1: min margin -8.861 -> -2.94  valid=False weight
+  solution 2: min margin -55.46 -> -3.403  valid=False weight
+  solution 3: min margin -3889 -> -3889  valid=False weight
+  solution 4: min margin -47.08 -> -6.03  valid=False weight
+  solution 5: min margin -77.35 -> -2.665  valid=False weight
+  solution 6: min margin -63.44 -> -0.2013  valid=False weight
+  solution 7: min margin -3391 -> -3391  valid=False weight
+  solution 8: min margin -55.32 -> -13.05  valid=False weight
+  solution 9: min margin -3.998e+04 -> -3.998e+04  valid=False weight
+  solution 10: min margin -1054 -> -1054  valid=False weight
+valid: 0 of 11

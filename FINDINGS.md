@@ -450,6 +450,18 @@ Costs at other errors are scaled from N=2 with the measured 11-mode rate. ML6n27
 
 Files: `results/elements/ML6n272*.json`, `results/p6_ML6n272.jsonl`, `results/p6_maxmin_{661010,671010,67910,66910,67810,67911}.*`, `results/p6_anneal_margin_67911.*`, `results/p6_bloch_67911_3.*`, `results/cost_ML6n272.json`, `src/p6_dispersion.py`.
 
+**Other edge-enriched spaces: no element beats ML6n272.** I searched four more spaces with p1 ≥ 7 (60,000 starts each), then annealed the margins (top 6 per space × 8 walkers), annealed the Bloch λ_max and scored with `p6_dispersion.py`:
+
+| Space | Nodes | Unknowns per cell | Exact solutions | Positive families | Best Bloch λ_max | e(kh=3) | Score |
+|---|---:|---:|---:|---|---:|---:|---:|
+| U(6,7,8,11) | 244 | 1,015 | 2 | #0 (margin +0.018) | 6.96e5 | 2.41e-7 | 5.27e3 |
+| U(6,8,9,11) | 278 | 1,106 | 11 | #6 | 6.0e8 | 8.2e-8 | 1.2e5 |
+| U(6,7,10,11) | 304 | 1,195 | 2 | none (best −42.6) | | | |
+| U(6,7,8,12) | 289 | 1,285 | 26 | #24, #17, #12, #11 | 4.04e5 (#24) | 1.17e-7 | **3.99e3** (#24) |
+| *ML6n272* | 272 | 1,099 | | | 5.75e5 | 1.11e-7 | *4.01e3* |
+
+U(6,7,8,12) #24 ties ML6n272: its score is 0.4% lower, well within the model's accuracy, and it has 17 more nodes, so it was not certified. Its dispersion rate is 12.7 against 11.7, which might help at very tight errors. The smallest space, U(6,7,8,11), has 8% fewer unknowns per cell, but its λ_max plateaus at 6.96e5 (6 × 2,000 steps), about 1.75× the 4.0e5 it would need to win. All positive families with p1 = 7 have error constants of 1.2–2.6e-7, against 8.5e-7 for ML6n298, so edge enrichment reliably lowers the error constant. p1 = 8 gave only one stiff family. ML6n272 stays the cheapest degree-6 element. Files: `results/p6_maxmin_{67811,68911,671011,67812}.*`, `results/p6_anneal_margin_p1_7.*`, `results/p6_bloch_{67811_0,67812_*,68911_6}*`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.

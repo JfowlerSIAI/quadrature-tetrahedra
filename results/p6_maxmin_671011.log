@@ -1,0 +1,4 @@
+phase 1: 2 exact solutions from 60000 starts in 663s
+  solution 0: min margin -48.94 -> -43.23  valid=False weight
+  solution 1: min margin -357.9 -> -357.9  valid=False weight
+valid: 0 of 2
