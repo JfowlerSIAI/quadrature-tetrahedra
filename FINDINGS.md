@@ -422,6 +422,34 @@ The dispersion error is the relative error of the lowest Bloch eigenvalue on the
 
 Files: `results/elements/ML6n283*.json` and `results/elements/ML6n238*.json`; `results/p6_ML6n{283,238}.jsonl`; `results/p6_maxmin_668*.json` and `results/p6_maxmin_661111*.json`; `results/p6_anneal_margin_{66811,p2_8_11}.*`; `results/p6_anneal_lmax_668*`; `results/cost_ML6n{283,238}.json`.
 
+**ML6n272 in U(6,7,9,11): the cheapest degree-6 element (proven).** The cost model above says to cut unknowns per cell or the error constant. Interior nodes count 6× per cell, so I first tried interior degree p3 = 10 (84 interior nodes instead of 120). Five such spaces have positive gaps: U(6,6,10,10) gap 4, U(6,7,10,10) gap 5, U(6,7,9,10) gap 3, U(6,6,9,10) gap 2 and U(6,7,8,10) gap 1. p3 = 9 leaves a gap ≤ 0. All five almost never solve: 60,000 starts each gave one exact solution in total (U(6,6,9,10), margin −132). The edge-enriched U(6,7,9,11) (p1 = 7, 3 E orbits and no E2, 272 nodes, gap 7) gave 9 exact solutions. Margin annealing (6 × 8 walkers) turned solution 3 positive, and Bloch λ_max annealing (12 × 1,200 steps, floor 5e-4) took it to 5.75e5.
+
+The scorer `src/p6_dispersion.py` uses unknowns per cell × √(Bloch λ_max) × e(kh=3)^(1/3), with the high-precision stiffness matrix (2–6 min per element):
+
+| Element | Unknowns per cell | Bloch λ_max·h² | e(kh=2) | e(kh=3) | Rate | Score |
+|---|---:|---:|---:|---:|---:|---:|
+| ML6n298 | 1,188 | 2.21e5 | 7.7e-9 | 8.5e-7 | 11.6 | 5.30e3 |
+| **ML6n272** | **1,099** | 5.75e5 | **9.6e-10** | **1.11e-7** | 11.7 | **4.01e3** |
+
+Its λ_max is 2.6× higher, but the error constant is 7.7× smaller, and cost depends only on its cube root.
+
+**ML6n272** has pattern V, 3E, F3, 3F, 3F6, 3I4, 7I12, I24; 47 equations and 54 unknowns. It is proven:
+
+- **Krawczyk:** passes; minimum weight ≥ 5.99e-5 (× n = 0.016); all coordinates > 0.
+- **Unisolvence:** U (≤ 4.9e-5) and the 49-dimensional face trace (≤ 4.0e-9).
+- **Independent checks:** exactness to 6.7e-16; unisolvence ratio 4.5e-12; minimum node distance 0.046.
+
+| Element | Nodes | λ1 error at N=1, 2 | Rate | 11-mode error at N=1, 2 | Rate | Cost at N=2 | Cost at 5.1e-5 | Cost at 1e-5 |
+|---|---:|---|---:|---|---:|---:|---:|---:|
+| ML6n298 | 298 | 5.14e-5, 7.61e-8 | 9.40 | 1.6e-2, 5.1e-5 | 8.31 | 3.89e9 | 3.9e9 | 8.5e9 |
+| **ML6n272** | 272 | **1.99e-5, 9.79e-9** | **10.99** | 1.6e-2, **1.86e-5** | **9.75** | 5.29e9 | **3.5e9** | **6.8e9** |
+
+Costs at other errors are scaled from N=2 with the measured 11-mode rate. ML6n272 is 10% cheaper than ML6n298 at 5.1e-5 and about 20% cheaper at 1e-5, approaching the asymptotic 24% predicted by the score. Its N=2 λ_max/4 = 5.55e5 matches the Bloch value; the N=1 Dirichlet value (4.83e5) is low, as before. Degree 6 is still costlier than degree 5 at 5e-5 (ML5n123 1.5e9), but the gap is narrowing as the target error tightens.
+
+**Lesson:** the error constant varies by almost an order of magnitude between degree-6 spaces, much more than λ_max does along a family. Edge enrichment (p1 = 7) is what bought it here. The next searches should score candidates with `p6_dispersion.py` rather than with λ_max alone.
+
+Files: `results/elements/ML6n272*.json`, `results/p6_ML6n272.jsonl`, `results/p6_maxmin_{661010,671010,67910,66910,67810,67911}.*`, `results/p6_anneal_margin_67911.*`, `results/p6_bloch_67911_3.*`, `results/cost_ML6n272.json`, `src/p6_dispersion.py`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
