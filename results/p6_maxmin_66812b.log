@@ -1,0 +1,26 @@
+phase 1: 24 exact solutions from 40000 starts in 252s
+  solution 0: min margin -7.39 -> -1.875  valid=False weight
+  solution 1: min margin -80.76 -> -22.74  valid=False weight
+  solution 2: min margin -17.04 -> -0.1904  valid=False weight
+  solution 3: min margin -13.17 -> -1.482  valid=False weight
+  solution 4: min margin -61.92 -> -11.63  valid=False weight
+  solution 5: min margin -93.06 -> -3.475  valid=False weight
+  solution 6: min margin -2.067 -> -0.03387  valid=False weight
+  solution 7: min margin -36.81 -> -3.265  valid=False weight
+  solution 8: min margin -8.284 -> -1.702  valid=False weight
+  solution 9: min margin -1.071e+04 -> -1.071e+04  valid=False weight
+  solution 10: min margin -3.38 -> -0.6141  valid=False weight
+  solution 11: min margin -427.8 -> -1.683  valid=False weight
+  solution 12: min margin -13.11 -> -13.11  valid=False weight
+  solution 13: min margin -175.4 -> -9.291  valid=False weight
+  solution 14: min margin -62.36 -> -5.132  valid=False weight
+  solution 15: min margin -275.8 -> -224.2  valid=False weight
+  solution 16: min margin -1.277e+04 -> -1.277e+04  valid=False weight
+  solution 17: min margin -20.79 -> -0.3064  valid=False weight
+  solution 18: min margin -4.185 -> -0.04362  valid=False weight
+  solution 19: min margin -468.8 -> -467.4  valid=False weight
+  solution 20: min margin -18.36 -> -0.4156  valid=False weight
+  solution 21: min margin -1.512e+04 -> -1.512e+04  valid=False weight
+  solution 22: min margin -49.3 -> -20.96  valid=False weight
+  solution 23: min margin -1191 -> -1191  valid=False weight
+valid: 0 of 24

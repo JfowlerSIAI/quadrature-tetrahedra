@@ -1,0 +1,7 @@
+{
+ "unisolvent": true,
+ "norm_U": 0.0005537816788342467,
+ "face_unisolvent": true,
+ "norm_face": 1.4272606133681205e-10,
+ "radius": "1e-30"
+}

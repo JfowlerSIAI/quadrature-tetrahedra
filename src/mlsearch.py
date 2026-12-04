@@ -59,6 +59,14 @@ def trace_counts(space):
     return n
 
 
+def facet_orbit_character(ot, perm, rng=None):
+    """Points of a generic orbit on the facet x_d = 0 fixed by perm (a permutation of 0..d-1)."""
+    rng = np.random.default_rng(12345) if rng is None else rng
+    pts = ot.points(generic_params(ot, rng))
+    full = list(perm) + [len(perm)]
+    return sum(1 for p in pts if abs(p[-1]) < 1e-12 and np.allclose(p[full], p))
+
+
 def enumerate_patterns(space, counts, max_patterns=10**6):
     d = space.d
     ots = orbit_types(d)
@@ -95,6 +103,17 @@ def enumerate_patterns(space, counts, max_patterns=10**6):
     chi_U = {k: space.character(v) for k, v in reps.items()}
     ot_by_name = {o.name: o for o in ots}
     chi_o = {o.name: {k: orbit_character(o, v) for k, v in reps.items()} for o in ots}
+    # Per-block condition (Mulder 2023, Thm 1): the Vandermonde is block triangular by
+    # sub-simplex, so each block must match on its own. Face orbits share stabilizers with
+    # interior orbits (F3~I4, F~I12, F6~I24), so the whole-element character alone lets a
+    # pattern trade a face orbit for an interior one. Also match the S_d character of the
+    # facet trace space against the nodes lying on the facet x_d = 0.
+    chi_Ff, chi_of = None, None
+    if d >= 3:
+        reps_f = conjugacy_reps(d - 1)
+        chi_Ff = {k: face_space(space).character(v) for k, v in reps_f.items()}
+        chi_of = {o.name: {k: facet_orbit_character(o, v) for k, v in reps_f.items()}
+                  for o in ots if o.dim_face < d}
     pats = []
     rejected = 0
     for combo in product(*choices):
@@ -103,6 +122,11 @@ def enumerate_patterns(space, counts, max_patterns=10**6):
         if chi != chi_U:
             rejected += 1
             continue
+        if chi_Ff is not None:
+            chf = {k: sum(c * chi_of[name][k] for name, c in pat if name in chi_of) for k in chi_Ff}
+            if chf != chi_Ff:
+                rejected += 1
+                continue
         pats.append(pat)
         if len(pats) >= max_patterns:
             break

@@ -383,6 +383,33 @@ The time step is 1.21× larger than ML6n311b's, with 13 fewer nodes, and the cos
 
 Files: `results/elements/ML6n298*.json`, `results/p6_ML6n298.jsonl`, `results/p6_anneal_margin.*`, `results/p6_anneal_lmax_*`, `results/p6_lp_fine_all.*`, `results/cost_ML6n298.json`.
 
+**Face level p2 = 8 and p2 = 11: ML6n283 and ML6n238 (both proven).** I searched the spaces U(6,6,8,10), U(6,6,8,11), U(6,6,8,12) and U(6,6,11,11) for exact solutions with `src/maxmin.py`, then annealed the margins of the best 6 solutions per result file (8 walkers each) with `src/p6_anneal_margin.py`. A NaN in `lstsq` crashed the first run; walkers now treat a failed correction as a rejected step.
+
+- **U(6,6,8,10)** (202 nodes, as many unknowns as equations): no exact solutions from 660,000 starts.
+- **U(6,6,8,11)** (238 nodes): one family becomes positive (file b, solution 5).
+- **U(6,6,8,12)** (283 nodes): four families become positive (file b, solutions 2, 6, 18 and 20).
+- **U(6,6,11,11)** (334 nodes): none becomes positive; the best margin is −0.036.
+
+As before, the "position" rejections were E-orbit parameters with t > 1/2, fixed by canonicalizing. λ_max annealing (3 × 800 steps, then 6 × 1,600 steps on the best two) reached a reference λ_max of 2.11e5 for U(6,6,8,12) #6 and 4.52e5 for U(6,6,8,11) #5.
+
+| Element | Space | Pattern | Eq./unknowns | Min weight·n | Krawczyk | Unisolvence (U, face) |
+|---|---|---|---|---:|---|---|
+| ML6n283 | U(6,6,8,12) | V, E2, 2E, 3F, 2F6, C, 2I4, 2I6, 8I12, 2I24 | 52/59 | 0.017 | pass, w ≥ 5.89e-5 | ≤ 5.5e-4, ≤ 1.4e-10 (39-dim) |
+| ML6n238 | U(6,6,8,11) | V, E2, 2E, 3F, 2F6, 3I4, 7I12, I24 | 45/49 | 0.0039 | pass, w ≥ 1.65e-5 | ≤ 4.1e-5, ≤ 3.7e-10 (39-dim) |
+
+| Element | Nodes | Ref. λ_max | λ_max·h² (N=1) | 11-mode error at N=1, 2 | Rate | Cost at N=2 | Cost scaled to 5.1e-5 |
+|---|---:|---:|---:|---|---:|---:|---:|
+| ML6n311b | 311 | 3.50e5 | 2.48e5 | 8.4e-3, 5.9e-5 | 7.17 | 4.85e9 | 5.2e9 |
+| **ML6n298** | 298 | 2.52e5 | **1.70e5** | 1.6e-2, 5.1e-5 | 8.31 | 3.89e9 | **3.9e9** |
+| ML6n283 | 283 | **2.11e5** | 1.98e5 | 1.9e-2, 8.1e-5 | 7.86 | 3.49e9 | 4.4e9 |
+| ML6n238 | **238** | 4.52e5 | 3.01e5 | 2.1e-2, 8.8e-5 | 7.86 | 3.38e9 | 4.5e9 |
+
+The cost scaling uses cost ∝ error^(−4/rate), with the rate measured between N=1 and N=2. ML6n238 is the smallest proven degree-6 element so far. ML6n283 has the lowest reference-element λ_max, but on the periodic mesh its λ_max·h² is higher than ML6n298's: the reference λ_max proxy and the mesh value disagree by up to about 20%. Both new elements also have larger error constants. At equal accuracy they cost about 13–15% more than ML6n298, which therefore stays the cheapest degree-6 element.
+
+**Lesson:** a future λ_max optimization should target the Bloch/mesh λ_max (as `src/p6_spaceopt.py` does) rather than the reference-element value, and it should weigh error constants too.
+
+Files: `results/elements/ML6n283*.json` and `results/elements/ML6n238*.json`; `results/p6_ML6n{283,238}.jsonl`; `results/p6_maxmin_668*.json` and `results/p6_maxmin_661111*.json`; `results/p6_anneal_margin_{66811,p2_8_11}.*`; `results/p6_anneal_lmax_668*`; `results/cost_ML6n{283,238}.json`.
+
 ## Open
 
 - Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
