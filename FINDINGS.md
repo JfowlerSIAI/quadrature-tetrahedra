@@ -404,9 +404,21 @@ As before, the "position" rejections were E-orbit parameters with t > 1/2, fixed
 | ML6n283 | 283 | **2.11e5** | 1.98e5 | 1.9e-2, 8.1e-5 | 7.86 | 3.49e9 | 4.4e9 |
 | ML6n238 | **238** | 4.52e5 | 3.01e5 | 2.1e-2, 8.8e-5 | 7.86 | 3.38e9 | 4.5e9 |
 
-The cost scaling uses cost ∝ error^(−4/rate), with the rate measured between N=1 and N=2. ML6n238 is the smallest proven degree-6 element so far. ML6n283 has the lowest reference-element λ_max, but on the periodic mesh its λ_max·h² is higher than ML6n298's: the reference λ_max proxy and the mesh value disagree by up to about 20%. Both new elements also have larger error constants. At equal accuracy they cost about 13–15% more than ML6n298, which therefore stays the cheapest degree-6 element.
+The cost scaling uses cost ∝ error^(−4/rate), with the rate measured between N=1 and N=2. ML6n238 is the smallest proven degree-6 element so far. At equal accuracy both new elements cost about 13–15% more than ML6n298, which therefore stays the cheapest degree-6 element.
 
-**Lesson:** a future λ_max optimization should target the Bloch/mesh λ_max (as `src/p6_spaceopt.py` does) rather than the reference-element value, and it should weigh error constants too.
+**Why (follow-up).** The λ_max·h² values in the table above come from the N=1 Dirichlet mesh, which is too coarse to predict the time step. The periodic Bloch value and the N=2 mesh value agree with each other and show that ML6n283 really does have the smallest λ_max:
+
+| Element | Ref. λ_max | Bloch λ_max·h² | N=2 λ_max/4 | Dispersion error at kh=3 | Unknowns per cell | Unknowns·√λ·e^(1/3) |
+|---|---:|---:|---:|---:|---:|---:|
+| ML6n298 | 2.52e5 | 2.21e5 | 2.08e5 | 8.5e-7 | 1,188 | **5.3e3** |
+| ML6n283 | 2.11e5 | **2.11e5** | 2.07e5 | 1.36e-6 | 1,278 | 6.5e3 |
+| ML6n238 | 4.52e5 | 3.97e5 | 3.87e5 | 1.57e-6 | 1,008 | 7.4e3 |
+
+The dispersion error is the relative error of the lowest Bloch eigenvalue on the periodic mesh at |k|h = 3, maximised over 4 directions; it falls between kh = 2 and 3 at rate ≈ 11.6, close to the asymptotic 2p = 12. It needs the high-precision stiffness matrix (`fem_test.reference_matrices_hp`), because the float Vandermonde inverse leaves Sl asymmetric at about 1e-4, which swamps the small eigenvalues. Asymptotically, cost ∝ unknowns per cell × √λ_max × C^(4/2p) = … × C^(1/3). The last column reproduces the measured ranking. ML6n283 loses on its error constant (1.6× ML6n298's) and on unknowns per cell: periodic counts weight interior nodes 6×, and it has 165 interior nodes against 120.
+
+**Re-annealing on the Bloch λ_max** (`src/p6_anneal.py --objective bloch`, 4 × 1,200 steps per family) lowers it only slightly: ML6n298 2.21e5 → 2.15e5, ML6n283 2.11e5 → 2.00e5, ML6n238 3.97e5 → 3.78e5. That is at most 2.7% more time step, which cannot close ML6n283's 13% gap, so these points were not re-certified (`results/p6_bloch_n{298,283,238}.*`). All three families sit near their λ_max optimum. A cheaper degree-6 element needs a smaller error constant or fewer interior nodes, not a smaller λ_max.
+
+**Bug fixed in the Bloch assembly** (`fem_test.bloch_lambda_max`, `p6_spaceopt.py`). On the N=1 periodic mesh one tet contains two copies of the same periodic vertex, (0,0,0) and (1,1,1), and `K[np.ix_(d, d)] +=` dropped one of their contributions. It now uses `np.add.at`. Effect on earlier recorded values is at most 0.9% (ML5n123-s27112 4.20e4 → 4.24e4, ML5n115 8.56e4 → 8.59e4), so the F9 results stand.
 
 Files: `results/elements/ML6n283*.json` and `results/elements/ML6n238*.json`; `results/p6_ML6n{283,238}.jsonl`; `results/p6_maxmin_668*.json` and `results/p6_maxmin_661111*.json`; `results/p6_anneal_margin_{66811,p2_8_11}.*`; `results/p6_anneal_lmax_668*`; `results/cost_ML6n{283,238}.json`.
 

@@ -1,9 +1,12 @@
 """Parallel simulated-annealing walks on the solution family of a valid element, minimising the
 reference lambda_max with every feasibility margin >= floor. Each walker: random tangent step,
 Gauss-Newton correction, Metropolis acceptance on log lambda_max. Writes the best point found.
-usage: p6_anneal.py maxmin_results.json z_start.json out.json [--walkers 12] [--steps 600]
+usage: p6_anneal.py maxmin_results.json z_start.json out.json [--walkers 12] [--steps 600] [--objective ref|bloch]
 """
-import argparse, json
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+import argparse, json, pickle
 from multiprocessing import Pool
 import numpy as np
 from maxmin import setup, _G, margins, correct
@@ -12,21 +15,67 @@ from p6_lmax import stiffness_trace, lmax
 _S = {}
 
 
-def init(spec):
+def stiffness_tensor(space):
+    """Node-independent monomial stiffness blocks S[a,b,k,l] = int d_a b_k d_b b_l (reference coords)."""
+    from mlcore import simplex_integral
+    basis = space.basis; n = len(basis)
+
+    def dmono(alpha, a):
+        t = []
+        if alpha[a]:
+            e = list(alpha); e[a] -= 1; t.append((alpha[a], tuple(e)))
+        if alpha[0]:
+            e = list(alpha); e[0] -= 1; t.append((-alpha[0], tuple(e)))
+        return t
+    cache = {}
+    def integ(e):
+        if e not in cache:
+            cache[e] = float(simplex_integral(e, 3))
+        return cache[e]
+    D = [[dmono(basis[k], a + 1) for a in range(3)] for k in range(n)]
+    S = np.zeros((3, 3, n, n))
+    for a in range(3):
+        for b in range(a, 3):
+            for k in range(n):
+                for l in range(n):
+                    v = 0.0
+                    for c1, e1 in D[k][a]:
+                        for c2, e2 in D[l][b]:
+                            v += c1 * c2 * integ(tuple(x + y for x, y in zip(e1, e2)))
+                    S[a, b, k, l] = v / 6.0
+            if b != a:
+                S[b, a] = S[a, b].T
+    return S
+
+
+def bloch(space, S3, X, W):
+    from p6_spaceopt import bloch_lambda_max_lanczos
+    C = np.linalg.solve(space.eval_basis(X), np.eye(len(W)))
+    Sl = np.einsum("ki,abkl,lj->abij", C, S3, C, optimize=True)
+    return bloch_lambda_max_lanczos(X, W, Sl)
+
+
+def init(spec, objective="ref", s3file=None):
     setup(spec)
-    _S["S"] = stiffness_trace(_G["space"])
+    _S["obj"] = objective
+    if objective == "bloch":
+        _S["S3"] = pickle.load(open(s3file, "rb"))
+    else:
+        _S["S"] = stiffness_trace(_G["space"])
 
 
 def walk(args):
     seed, z0, steps, floor, T0, sig0 = args
-    prob, space, S = _G["prob"], _G["space"], _S["S"]
+    prob, space = _G["prob"], _G["space"]
     rng = np.random.default_rng(seed)
 
     def f(z):
         if margins(prob, z)[0].min() < floor:
             return np.inf
         X, W = prob.nodes(z)
-        return np.log(lmax(space, S, X, W))
+        if _S["obj"] == "bloch":
+            return np.log(bloch(space, _S["S3"], X, W))
+        return np.log(lmax(space, _S["S"], X, W))
     z = np.array(z0); fz = f(z); best = (fz, z.copy()); sig = sig0; acc = 0
     for it in range(steps):
         T = T0 * (1 - it / steps) + 1e-3
@@ -55,13 +104,22 @@ def main():
     ap.add_argument("--steps", type=int, default=600)
     ap.add_argument("--T0", type=float, default=1.0)
     ap.add_argument("--sigma", type=float, default=0.05)
+    ap.add_argument("--objective", choices=["ref", "bloch"], default="ref",
+                    help="ref: reference-element lambda_max; bloch: periodic-mesh Bloch lambda_max*h^2 (what the time step sees)")
     a = ap.parse_args()
     data = json.load(open(a.src))
+    s3file = None
+    if a.objective == "bloch":
+        setup(data["spec"])
+        s3file = os.path.join(os.path.dirname(os.path.abspath(a.out)), "scratch",
+                              "S3_" + os.path.basename(a.src).replace(".json", ".pkl"))
+        if not os.path.exists(s3file):
+            pickle.dump(stiffness_tensor(_G["space"]), open(s3file, "wb"))
     z0 = json.load(open(a.zfile))
     if isinstance(z0, dict):
         z0 = z0["z"]
     jobs = [(1000 + i, z0, a.steps, a.floor, a.T0, a.sigma) for i in range(a.walkers)]
-    with Pool(a.walkers, initializer=init, initargs=(data["spec"],)) as pool:
+    with Pool(a.walkers, initializer=init, initargs=(data["spec"], a.objective, s3file)) as pool:
         res = sorted(pool.map(walk, jobs))
     for r in res:
         print(f"walker {r[2]}: best lmax {r[0]:.6g} (accepted {r[3]})")

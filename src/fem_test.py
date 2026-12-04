@@ -323,7 +323,9 @@ def bloch_lambda_max(X, W, Sl, thetas=None):
         K = np.zeros((n, n), dtype=complex)
         for Ke, d, sh in zip(Kes, dofs, shifts):
             ph = np.exp(1j * (sh @ th))
-            K[np.ix_(d, d)] += np.conj(ph)[:, None] * Ke * ph[None, :]
+            # np.add.at, not K[np.ix_(d, d)] +=: on the N=1 periodic mesh one tet can hold two copies
+            # of the same periodic node (vertices (0,0,0) and (1,1,1)); fancy-index += drops one of them.
+            np.add.at(K, (d[:, None], d[None, :]), np.conj(ph)[:, None] * Ke * ph[None, :])
         ev = np.linalg.eigvalsh(K * s[:, None] * s[None, :])
         best = max(best, ev[-1])
     return best

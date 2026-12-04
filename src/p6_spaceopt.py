@@ -61,7 +61,7 @@ def bloch_lambda_max_lanczos(X, W, Sl, thetas=None):
         K = np.zeros((n, n), dtype=complex)
         for Ke, d, sh in zip(Kes, dofs, shifts):
             ph = np.exp(1j * (sh @ th))
-            K[np.ix_(d, d)] += np.conj(ph)[:, None] * Ke * ph[None, :]
+            np.add.at(K, (d[:, None], d[None, :]), np.conj(ph)[:, None] * Ke * ph[None, :])  # see fem_test
         A = K * s[:, None] * s[None, :]
         best = max(best, float(eigsh(A, k=1, which="LA", tol=1e-12, return_eigenvectors=False)[0]))
     return best
