@@ -1,0 +1,18 @@
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:305: RuntimeWarning: overflow encountered in multiply
+  P[:, :, k] = P[:, :, k - 1] * x
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:312: RuntimeWarning: overflow encountered in multiply
+  pre[:, :, i] = pre[:, :, i - 1] * F[:, :, i - 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:314: RuntimeWarning: overflow encountered in multiply
+  suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:316: RuntimeWarning: invalid value encountered in multiply
+  grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:317: RuntimeWarning: invalid value encountered in matmul
+  mv = vals @ self._S
+walker 1003: best lmax 113082 (accepted 368)
+walker 1007: best lmax 113907 (accepted 368)
+walker 1006: best lmax 114329 (accepted 367)
+walker 1004: best lmax 114332 (accepted 370)
+walker 1002: best lmax 114509 (accepted 365)
+walker 1001: best lmax 114848 (accepted 371)
+walker 1000: best lmax 115152 (accepted 367)
+walker 1005: best lmax 115723 (accepted 368)

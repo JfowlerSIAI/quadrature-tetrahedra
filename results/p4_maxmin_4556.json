@@ -1,0 +1,32 @@
+{
+ "spec": {
+  "d": 3,
+  "p": 4,
+  "pm": "4,5,5,6",
+  "extras": "",
+  "pattern": [
+   [
+    "V",
+    1
+   ],
+   [
+    "E",
+    2
+   ],
+   [
+    "F",
+    2
+   ],
+   [
+    "I4",
+    1
+   ],
+   [
+    "I6",
+    1
+   ]
+  ]
+ },
+ "command": "maxmin.py --p 4 --pm 4,5,5,6 --pattern [[\"V\",1],[\"E\",2],[\"F\",2],[\"I4\",1],[\"I6\",1]] --starts 20000 --workers 12 --seed0 6100000 --out ../results/p4_maxmin_4556.json",
+ "results": []
+}

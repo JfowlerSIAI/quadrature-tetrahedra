@@ -269,7 +269,7 @@ Extrapolating, degree 5 breaks even near an error of 1e-8 with the s27112 space.
 
 As a check against the literature, degree 3 is cheaper than degree 4 at moderate accuracy (about 5.7e8 against about 9e8 at an error of 4e-5), as Geevers et al. reported.
 
-**Consequence:** the practical value of the degree-5 elements depends on improving λ_max, through the space (F9) or other patterns, and on applications that need errors of 1e-6 or below. Results: `results/cost_ML{3,4,5}.json`.
+**Consequence:** the practical value of the degree-5 elements depends on improving λ_max, through the space (F9) or other patterns, and on applications that need errors of 1e-6 or below. Results: `results/cost_ML{3,4,5}.json`. **Superseded by F16:** the edge-enriched ML5n129 lowers the error constant about 11× and moves the break-even with degree 4 to about 5e-6.
 
 ## F13. Degree 6: exact solutions exist, none with positive weights yet (numerical)
 
@@ -462,7 +462,67 @@ Files: `results/elements/ML6n272*.json`, `results/p6_ML6n272.jsonl`, `results/p6
 
 U(6,7,8,12) #24 ties ML6n272: its score is 0.4% lower, well within the model's accuracy, and it has 17 more nodes, so it was not certified. Its dispersion rate is 12.7 against 11.7, which might help at very tight errors. The smallest space, U(6,7,8,11), has 8% fewer unknowns per cell, but its λ_max plateaus at 6.96e5 (6 × 2,000 steps), about 1.75× the 4.0e5 it would need to win. All positive families with p1 = 7 have error constants of 1.2–2.6e-7, against 8.5e-7 for ML6n298, so edge enrichment reliably lowers the error constant. p1 = 8 gave only one stiff family. ML6n272 stays the cheapest degree-6 element. Files: `results/p6_maxmin_{67811,68911,671011,67812}.*`, `results/p6_anneal_margin_p1_7.*`, `results/p6_bloch_{67811_0,67812_*,68911_6}*`.
 
+## F16. Edge enrichment at degrees 5 and 4: ML5n129 and ML4n72 (proven); degree 5 now beats degree 4 below about 5e-6
+
+F15 found that the error constant varies far more between spaces than λ_max does along a family, and that edge enrichment (p1 = p + 1) lowers it. The degree-5 work (F9–F12) had only tuned λ_max, so I applied the same recipe one and two degrees down.
+
+**Spaces.** `src/pm_scan.py` computes dimension, node counts, equations and the best unknowns − equations gap over the character-filtered patterns for every U(p, p1, p2, p3). Degree 5 with p1 ∈ {6, 7} (33 spaces, `results/p5_pm_scan.jsonl`): the smallest gaps ≥ 0 are U(5,6,6,8) (109 nodes, gap 0), U(5,6,7,7) (114, 0), U(5,7,7,7) (120, 0), U(5,6,7,8) (129, 2), U(5,6,6,9) (130, 1) and U(5,7,7,8) (135, 2). Degree 4 with p1 ∈ {4, 5, 6} (37 spaces, `results/p4_pm_scan.jsonl`): U(4,5,5,5) (56, 0), U(4,5,5,6) (62, 0), U(4,5,5,7) (72, 2), U(4,5,6,6) (78, 1).
+
+**Search.** `src/maxmin.py`, top pattern by gap, 20,000 starts per space; then margin annealing of the top 6 per space (8 walkers × 2,000 steps), Bloch λ_max annealing (8 × 1,000 steps, floor 5e-4) and `p6_dispersion.py` scoring. Every gap-0 space gave **no exact solutions**, as at degree 6.
+
+| Space | Nodes | Exact | Positive | Best Bloch λ_max·h² | e(kh=3) | Score |
+|---|---:|---:|---|---:|---:|---:|
+| U(5,6,7,8) | 129 | 109 | 12 directly | 4.77e4 (#107) | 4.1e-6 | **651** |
+| U(5,6,7,9) | 150 | 33 | #21 after annealing | 1.13e5 | 5.4e-6 | 1,446 |
+| U(5,6,6,9) | 130 | 10 | none (best −0.27) | | | |
+| U(5,6,8,8) | 153 | 98 | none (best −0.06) | | | |
+| U(5,7,7,8) | 135 | 105 | none (best −0.014) | | | |
+| *ML5n123-s27112* | 123 | | | 4.24e4 | 4.5e-5 | *1,573* |
+| *ML5n115* | 115 | | | 8.59e4 | 4.6e-5 | *2,132* |
+| U(4,5,5,7) | 72 | 694 | 68 directly | 1.09e4 (#426) | 2.3e-4 | **349** |
+| *ML4n60 (2.2.2.1 space)* | 60 | | | 8.43e3 | 8.5e-4 | *477* |
+
+All 12 positive U(5,6,7,8) solutions have e(kh=3) between 1.8e-6 and 5.3e-6, 8–25× below ML5n123's; the family of #107/#69 also has nearly ML5n123's λ_max. At degree 4 the gain is smaller: a 3.7× smaller error constant, partly paid for by 1.3× λ_max and 24% more unknowns per cell.
+
+**ML5n129** (U(5,6,7,8), pattern V, E2, 2E, 3F, F6, C, I4, I6, 2I12; 24 equations, 26 unknowns, so a two-parameter family) is proven:
+
+- **Krawczyk:** passes; minimum weight ≥ 8.95e-5 (× n = 0.0115); all coordinates > 0.
+- **Unisolvence:** U (≤ 5.7e-9) and the 33-dimensional face trace (≤ 2.2e-11).
+- **Independent checks:** exactness to 6.4e-16; unisolvence ratio 1.8e-8; minimum node distance 0.095.
+
+**ML4n72** (U(4,5,5,7), pattern V, 2E, 2F, 2I4, I12; 14 equations, 16 unknowns) is proven: Krawczyk passes with minimum weight ≥ 5.03e-4 (× n = 0.036); U (≤ 7.9e-11) and the 21-dimensional face trace (≤ 3.4e-13) are unisolvent; exactness to 9.4e-16; minimum node distance 0.116.
+
+**Cost at equal accuracy** (`cost_compare.py`, 11 Dirichlet modes, same model as F12):
+
+| Element | N | DOFs | Max error | Cost |
+|---|---:|---:|---:|---:|
+| ML5n129 | 2 | 3,997 | 8.0e-4 | 3.4e8 |
+| ML5n129 | 3 | 12,799 | 8.1e-6 | 1.7e9 |
+| ML5n129 | 4 | 29,545 | 3.8e-7 | 5.6e9 |
+| ML5n129 | 5 | 56,791 | 3.5e-8 | 1.4e10 |
+| ML4n72 | 3 | 6,688 | 2.7e-4 | 2.6e8 |
+| ML4n72 | 4 | 15,405 | 3.0e-5 | 8.3e8 |
+| ML4n72 | 5 | 29,576 | 5.4e-6 | 2.0e9 |
+| ML4n72 | 6 | 50,527 | 1.3e-6 | 4.2e9 |
+
+At the same mesh ML5n129's error is 8–18× below ML5n123's. Interpolating log cost against log error (* = extrapolated beyond the measured range):
+
+| Error | ML4n60 | ML4n72 | ML5n123 | ML5n129 |
+|---|---:|---:|---:|---:|
+| 1e-4 | 5.4e8 | **4.4e8** | 1.3e9 | 7.1e8 |
+| 1e-5 | 1.9e9 | **1.5e9** | 3.5e9 | 1.6e9 |
+| 5e-6 | 2.7e9* | 2.1e9 | 4.8e9 | 2.1e9 |
+| 1e-6 | 6.3e9* | 4.8e9* | 9.6e9 | **3.9e9** |
+| 1e-7 | 2.1e10* | 1.6e10* | 2.6e10* | **9.2e9** |
+
+**Consequence (revises F12).** ML5n129 is 2.2–2.5× cheaper than ML5n123 at every error. It beats the published ML4n60 below about 1e-5 and the new ML4n72 below about 5e-6; at 1e-7 it is about 1.7× cheaper than ML4n72. F12's break-even with degree 4 moves from about 1e-8 to about 5e-6. Degree 6 (ML6n272, 3.5e9 at 5.1e-5) is now about 3.8× costlier than ML5n129 at that error. ML4n72 is 20–25% cheaper than ML4n60, so the error-constant lesson holds at degree 4 too, though weaker. The dispersion score predicted both rankings correctly before any mesh run.
+
+Bug fixed: `maxmin.correct` now treats a failed `lstsq` (SVD non-convergence) or a non-finite step as a rejected correction; it crashed phase 2 of the first U(5,6,7,9) run.
+
+Files: `results/elements/ML5n129*.json`, `results/elements/ML4n72*.json`, `results/p5_ML5n129.jsonl`, `results/p4_ML4n72.jsonl`, `results/p{4,5}_pm_scan.*`, `results/p5_maxmin_{5668,5669,5677,5678,5679,5688,5777,5778}.*`, `results/p4_maxmin_{4555,4556,4557,4566}.*`, `results/p5_anneal_margin_enriched.*`, `results/p5_bloch_*`, `results/p4_bloch_4557_426.*`, `results/cost_ML5n129.json`, `results/cost_ML4n72.json`, `results/dispersion_baselines.jsonl`, `src/pm_scan.py`, `src/z_to_element.py`.
+
 ## Open
 
-- Reduce λ_max at degree 5: optimize along the one-parameter family, and search spaces (not only monomial-orbit spans) that preserve the equations.
-- A stiffness quadrature rule for the new element, as in Geevers 2019.
+- The degree-5 searches used one pattern per space and 20,000 starts; U(5,6,7,8) has 109 exact solutions in at least two families, and U(5,7,7,8) stalls at margin −0.014. A wider pattern and seed sweep may find a better degree-5 element.
+- Degree 4 with p1 = 6 (U(4,6,·,·), 84+ nodes, gaps 1–10) was scanned but not searched, and neither were the larger p1 = 5 spaces.
+- A stiffness quadrature rule for the new elements, as in Geevers 2019.

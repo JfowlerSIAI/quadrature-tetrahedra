@@ -1,0 +1,59 @@
+phase 1: 33 exact solutions from 20000 starts in 106s
+  solution 0: min margin -2.416 -> -0.1484  valid=False weight
+  solution 1: min margin -0.6437 -> -0.105  valid=False weight
+  solution 2: min margin -389 -> -387.2  valid=False weight
+  solution 3: min margin -0.1264 -> -0.05079  valid=False weight
+  solution 4: min margin -8.911 -> -1.836  valid=False weight
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:305: RuntimeWarning: overflow encountered in multiply
+  P[:, :, k] = P[:, :, k - 1] * x
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:312: RuntimeWarning: overflow encountered in multiply
+  pre[:, :, i] = pre[:, :, i - 1] * F[:, :, i - 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:314: RuntimeWarning: invalid value encountered in multiply
+  suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:314: RuntimeWarning: overflow encountered in multiply
+  suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:315: RuntimeWarning: invalid value encountered in multiply
+  vals = pre[:, :, -1] * F[:, :, -1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:316: RuntimeWarning: overflow encountered in multiply
+  grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:316: RuntimeWarning: invalid value encountered in multiply
+  grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:318: RuntimeWarning: invalid value encountered in matmul
+  mg = (grads @ self._S).transpose(0, 2, 1)
+  solution 5: min margin -106.3 -> -13.65  valid=False weight
+  solution 6: min margin -2.532 -> -2.532  valid=False weight
+  solution 7: min margin -18.4 -> -11.83  valid=False weight
+  solution 8: min margin -19.11 -> -0.6603  valid=False weight
+  solution 9: min margin -28.77 -> -0.4785  valid=False weight
+  solution 10: min margin -11.19 -> -8.03  valid=False weight
+  solution 11: min margin -9.408 -> -2.467  valid=False weight
+  solution 12: min margin -5.99 -> -5.874  valid=False weight
+  solution 13: min margin -7.663 -> -6.57  valid=False weight
+  solution 14: min margin -7.182 -> -1.194  valid=False weight
+  solution 15: min margin -1826 -> -1825  valid=False weight
+  solution 16: min margin -539.6 -> -539.6  valid=False weight
+  solution 17: min margin -68.02 -> -68.02  valid=False weight
+  solution 18: min margin -114.6 -> -97.66  valid=False weight
+  solution 19: min margin -407.3 -> -64.15  valid=False weight
+  solution 20: min margin -16.66 -> -11.08  valid=False weight
+  solution 21: min margin -18.7 -> -0.03863  valid=False weight
+  solution 22: min margin -201.4 -> -201.3  valid=False weight
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:157: RuntimeWarning: overflow encountered in matmul
+  M = (w * sizes) @ mv
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:158: RuntimeWarning: overflow encountered in matmul
+  R = self.eqs.C @ M - self.eqs.rhs
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:158: RuntimeWarning: invalid value encountered in matmul
+  R = self.eqs.C @ M - self.eqs.rhs
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:317: RuntimeWarning: invalid value encountered in matmul
+  mv = vals @ self._S
+  solution 23: min margin -6.812 -> -4.699  valid=False weight
+  solution 24: min margin -4.368 -> -0.2916  valid=False weight
+  solution 25: min margin -19 -> -0.5539  valid=False weight
+  solution 26: min margin -1.118 -> -0.03244  valid=False weight
+  solution 27: min margin -88.87 -> -88.48  valid=False weight
+  solution 28: min margin -6.351 -> -5.746  valid=False weight
+  solution 29: min margin -119.9 -> -117.7  valid=False weight
+  solution 30: min margin -0.3819 -> -0.3681  valid=False weight
+  solution 31: min margin -22.66 -> -22.09  valid=False weight
+  solution 32: min margin -4.525 -> -4.231  valid=False weight
+valid: 0 of 33

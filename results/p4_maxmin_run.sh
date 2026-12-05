@@ -1,0 +1,4 @@
+python maxmin.py --p 4 --pm 4,5,5,5 --pattern '[["V",1],["E",2],["F",2],["I4",1]]' --starts 20000 --workers 12 --seed0 6000000 --out ../results/p4_maxmin_4555.json > ../results/p4_maxmin_4555.log 2>&1
+python maxmin.py --p 4 --pm 4,5,5,6 --pattern '[["V",1],["E",2],["F",2],["I4",1],["I6",1]]' --starts 20000 --workers 12 --seed0 6100000 --out ../results/p4_maxmin_4556.json > ../results/p4_maxmin_4556.log 2>&1
+python maxmin.py --p 4 --pm 4,5,5,7 --pattern '[["V",1],["E",2],["F",2],["I4",2],["I12",1]]' --starts 20000 --workers 12 --seed0 6200000 --out ../results/p4_maxmin_4557.json > ../results/p4_maxmin_4557.log 2>&1
+python maxmin.py --p 4 --pm 4,5,6,6 --pattern '[["V",1],["E",2],["F3",1],["F",1],["F6",1],["I4",1],["I6",1]]' --starts 20000 --workers 12 --seed0 6300000 --out ../results/p4_maxmin_4566.json > ../results/p4_maxmin_4566.log 2>&1

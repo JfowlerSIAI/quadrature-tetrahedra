@@ -1,0 +1,1 @@
+python maxmin.py --p 5 --pm 5,6,7,9 --pattern '[["V",1],["E2",1],["E",2],["F",3],["F6",1],["I4",2],["I12",4]]' --starts 20000 --workers 12 --seed0 5400000 --out ../results/p5_maxmin_5679.json > ../results/p5_maxmin_5679.log 2>&1

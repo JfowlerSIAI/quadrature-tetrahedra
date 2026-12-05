@@ -86,9 +86,14 @@ def correct(prob, z, iters=20):
         R, J = prob.residual_jac(z)
         if np.abs(R).max() < 1e-15:
             return z, True
-        z = z + np.linalg.lstsq(J, -R, rcond=None)[0]
+        try:
+            z = z + np.linalg.lstsq(J, -R, rcond=None)[0]
+        except np.linalg.LinAlgError:
+            return z, False
+        if not np.all(np.isfinite(z)):
+            return z, False
     R, _ = prob.residual_jac(z)
-    return z, np.abs(R).max() < 1e-13
+    return z, bool(np.abs(R).max() < 1e-13)
 
 
 def push(prob, z, steps=400, beta=60.0, step0=0.02):
