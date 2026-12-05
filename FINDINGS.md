@@ -578,8 +578,111 @@ As in Geevers 2019, a good stiffness rule keeps or improves accuracy and time st
 
 Files: `src/stiffness_{rule,search,elim,tables,verify,export,summary}.py`, `results/stiffness/ML4n72-stiffness-q55.json`, `results/stiffness/ML4n72-stiffness-q54.json`, `results/stiffness/ML6n272-stiffness-q208.json`, `results/stiffness/ML6n283-stiffness-q244.json`, `results/stiffness/verify_*.json`, `results/stiffness/summary.json`, `results/stiffness/{stiff,elim,elimc}_*.{json,log}`, `results/stiffness/atlas/` (Cubature Atlas rules, CC BY 4.0). In `verify_ML4n72.json`, `ML4n72-q55-1` is the saved q55 rule; q55-2…7 are other samples of its family.
 
+## F18. Larger degree-4 spaces: ML4n88 and ML4n94 (proven); degree 4 is again cheaper than degree 5 at every measured error
+
+F16 searched only the four smallest degree-4 spaces with p1 = 5. This finding searches the other 19 spaces with p1 ∈ {5, 6} from the scan (`results/p4_pm_scan.jsonl`, 84–174 nodes). Each space has exactly one pattern that passes the character filter. The pipeline is the F16 one: `maxmin.py` with 20,000 starts, then dispersion scoring. One addition: **every** valid solution is scored (`src/screen_score.py`), not only the first. The score is n_cell·√(Bloch λ_max)·e(kh)^(2/p), the F15 score. "kh=3" uses the error at |k|h = 3, as before. "kh=1" uses the error at |k|h = 1, which lies in the asymptotic (kh)^8 regime.
+
+| Space | Nodes | Unknowns per cell | Gap | Exact | Valid | Best Bloch λ_max·h² | e(kh=3) | Best score (kh=3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| U(4,6,6,6) | 84 | 216 | 1 | 0 | 0 | | | |
+| **U(4,5,6,7)** | 88 | 269 | 3 | 1,174 | 72 | 5.98e3 | 8.4e-5 | 191 (#616) |
+| **U(4,6,6,7)** | 94 | 276 | 3 | 1,556 | 54 | 1.42e4 | 1.2e-5 | **115** (#135) |
+| U(4,5,5,8) | 87 | 311 | 3 | 2,373 | 94 | 1.82e4 | 1.5e-4 | 522 |
+| U(4,5,7,7) | 108 | 329 | 4 | 585 | 0 | | | |
+| U(4,6,7,7) | 114 | 336 | 4 | 663 | 0 | | | |
+| U(4,5,6,8) | 103 | 359 | 4 | 3,559 | 170 | 2.56e4 | 2.0e-5 | 257 |
+| U(4,6,6,8) | 109 | 366 | 4 | 4,637 | 62 | 7.37e4 | 6.5e-6 | 253 |
+| U(4,5,7,8) | 123 | 419 | 5 | 2,137 | 93 | 1.76e4 | 1.6e-5 | 221 |
+| U(4,6,7,8) | 129 | 426 | 5 | 2,238 | 39 | 3.75e4 | 5.5e-6 | 193 |
+| U(4,5,5,9) | 108 | 437 | 6 | 1,834 | 116 | 5.96e4 | 2.0e-4 | 1,517 |
+| U(4,5,6,9) | 124 | 485 | 7 | 2,597 | 163 | 1.65e5 | 2.6e-5 | 998 |
+| U(4,5,8,8) | 147 | 491 | 7 | 2,715 | 64 | 5.1e5 | 8.1e-6 | 999 |
+| U(4,6,6,9) | 130 | 492 | 7 | 2,984 | 48 | 4.72e4 | 2.9e-5 | 575 |
+| U(4,6,8,8) | 153 | 498 | 7 | 2,653 | 38 | 4.22e5 | 4.0e-5 | 2,036 |
+| U(4,5,7,9) | 144 | 545 | 8 | 1,603 | 54 | 3.79e5 | 8.8e-6 | 995 |
+| U(4,6,7,9) | 150 | 552 | 8 | 1,441 | 39 | 9.75e5 | 1.8e-6 | 734 |
+| U(4,5,8,9) | 168 | 617 | 10 | 1,796 | 35 | 1.89e5 | 7.1e-5 | 2,254 |
+| U(4,6,8,9) | 174 | 624 | 10 | 1,749 | 44 | 4.22e5 | 1.1e-4 | 4,260 |
+| *ML4n72* (U(4,5,5,7)) | 72 | 221 | 2 | | | 1.09e4 | 2.3e-4 | *349* |
+
+The gap-1 space U(4,6,6,6) gave no exact solutions, like every gap ≤ 1 space at degrees 4–6. It is the only space with fewer unknowns per cell than ML4n72. The best e(kh=3) per space ranges from about ML4n72's (U(4,5,5,8), U(4,5,5,9)) to 130× below it (U(4,6,7,9)). Spaces with p1 = 6 mostly have the smallest: e(kh=2) for U(4,6,6,7) is 9× below ML4n72's, and e(kh=1) is 8× below. The largest spaces lose on unknowns per cell and on λ_max.
+
+**The kh=1 score is not a reliable predictor.** It ranks U(4,6,7,8) #246 first (0.53 against 4.8 for ML4n72), with e(kh=1) ≈ 4e-11. On the mesh, though, #246 costs the same as ML5n129 (table below). The cube test with 11 modes at N = 2–6 runs at |k|h ≈ 2–5, where higher-order terms matter. The kh=3 score picked out the two leaders, but beyond that it is only a rough guide: it puts #246 well ahead of ML4n72, while on the mesh the two cost the same down to 5e-6.
+
+**Annealing on λ_max alone can hurt.** `p6_anneal.py --objective bloch` (8 walkers × 1,000 steps, floor 5e-4):
+
+| Point | λ_max | e(kh=3) | Score at kh=3 |
+|---|---:|---:|---:|
+| U(4,5,6,7) #616 before | 5.98e3 | 8.4e-5 | 191 |
+| U(4,5,6,7) #616 after | 5.41e3 | 1.4e-4 | 235 |
+| U(4,6,6,7) #135 before | 1.42e4 | 1.2e-5 | 115 |
+| U(4,6,6,7) #135 after | 8.28e3 | 2.0e-5 | 112 |
+
+So #616 was kept as found, and #135 was kept annealed. Along these families the error constant moves as much as λ_max does, so a future anneal should target the score itself.
+
+The annealed #616 first failed `valid` with "position": its second E-orbit parameter had drifted to 0.626 = 1 − 0.374, which gives the same node set. Canonicalizing it fixes this (`p4_bloch_4567_616.json`).
+
+**Cost at equal accuracy** (`cost_compare.py`, 11 Dirichlet modes, exact stiffness, cost = cells·nodes²·√λ_max; candidates in `results/p4_cost_candidates.json`):
+
+| Element | N | DOFs | Max error | Cost |
+|---|---:|---:|---:|---:|
+| ML4n88 | 3 | 8,200 | 1.14e-4 | 2.9e8 |
+| ML4n88 | 4 | 18,861 | 9.3e-6 | 9.2e8 |
+| ML4n88 | 5 | 36,176 | 1.25e-6 | 2.2e9 |
+| ML4n88 | 6 | 61,759 | 2.42e-7 | 4.6e9 |
+| ML4n94 | 2 | 2,677 | 1.13e-3 | 7.5e7 |
+| ML4n94 | 3 | 8,479 | 9.7e-6 | 3.9e8 |
+| ML4n94 | 4 | 19,465 | 2.96e-6 | 1.2e9 |
+| ML4n94 | 5 | 37,291 | 7.07e-7 | 3.0e9 |
+| ML4n94 | 6 | 63,613 | 1.91e-7 | 6.2e9 |
+
+Interpolating log cost against log error (* = extrapolated):
+
+| Error | ML4n72 | ML5n129 | U(4,6,7,8) #246 | U(4,6,6,8) #1685 | **ML4n94** | **ML4n88** |
+|---|---:|---:|---:|---:|---:|---:|
+| 1e-4 | 4.4e8 | 7.1e8 | 6.9e8 | 7.0e8 | **1.7e8** | 3.1e8 |
+| 1e-5 | 1.5e9 | 1.6e9 | 1.6e9 | 1.7e9 | **3.8e8** | 8.9e8 |
+| 5e-6 | 2.1e9 | 2.1e9 | 2.0e9 | 2.2e9 | **7.4e8** | 1.2e9 |
+| 1e-6 | 4.8e9* | 3.9e9 | 3.8e9 | 4.1e9 | **2.4e9** | **2.5e9** |
+| 5e-7 | 6.9e9* | 5.0e9 | 5.0e9 | 5.4e9 | 3.6e9 | **3.4e9** |
+| 2e-7 | 1.1e10* | 7.1e9 | 7.1e9 | 7.6e9 | 6.1e9 | **5.1e9*** |
+| 1e-7 | 1.6e10* | 9.2e9 | 9.2e9 | 9.9e9 | 8.9e9* | **6.9e9*** |
+
+ML4n94 converges irregularly: the error drops 116× from N = 2 to N = 3 but only 3.3× from N = 3 to N = 4. The maximum over 11 modes includes modes whose error changes sign. This is what makes it so cheap at 1e-5. Its rate settles near 7 at N = 5–6.
+
+**ML4n88** (U(4,5,6,7) = P4 + edge degree 5 + face degree 6 + interior degree 7; pattern V, 2E, F3, F, F6, 2I4, I12; 15 equations, 18 unknowns, so a three-parameter family) is proven:
+
+- **Krawczyk:** passes; minimum weight ≥ 1.865e-4 (× n = 0.016); all coordinates > 0.
+- **Unisolvence:** U (≤ 3.4e-10) and the 25-dimensional face trace (≤ 2.3e-12).
+- **Independent checks:** exactness to 7.5e-16; unisolvence ratio 3.9e-7; minimum node distance 0.113.
+
+Bloch λ_max·h² is 5.98e3, the smallest of any degree-4 element so far (ML4n60's best space: 8.43e3).
+
+**ML4n94** (U(4,6,6,7); pattern V, E2, 2E, F3, F, F6, 2I4, I12; 16 equations, 19 unknowns) is proven:
+
+- **Krawczyk:** passes; minimum weight ≥ 1.885e-4 (× n = 0.018); all coordinates > 0.
+- **Unisolvence:** U (≤ 2.0e-10) and the 28-dimensional face trace (≤ 1.0e-11).
+- **Independent checks:** exactness to 7.0e-16; unisolvence ratio 4.3e-7; minimum node distance 0.099.
+
+**Consequence (revises F16).**
+
+- ML4n94 is the cheapest element from 1e-4 down to about 1e-6. Between 1e-4 and 5e-6 it is 2.6–4× cheaper than ML4n72 and 2.8–4× cheaper than ML5n129.
+- ML4n88 is cheapest from about 1e-6 down to 2.4e-7, the finest error measured. There it is 1.4× cheaper than ML5n129 and about 2× cheaper than ML4n72.
+- So degree 4 is again cheaper than degree 5 at every measured error. F16's break-even at 5e-6 no longer holds. The extrapolation shows no crossover even at 1e-7.
+- U(4,6,7,8) #246 has the same cell counts as ML5n129 and follows the same cost curve.
+
+Two caveats:
+- These costs use exact stiffness. F17 showed a good stiffness rule shifts costs by 10–20%, and these elements have none yet.
+- With N = 2–6, all elements are compared at the same few points, so the interpolated costs carry about 20% uncertainty.
+
+Lesson: edge enrichment plus one extra face and interior degree beats the minimal space at degree 4 too. The best spaces are the smallest gap-3 spaces, not the largest.
+
+`maxmin.py` phase 2 (positivity push and validity check) now runs on the worker pool. Before, it ran serially at about 2 s per solution, and these spaces have up to 4,637 solutions.
+
+Files: `results/elements/ML4n{88,94}*.json`, `results/p4_ML4n{88,94}.jsonl`, `results/p4_maxmin_4{5,6}*.{json,log}`, `results/p4_maxmin_run2.sh`, `results/p4_screen_*.jsonl`, `results/p4_bloch_{4567_616,4667_135}.*`, `results/cost_ML4n{88,94}.json`, `results/p4_cost_candidates.json`, `src/screen_score.py`.
+
 ## Open
 
-- The degree-5 searches used one pattern per space and 20,000 starts; U(5,6,7,8) has 109 exact solutions in at least two families, and U(5,7,7,8) stalls at margin −0.014. A wider pattern and seed sweep may find a better degree-5 element.
-- Degree 4 with p1 = 6 (U(4,6,·,·), 84+ nodes, gaps 1–10) was scanned but not searched, and neither were the larger p1 = 5 spaces.
+- The degree-5 searches used one pattern per space and 20,000 starts; U(5,6,7,8) has 109 exact solutions in at least two families, and U(5,7,7,8) stalls at margin −0.014. A wider pattern and seed sweep may find a better degree-5 element. F18 shows that scoring every valid solution matters: the best solutions were #616 of 1,174 and #135 of 1,556. The degree-5 spaces with more p1 and p2 enrichment (U(5,6,7,9), U(5,7,8,9)) have not had this treatment.
+- F18: anneal ML4n88/ML4n94 on the dispersion score instead of λ_max; find stiffness rules for them (degree D = 9 and 10, like ML4n72); extend the mesh test to N = 7–8 to firm up the error range below 2e-7.
 - Stiffness rules (F17): optimize along the 55-point ML4n72 family and the degree-15/16 solution families for the dispersion score, and search degree-15/16 configurations directly rather than only by elimination. The ML6n298 vs ML6n272 ranking under quadrature needs N = 4 and a cost model that includes the quadrature matvec.

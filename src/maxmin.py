@@ -126,6 +126,20 @@ def push(prob, z, steps=400, beta=60.0, step0=0.02):
     return z, best_m
 
 
+def phase2(args):
+    """Push one exact solution toward positivity and check validity (runs in a pool worker)."""
+    i, z = args
+    prob, space = _G["prob"], _G["space"]
+    z = np.array(z)
+    m0 = margins(prob, z)[0].min()
+    z2, m1 = push(prob, z)
+    ok, why = prob.valid(z2)
+    X, W = prob.nodes(z2)
+    u = unisolvence(space, X) if ok else 0.0
+    return {"index": i, "margin_before": float(m0), "margin_after": float(m1), "valid": bool(ok and u > 1e-13),
+            "why": why, "unisolvence": float(u), "z": list(map(float, z2))}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--d", type=int, default=3)
@@ -151,18 +165,12 @@ def main():
             exact.extend(r)
     print(f"phase 1: {len(exact)} exact solutions from {a.starts} starts in {time.time() - t0:.0f}s",
           flush=True)
-    results = []
-    for i, z in enumerate(exact):
-        z = np.array(z)
-        m0 = margins(prob, z)[0].min()
-        z2, m1 = push(prob, z)
-        ok, why = prob.valid(z2)
-        X, W = prob.nodes(z2)
-        u = unisolvence(space, X) if ok else 0.0
-        rec = {"index": i, "margin_before": float(m0), "margin_after": float(m1), "valid": bool(ok and u > 1e-13),
-               "why": why, "unisolvence": float(u), "z": list(map(float, z2))}
-        results.append(rec)
-        print(f"  solution {i}: min margin {m0:.4g} -> {m1:.4g}  valid={rec['valid']} {why}", flush=True)
+    with Pool(a.workers, initializer=setup, initargs=(spec,)) as pool:
+        results = []
+        for rec in pool.imap(phase2, enumerate(exact), chunksize=4):
+            results.append(rec)
+            print(f"  solution {rec['index']}: min margin {rec['margin_before']:.4g} -> {rec['margin_after']:.4g}"
+                  f"  valid={rec['valid']} {rec['why']}", flush=True)
     json.dump({"spec": spec, "command": " ".join(sys.argv), "results": results}, open(a.out, "w"), indent=1)
     print(f"valid: {sum(r['valid'] for r in results)} of {len(results)}")
 
