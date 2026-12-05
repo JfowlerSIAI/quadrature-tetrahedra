@@ -1,0 +1,22 @@
+248 points, 65 params, slack 3
+  drop ['I4']: res2 9.9e-13
+  drop ['I4']: res2 3.4e-10
+  drop ['I4']: res2 5.4e-10
+  drop ['I4']: position
+  drop ['I4']: res2 4.1e-13
+  drop ['I4']: res2 5.1e-13
+  drop ['I4']: res2 1.7e-23
+  drop ['I4']: res2 1.1e-10
+  drop ['I6']: res2 3.0e-05
+  drop ['I6']: res2 8.2e-08
+  drop ['I12']: res2 5.5e-09
+  drop ['I12']: res2 4.1e-09
+  drop ['I12']: res2 7.5e-09
+  drop ['I12']: res2 1.9e-07
+  drop ['I12']: res2 9.0e-09
+  drop ['I12']: res2 7.7e-09
+  drop ['I12']: res2 1.4e-09
+  drop ['I12']: res2 2.0e-09
+  drop ['I12']: res2 6.4e-10
+  drop ['I12']: res2 1.2e-08
+  drop ['I12']: res2 2.3e-08

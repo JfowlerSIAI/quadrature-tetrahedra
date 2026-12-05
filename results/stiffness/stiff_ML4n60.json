@@ -1,0 +1,935 @@
+{
+ "element": "ML4n60",
+ "D": 9,
+ "neq": 16,
+ "full": false,
+ "configs": [
+  {
+   "npts": 32,
+   "npar": 16,
+   "K": [
+    0,
+    8,
+    0,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.4879022428904067,
+   "rejected": {}
+  },
+  {
+   "npts": 33,
+   "npar": 17,
+   "K": [
+    1,
+    8,
+    0,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.488198293923791,
+   "rejected": {}
+  },
+  {
+   "npts": 34,
+   "npar": 16,
+   "K": [
+    0,
+    7,
+    1,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11021963977318086,
+   "rejected": {}
+  },
+  {
+   "npts": 35,
+   "npar": 17,
+   "K": [
+    1,
+    7,
+    1,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11019704139148637,
+   "rejected": {}
+  },
+  {
+   "npts": 36,
+   "npar": 16,
+   "K": [
+    0,
+    6,
+    2,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11007771178368309,
+   "rejected": {}
+  },
+  {
+   "npts": 36,
+   "npar": 18,
+   "K": [
+    0,
+    9,
+    0,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.4882057415712147,
+   "rejected": {}
+  },
+  {
+   "npts": 37,
+   "npar": 16,
+   "K": [
+    1,
+    6,
+    0,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.016507559863266786,
+   "rejected": {}
+  },
+  {
+   "npts": 37,
+   "npar": 17,
+   "K": [
+    1,
+    6,
+    2,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11001845215488845,
+   "rejected": {}
+  },
+  {
+   "npts": 38,
+   "npar": 16,
+   "K": [
+    0,
+    5,
+    3,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11007096091643061,
+   "rejected": {}
+  },
+  {
+   "npts": 38,
+   "npar": 18,
+   "K": [
+    0,
+    8,
+    1,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11014590133205343,
+   "rejected": {}
+  },
+  {
+   "npts": 39,
+   "npar": 16,
+   "K": [
+    1,
+    5,
+    1,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005214675803229038,
+   "rejected": {}
+  },
+  {
+   "npts": 39,
+   "npar": 17,
+   "K": [
+    1,
+    5,
+    3,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.10998395468108157,
+   "rejected": {}
+  },
+  {
+   "npts": 40,
+   "npar": 16,
+   "K": [
+    0,
+    4,
+    4,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11007787526568173,
+   "rejected": {}
+  },
+  {
+   "npts": 40,
+   "npar": 17,
+   "K": [
+    0,
+    7,
+    0,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.016428959826642414,
+   "rejected": {}
+  },
+  {
+   "npts": 40,
+   "npar": 18,
+   "K": [
+    0,
+    7,
+    2,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11006083187429322,
+   "rejected": {}
+  },
+  {
+   "npts": 41,
+   "npar": 16,
+   "K": [
+    1,
+    4,
+    2,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005214711663579482,
+   "rejected": {}
+  },
+  {
+   "npts": 41,
+   "npar": 17,
+   "K": [
+    1,
+    4,
+    4,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11186764608375771,
+   "rejected": {}
+  },
+  {
+   "npts": 41,
+   "npar": 18,
+   "K": [
+    1,
+    7,
+    0,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.01647421921255441,
+   "rejected": {}
+  },
+  {
+   "npts": 42,
+   "npar": 16,
+   "K": [
+    0,
+    3,
+    5,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.1126680328091349,
+   "rejected": {}
+  },
+  {
+   "npts": 42,
+   "npar": 17,
+   "K": [
+    0,
+    6,
+    1,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005214724557496395,
+   "rejected": {}
+  },
+  {
+   "npts": 42,
+   "npar": 18,
+   "K": [
+    0,
+    6,
+    3,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.1097997078340787,
+   "rejected": {}
+  },
+  {
+   "npts": 43,
+   "npar": 16,
+   "K": [
+    1,
+    3,
+    3,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005243753071072214,
+   "rejected": {}
+  },
+  {
+   "npts": 43,
+   "npar": 17,
+   "K": [
+    1,
+    3,
+    5,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11379439673477232,
+   "rejected": {}
+  },
+  {
+   "npts": 43,
+   "npar": 18,
+   "K": [
+    1,
+    6,
+    1,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005214143691634612,
+   "rejected": {}
+  },
+  {
+   "npts": 44,
+   "npar": 16,
+   "K": [
+    0,
+    2,
+    6,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.12219995974122522,
+   "rejected": {}
+  },
+  {
+   "npts": 44,
+   "npar": 16,
+   "K": [
+    0,
+    5,
+    0,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.6088356370438414e-05,
+   "rejected": {}
+  },
+  {
+   "npts": 44,
+   "npar": 17,
+   "K": [
+    0,
+    5,
+    2,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005214759586294577,
+   "rejected": {}
+  },
+  {
+   "npts": 44,
+   "npar": 18,
+   "K": [
+    0,
+    5,
+    4,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.1100764259417583,
+   "rejected": {}
+  },
+  {
+   "npts": 45,
+   "npar": 16,
+   "K": [
+    1,
+    2,
+    4,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.02300760395638437,
+   "rejected": {}
+  },
+  {
+   "npts": 45,
+   "npar": 17,
+   "K": [
+    1,
+    2,
+    6,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.12614957974066665,
+   "rejected": {}
+  },
+  {
+   "npts": 45,
+   "npar": 17,
+   "K": [
+    1,
+    5,
+    0,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.6088356246609055e-05,
+   "rejected": {}
+  },
+  {
+   "npts": 45,
+   "npar": 18,
+   "K": [
+    1,
+    5,
+    2,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005204648287409595,
+   "rejected": {}
+  },
+  {
+   "npts": 46,
+   "npar": 16,
+   "K": [
+    0,
+    1,
+    7,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.49742542174383975,
+   "rejected": {}
+  },
+  {
+   "npts": 46,
+   "npar": 16,
+   "K": [
+    0,
+    4,
+    1,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.2835606550217234e-06,
+   "rejected": {}
+  },
+  {
+   "npts": 46,
+   "npar": 17,
+   "K": [
+    0,
+    4,
+    3,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.0052147564079694855,
+   "rejected": {}
+  },
+  {
+   "npts": 46,
+   "npar": 18,
+   "K": [
+    0,
+    4,
+    5,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11187712832171236,
+   "rejected": {}
+  },
+  {
+   "npts": 47,
+   "npar": 16,
+   "K": [
+    1,
+    1,
+    5,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.039670035887040864,
+   "rejected": {}
+  },
+  {
+   "npts": 47,
+   "npar": 17,
+   "K": [
+    1,
+    1,
+    7,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.4974323001280453,
+   "rejected": {}
+  },
+  {
+   "npts": 47,
+   "npar": 17,
+   "K": [
+    1,
+    4,
+    1,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 7.80540887861259e-30,
+   "rejected": {
+    "weight": 33
+   }
+  },
+  {
+   "npts": 47,
+   "npar": 18,
+   "K": [
+    1,
+    4,
+    3,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005214341134715049,
+   "rejected": {}
+  },
+  {
+   "npts": 48,
+   "npar": 16,
+   "K": [
+    0,
+    0,
+    8,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 2.7066273842893374,
+   "rejected": {}
+  },
+  {
+   "npts": 48,
+   "npar": 16,
+   "K": [
+    0,
+    3,
+    2,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.749703749155763e-08,
+   "rejected": {}
+  },
+  {
+   "npts": 48,
+   "npar": 16,
+   "K": [
+    0,
+    6,
+    0,
+    0,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.001374237190495996,
+   "rejected": {}
+  },
+  {
+   "npts": 48,
+   "npar": 17,
+   "K": [
+    0,
+    3,
+    4,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.005243776433222314,
+   "rejected": {}
+  },
+  {
+   "npts": 48,
+   "npar": 18,
+   "K": [
+    0,
+    3,
+    6,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.11287522251647451,
+   "rejected": {}
+  },
+  {
+   "npts": 48,
+   "npar": 18,
+   "K": [
+    0,
+    6,
+    0,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.6088349787091967e-05,
+   "rejected": {}
+  },
+  {
+   "npts": 49,
+   "npar": 16,
+   "K": [
+    1,
+    0,
+    6,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.2662392566708199,
+   "rejected": {}
+  },
+  {
+   "npts": 49,
+   "npar": 16,
+   "K": [
+    1,
+    3,
+    0,
+    3,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 5.053640174072107e-31,
+   "rejected": {
+    "weight": 28
+   }
+  },
+  {
+   "npts": 49,
+   "npar": 17,
+   "K": [
+    1,
+    0,
+    8,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 2.8274116082941534,
+   "rejected": {}
+  },
+  {
+   "npts": 49,
+   "npar": 17,
+   "K": [
+    1,
+    3,
+    2,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 2.0222264416065976e-30,
+   "rejected": {
+    "weight": 5
+   }
+  },
+  {
+   "npts": 49,
+   "npar": 17,
+   "K": [
+    1,
+    6,
+    0,
+    0,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.0013741667605504013,
+   "rejected": {}
+  },
+  {
+   "npts": 49,
+   "npar": 18,
+   "K": [
+    1,
+    3,
+    4,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.014592762702556567,
+   "rejected": {}
+  },
+  {
+   "npts": 50,
+   "npar": 16,
+   "K": [
+    0,
+    2,
+    3,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 2.5620534977524454e-06,
+   "rejected": {}
+  },
+  {
+   "npts": 50,
+   "npar": 16,
+   "K": [
+    0,
+    5,
+    1,
+    0,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 3.317658467692891e-05,
+   "rejected": {}
+  },
+  {
+   "npts": 50,
+   "npar": 17,
+   "K": [
+    0,
+    2,
+    5,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.018465876709056278,
+   "rejected": {}
+  },
+  {
+   "npts": 50,
+   "npar": 18,
+   "K": [
+    0,
+    2,
+    7,
+    0,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.12483791186535978,
+   "rejected": {}
+  },
+  {
+   "npts": 50,
+   "npar": 18,
+   "K": [
+    0,
+    5,
+    1,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 8.048846423583136e-30,
+   "rejected": {
+    "weight": 39
+   }
+  },
+  {
+   "npts": 51,
+   "npar": 16,
+   "K": [
+    1,
+    2,
+    1,
+    3,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 9.121204216617949e-31,
+   "rejected": {
+    "weight": 33,
+    "position": 6
+   }
+  },
+  {
+   "npts": 51,
+   "npar": 17,
+   "K": [
+    1,
+    2,
+    3,
+    2,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 2.5620534835968346e-06,
+   "rejected": {}
+  },
+  {
+   "npts": 51,
+   "npar": 17,
+   "K": [
+    1,
+    5,
+    1,
+    0,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 3.306151728472993e-05,
+   "rejected": {}
+  },
+  {
+   "npts": 51,
+   "npar": 18,
+   "K": [
+    1,
+    2,
+    5,
+    1,
+    0
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 0.02044818641664738,
+   "rejected": {}
+  }
+ ],
+ "rules": []
+}

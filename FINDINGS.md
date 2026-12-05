@@ -521,8 +521,65 @@ Bug fixed: `maxmin.correct` now treats a failed `lstsq` (SVD non-convergence) or
 
 Files: `results/elements/ML5n129*.json`, `results/elements/ML4n72*.json`, `results/p5_ML5n129.jsonl`, `results/p4_ML4n72.jsonl`, `results/p{4,5}_pm_scan.*`, `results/p5_maxmin_{5668,5669,5677,5678,5679,5688,5777,5778}.*`, `results/p4_maxmin_{4555,4556,4557,4566}.*`, `results/p5_anneal_margin_enriched.*`, `results/p5_bloch_*`, `results/p4_bloch_4557_426.*`, `results/cost_ML5n129.json`, `results/cost_ML4n72.json`, `results/dispersion_baselines.jsonl`, `src/pm_scan.py`, `src/z_to_element.py`.
 
+## F17. Stiffness quadrature rules for the new elements (verified exactness and C7; numerical accuracy and time step)
+
+Geevers, Mulder and van der Vegt 2019 (`research/geevers2019.pdf`, read 2026-12-05) require a stiffness rule to have positive weights (C6), to be spurious-free (C7: ∇u = 0 at every point only for constant u ∈ U), and to be exact on P_{p−1} ⊗ DU (C8). Their rules use interior orbits only, are found by Newton from random starts, and are checked against dispersion error and time step.
+
+**Equations** (`src/stiffness_rule.py`, exact rational rank of the symmetrized products). The counts reproduce Geevers' parameter numbers: ML3n32 needs 8 and ML4n60 needs 16. For ML4n61/65 the count is 18, while they used a 19-function superset.
+
+| Element | D | C8 equations | Full P_D | Symmetric record (Chuluunbaatar 2022) | Any PI record (Cubature Atlas) |
+|---|---:|---:|---:|---:|---:|
+| ML4n72 | 9 | 17 | 18 | 59 | 55 |
+| ML5n115, ML5n129 | 11 | 27 | 27 | 98 | 91 |
+| ML6n238, ML6n272 | 15 | 53 | 54 | 209 | 203 |
+| ML6n298 | 15 | 54 | 54 | 209 | 203 |
+| ML6n283, ML6n311b | 16 | 62 | 64 | 248 | 245 |
+
+ML6n238 and ML6n272 have the same 53-dimensional C8 subspace, and so do ML6n283 and ML6n311b, so one rule serves each pair. Unlike at degree 3–4, the saving over a full degree-D rule is 0–2 equations, so new rules can only be a few points smaller than the records.
+
+**Search.** `src/stiffness_search.py` runs the mlsearch LM solver on the C8 system over all interior orbit configurations, in order of point count. It reproduces Geevers' 21-point ML3n32 and 51-point ML4n60 rules to all printed digits; the 51-point rule needs about 8,000 starts per hit. `src/stiffness_elim.py` removes orbits from a published rule while the parameter slack allows, either by direct re-solve or by continuation along the solution family until a weight reaches zero.
+
+- **ML4n72:** 20,000 starts in each of the 93 configurations with 40–55 points. There is no rule below 54 points. There is exactly one 54-point rule, (0,3,1,3,0), found both by search and by eliminating two orbits from Chuluunbaatar's 59. At 55 points there is a one-parameter family, (1,3,1,3,0).
+- **Degree 15:** removing the centroid from Chuluunbaatar's 209 gives **208 points** (53 parameters, slack 0).
+- **Degree 16:** continuation removes one I4 orbit from Chuluunbaatar's 248, giving **244 points**. Below the 244-point step, every walk hits the boundary of the tetrahedron or stalls.
+
+All rules are fully symmetric with all points interior.
+
+**Verification** (`src/stiffness_verify.py`). Exactness is checked on every unsymmetrized product ∂ₐb_k·λ^g, and the reference stiffness must have nullity 1 (C7). Lagrange gradients at the points are computed in 40-digit arithmetic. The Bloch λ_max·h² and dispersion error e(kh=3) are compared with exact integration. The score is the F15 cost score n_cell·√λ_max·e^(2/p).
+
+| Element | Rule | Points | Min w·n | Time step | Error | Score vs exact |
+|---|---|---:|---:|---:|---:|---:|
+| ML4n72 | **ML4n72-stiffness-q55** (new) | 55 | 0.44 | ×1.09 | ×0.90 | **×0.87** |
+| ML4n72 | ML4n72-stiffness-q54 (new) | 54 | 0.08 | ×1.08 | ×1.56 | ×1.16 |
+| ML4n72 | Chuluunbaatar 59 | 59 | 0.13 | ×1.07 | ×1.00 | ×0.93 |
+| ML5n129 | **Atlas 91** (not symmetric) | 91 | 0.15 | ×1.10 | ×0.75 | **×0.81** |
+| ML5n129 | Chuluunbaatar 98 | 98 | 0.07 | ×0.91 | ×0.73 | ×0.96 |
+| ML6n272 | **ML6n272-stiffness-q208** (new) | 208 | 0.09 | ×1.11 | ×0.84 | **×0.85** |
+| ML6n238 | ML6n272-stiffness-q208 (new) | 208 | 0.09 | ×1.19 | ×0.97 | ×0.83 |
+| ML6n298 | **Chuluunbaatar 209** | 209 | 0.09 | ×1.28 | ×0.25 | **×0.49** |
+| ML6n283 | ML6n283-stiffness-q244 (new) | 244 | 0.13 | ×1.06 | ×0.83 | ×0.89 |
+| ML6n283 | Chuluunbaatar 248 | 248 | 0.08 | ×1.16 | ×0.95 | ×0.85 |
+| ML6n311b | **ML6n283-stiffness-q244** (new) | 244 | 0.13 | ×1.07 | ×0.71 | **×0.84** |
+
+Every rule passes C6–C8: exactness error ≤ 2.5e-15 relative, and the reference stiffness has nullity 1. On the unit-cube Dirichlet problem, the λ₁ error of ML4n72 with q55 falls from 2.77e-5 to 1.13e-6 between N = 2 and N = 3, a rate of 7.9 against 2p = 8 (exact integration: 7.8). ML5n129 with the 91-point rule goes from 3.2e-7 to 3.1e-9, a rate of 11.4 (exact integration: 10.7).
+
+As in Geevers 2019, a good stiffness rule keeps or improves accuracy and time step. Here, unlike there, the effect is often 10–20%. The fewest points is not always best: the 54-point ML4n72 rule has a 1.56× larger error constant than the 55-point family, which costs far more refinement than the one point saves. So rules must be ranked by the dispersion score, not by point count.
+
+**ML6n298 changes most.** With Chuluunbaatar's 209-point rule, its error constant falls 4× and its time step grows 1.28×. Mesh check at N = 3: the worst error over modes up to (2,2,2) is 4.9e-7 against 1.86e-6 with exact integration, and λ_max is 1.15e6 against 1.94e6. At N = 2 the two errors are equal: 5.3e-5 against 5.1e-5.
+
+| N = 3 (162 cells) | Max error | λ_max | Cost (cells·n²·√λ_max) | Cost at ML6n272's error (rate 12, cost ∝ h⁻⁴) |
+|---|---:|---:|---:|---:|
+| ML6n272, exact | 2.77e-7 | 5.13e6 | 2.7e10 | 2.7e10 |
+| ML6n272, q208 | 2.54e-7 | 4.21e6 | 2.5e10 | 2.5e10 |
+| ML6n298, exact | 1.86e-6 | 1.94e6 | 2.0e10 | 3.8e10 |
+| ML6n298, Chuluunbaatar 209 | 4.88e-7 | 1.15e6 | 1.5e10 | **1.9e10** |
+
+**Consequence (revises F15 when the stiffness is computed by quadrature).** With exact integration ML6n272 is the cheapest degree-6 element, as F15 found. With the best stiffness rule for each, ML6n298 + Chuluunbaatar 209 is about 20% cheaper than ML6n272 + q208. This rests on one mesh (N = 3) and an assumed rate of 12, and the cost model leaves out the cost of the quadrature matvec, which depends on the point count (208 against 209).
+
+Files: `src/stiffness_{rule,search,elim,tables,verify,export,summary}.py`, `results/stiffness/ML4n72-stiffness-q55.json`, `results/stiffness/ML4n72-stiffness-q54.json`, `results/stiffness/ML6n272-stiffness-q208.json`, `results/stiffness/ML6n283-stiffness-q244.json`, `results/stiffness/verify_*.json`, `results/stiffness/summary.json`, `results/stiffness/{stiff,elim,elimc}_*.{json,log}`, `results/stiffness/atlas/` (Cubature Atlas rules, CC BY 4.0). In `verify_ML4n72.json`, `ML4n72-q55-1` is the saved q55 rule; q55-2…7 are other samples of its family.
+
 ## Open
 
 - The degree-5 searches used one pattern per space and 20,000 starts; U(5,6,7,8) has 109 exact solutions in at least two families, and U(5,7,7,8) stalls at margin −0.014. A wider pattern and seed sweep may find a better degree-5 element.
 - Degree 4 with p1 = 6 (U(4,6,·,·), 84+ nodes, gaps 1–10) was scanned but not searched, and neither were the larger p1 = 5 spaces.
-- A stiffness quadrature rule for the new elements, as in Geevers 2019.
+- Stiffness rules (F17): optimize along the 55-point ML4n72 family and the degree-15/16 solution families for the dispersion score, and search degree-15/16 configurations directly rather than only by elimination. The ML6n298 vs ML6n272 ranking under quadrature needs N = 4 and a cost model that includes the quadrature matvec.

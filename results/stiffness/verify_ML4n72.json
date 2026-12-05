@@ -1,0 +1,415 @@
+[
+ {
+  "element": "ML4n72",
+  "rule": "exact",
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0004915525384709157,
+  "bloch_lambda_max": 10891.755773817236,
+  "disp_err_k2": 1.0281428914904467e-05,
+  "disp_err_k3": 0.00022880144765914502,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.21632756043312887,
+    "lambda1_error": 0.00010036524214178121,
+    "lambda_max": 6237.988913266812
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0031363783251786392,
+    "lambda1_error": 3.1254050535009726e-05,
+    "lambda_max": 41963.59191243799
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.00026943689405522684,
+    "lambda1_error": 1.3156410644682318e-06,
+    "lambda_max": 97191.81423459903
+   }
+  ],
+  "seconds": 2.8
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-stiffness-q54",
+  "points": 54,
+  "min_weight_x_n": 0.08064528341067166,
+  "min_bary": 0.004238781183210651,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 2.7755575615628914e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0007472338448172611,
+  "bloch_lambda_max": 9392.752643679414,
+  "disp_err_k2": 1.677014971468438e-05,
+  "disp_err_k3": 0.00035735196698954356,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.2273854265232537,
+    "lambda1_error": 0.0007865280062229388,
+    "lambda_max": 5497.073651903296
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0038615060393122954,
+    "lambda1_error": 4.903675499722432e-05,
+    "lambda_max": 36399.19184841617
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.00040181877633356023,
+    "lambda1_error": 2.1698265910101923e-06,
+    "lambda_max": 84003.779313197
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-1",
+  "points": 55,
+  "min_weight_x_n": 0.44312884111104317,
+  "min_bary": 0.0014570650713729982,
+  "weight_sum_err": 1.1102230246251565e-16,
+  "c8_rel_error": 2.7755575615628914e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0006320713280621763,
+  "bloch_lambda_max": 9229.973525710495,
+  "disp_err_k2": 9.049603555411068e-06,
+  "disp_err_k3": 0.00020619589798896875,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.23140641756572036,
+    "lambda1_error": 1.689185756188362e-05,
+    "lambda_max": 5250.5678161913875
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0028879709961535105,
+    "lambda1_error": 2.7672185441602187e-05,
+    "lambda_max": 34383.59215422488
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.000244581167856305,
+    "lambda1_error": 1.1285699593843038e-06,
+    "lambda_max": 80615.14899700097
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-2",
+  "points": 55,
+  "min_weight_x_n": 0.4416455426842833,
+  "min_bary": 0.0014359018473271146,
+  "weight_sum_err": 5.551115123125783e-16,
+  "c8_rel_error": 5.551115123125783e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.000624077627266297,
+  "bloch_lambda_max": 9335.34686794734,
+  "disp_err_k2": 8.959483246417932e-06,
+  "disp_err_k3": 0.00020459574430336462,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.23150618719267416,
+    "lambda1_error": 9.10921912133402e-06,
+    "lambda_max": 5287.814071834628
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0028758459456490206,
+    "lambda1_error": 2.7430915622358145e-05,
+    "lambda_max": 34665.286785389864
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.00024292820158747257,
+    "lambda1_error": 1.1161954893231332e-06,
+    "lambda_max": 81410.9403810518
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-3",
+  "points": 55,
+  "min_weight_x_n": 0.44198323306623893,
+  "min_bary": 0.0014450227774420218,
+  "weight_sum_err": 2.220446049250313e-16,
+  "c8_rel_error": 6.938893903907228e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.00062536282121367,
+  "bloch_lambda_max": 9317.98768356755,
+  "disp_err_k2": 8.97414296674448e-06,
+  "disp_err_k3": 0.00020485586858755135,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.23149214066971519,
+    "lambda1_error": 1.0375877974600384e-05,
+    "lambda_max": 5281.504522001978
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0028778117456203602,
+    "lambda1_error": 2.7470140979471474e-05,
+    "lambda_max": 34618.939770309924
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.00024319691172327153,
+    "lambda1_error": 1.1182074246861435e-06,
+    "lambda_max": 81279.89313197354
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-4",
+  "points": 55,
+  "min_weight_x_n": 0.42064091549056154,
+  "min_bary": 0.00045133585780573066,
+  "weight_sum_err": 3.3306690738754696e-16,
+  "c8_rel_error": 5.551115123125783e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0005923193222619667,
+  "bloch_lambda_max": 9824.68861700829,
+  "disp_err_k2": 8.613305504834301e-06,
+  "disp_err_k3": 0.00019850277393334496,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.23150809209170134,
+    "lambda1_error": 2.1374326998613668e-05,
+    "lambda_max": 5490.255895734101
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0028305313483302976,
+    "lambda1_error": 2.6508706709895615e-05,
+    "lambda_max": 35968.63925849403
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.00023663721316418053,
+    "lambda1_error": 1.0688143812931674e-06,
+    "lambda_max": 85104.98341394943
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-5",
+  "points": 55,
+  "min_weight_x_n": 0.0823945287310857,
+  "min_bary": 0.004579035272677778,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 4.163336342344337e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0007444861754587251,
+  "bloch_lambda_max": 9437.41959876044,
+  "disp_err_k2": 1.6764361880694523e-05,
+  "disp_err_k3": 0.0003572853354075139,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.22767205610324173,
+    "lambda1_error": 0.0007851464252698258,
+    "lambda_max": 5505.359964455281
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0038607432320826814,
+    "lambda1_error": 4.902047984119275e-05,
+    "lambda_max": 36513.09498564714
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.0004017444368502431,
+    "lambda1_error": 2.1688692196445242e-06,
+    "lambda_max": 84262.94620386644
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-6",
+  "points": 55,
+  "min_weight_x_n": 0.19169082754643244,
+  "min_bary": 0.0014529201848998488,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 4.163336342344337e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0006061152387665373,
+  "bloch_lambda_max": 11333.595184011592,
+  "disp_err_k2": 1.344027171734652e-05,
+  "disp_err_k3": 0.0002940957384692429,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.22837019239284606,
+    "lambda1_error": 0.00045192197813798086,
+    "lambda_max": 6294.235133499644
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0034769917683741417,
+    "lambda1_error": 3.9904339615467296e-05,
+    "lambda_max": 40770.83245683233
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.0003368228329473531,
+    "lambda1_error": 1.7181669197160144e-06,
+    "lambda_max": 97306.67468178633
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "ML4n72-q55-7",
+  "points": 55,
+  "min_weight_x_n": 0.4414098894465425,
+  "min_bary": 0.001428912405117666,
+  "weight_sum_err": 1.1102230246251565e-15,
+  "c8_rel_error": 4.163336342344337e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0006232578344330341,
+  "bloch_lambda_max": 9346.508724436779,
+  "disp_err_k2": 8.950107679428498e-06,
+  "disp_err_k3": 0.00020442944030188117,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.23151472032484843,
+    "lambda1_error": 8.298958206653684e-06,
+    "lambda_max": 5291.906630332474
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0028745902445703056,
+    "lambda1_error": 2.7405835820383502e-05,
+    "lambda_max": 34695.075347815044
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.00024275640887174807,
+    "lambda1_error": 1.114909111605549e-06,
+    "lambda_max": 81495.19224865448
+   }
+  ],
+  "seconds": 1.1
+ },
+ {
+  "element": "ML4n72",
+  "rule": "CA-T3-09-55-PI-MPC",
+  "points": 55,
+  "min_weight_x_n": 0.2516274905095191,
+  "min_bary": 0.005360806265319275,
+  "weight_sum_err": 5.551115123125783e-16,
+  "c8_rel_error": 1.2490009027033011e-15,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0005035939186378845,
+  "bloch_lambda_max": 10495.795093110086,
+  "disp_err_k2": 9.982733606417327e-06,
+  "disp_err_k3": 0.00022422096739522287,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.1496057635320999,
+    "lambda1_error": 5.46004429545967e-05,
+    "lambda_max": 4689.656665937091
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.002907601100709113,
+    "lambda1_error": 3.013543219990005e-05,
+    "lambda_max": 38932.68800794784
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.0002617656093976999,
+    "lambda1_error": 1.2514393357281168e-06,
+    "lambda_max": 91918.71320573172
+   }
+  ],
+  "seconds": 1.2
+ },
+ {
+  "element": "ML4n72",
+  "rule": "CA-T3-09-59-PI-CH",
+  "points": 59,
+  "min_weight_x_n": 0.13034247035900057,
+  "min_bary": 0.0011452334691481574,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 1.3877787807814457e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0006511414254666822,
+  "bloch_lambda_max": 9468.226895743835,
+  "disp_err_k2": 1.0222011852745183e-05,
+  "disp_err_k3": 0.00022923098550285835,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 312,
+    "rel_error": 0.23185950356366566,
+    "lambda1_error": 0.00013304604507467118,
+    "lambda_max": 5377.486645045134
+   },
+   {
+    "N": 2,
+    "dofs": 2099,
+    "rel_error": 0.0030535953726999127,
+    "lambda1_error": 3.0909794682497994e-05,
+    "lambda_max": 35096.262987870155
+   },
+   {
+    "N": 3,
+    "dofs": 6688,
+    "rel_error": 0.0002687421865638406,
+    "lambda1_error": 1.2863731827431357e-06,
+    "lambda_max": 82470.615564808
+   }
+  ],
+  "seconds": 1.2
+ }
+]

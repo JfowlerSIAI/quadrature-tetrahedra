@@ -1,0 +1,51 @@
+248 points, 65 params, slack 3
+  continue on I4 #0: position left domain at it 13
+  continue on I4 #1: position left domain at it 39
+  continue on I4 #2: max steps
+  continue on I4 #3: position left domain at it 4
+  continue on I4 #4: position left domain at it 16
+  continue on I4 #5: position left domain at it 9
+  continue on I4 #6: position left domain at it 5
+  continue on I4 #7: position left domain at it 7
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:312: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+  continue on I6 #8: position left domain at it 4
+  continue on I6 #9: position left domain at it 14
+  continue on I12 #10: position left domain at it 3
+  continue on I12 #11: position left domain at it 12
+  continue on I12 #12: position left domain at it 13
+  continue on I12 #13: position left domain at it 4
+  continue on I12 #14: position left domain at it 7
+  continue on I12 #15: position left domain at it 14
+  continue on I12 #16: position left domain at it 19
+  continue on I12 #17: position left domain at it 9
+  continue on I12 #18: position left domain at it 4
+  continue on I12 #19: position left domain at it 74
+  continue on I12 #20: dropped I4 after 49 steps: ok -> 244 pts, min w*n 0.133
+  continue on I24 #21: position left domain at it 4
+  continue on I24 #22: position left domain at it 4
+  continue on I24 #23: position left domain at it 3
+244 points, 63 params, slack 1
+  continue on I4 #0: position left domain at it 12
+  continue on I4 #1: max steps
+  continue on I4 #2: max steps
+  continue on I4 #3: max steps
+  continue on I4 #4: max steps
+  continue on I4 #5: position left domain at it 15
+  continue on I4 #6: max steps
+  continue on I6 #7: max steps
+  continue on I6 #8: position left domain at it 15
+  continue on I12 #9: position left domain at it 15
+  continue on I12 #10: position left domain at it 15
+  continue on I12 #11: position left domain at it 15
+  continue on I12 #12: max steps
+  continue on I12 #13: max steps
+  continue on I12 #14: position left domain at it 15
+  continue on I12 #15: position left domain at it 15
+  continue on I12 #16: position left domain at it 15
+  continue on I12 #17: max steps
+  continue on I12 #18: max steps
+  continue on I12 #19: max steps
+  continue on I24 #20: max steps
+  continue on I24 #21: position left domain at it 15
+  continue on I24 #22: max steps

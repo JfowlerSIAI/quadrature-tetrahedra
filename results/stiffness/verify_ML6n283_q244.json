@@ -1,0 +1,26 @@
+[
+ {
+  "element": "ML6n283",
+  "rule": "ML6n283-stiffness-q244",
+  "points": 244,
+  "min_weight_x_n": 0.13274856108199845,
+  "min_bary": 0.004625180140008778,
+  "weight_sum_err": 1.1102230246251565e-16,
+  "c8_rel_error": 1.295260195396016e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 2.7379429858497325e-05,
+  "bloch_lambda_max": 187802.95008213262,
+  "disp_err_k2": 1.017704609473924e-08,
+  "disp_err_k3": 1.1222775783260709e-06,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 1471,
+    "rel_error": 0.03443742102644043,
+    "lambda1_error": 7.637809418477467e-06,
+    "lambda_max": 178414.94567337085
+   }
+  ],
+  "seconds": 48.3
+ }
+]

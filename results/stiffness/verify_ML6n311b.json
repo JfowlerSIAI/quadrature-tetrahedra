@@ -1,0 +1,69 @@
+[
+ {
+  "element": "ML6n311b",
+  "rule": "exact",
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 3.143209174683611e-05,
+  "bloch_lambda_max": 285084.04149679106,
+  "disp_err_k2": 9.513194898502775e-09,
+  "disp_err_k3": 1.059402819099849e-06,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 1597,
+    "rel_error": 0.008414678521572813,
+    "lambda1_error": 3.152331562992817e-05,
+    "lambda_max": 247794.18808846158
+   }
+  ],
+  "seconds": 216.8
+ },
+ {
+  "element": "ML6n311b",
+  "rule": "ML6n283-stiffness-q244",
+  "points": 244,
+  "min_weight_x_n": 0.13274856108199845,
+  "min_bary": 0.004625180140008778,
+  "weight_sum_err": 1.1102230246251565e-16,
+  "c8_rel_error": 1.295260195396016e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 3.6690520968527184e-05,
+  "bloch_lambda_max": 250691.4709387038,
+  "disp_err_k2": 6.7062329023315215e-09,
+  "disp_err_k3": 7.530618400469141e-07,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 1597,
+    "rel_error": 0.08217312116082723,
+    "lambda1_error": 2.2986969450864495e-05,
+    "lambda_max": 225328.9151468667
+   }
+  ],
+  "seconds": 58.9
+ },
+ {
+  "element": "ML6n311b",
+  "rule": "CA-T3-16-248-PI-CH",
+  "points": 248,
+  "min_weight_x_n": 0.08492474026315848,
+  "min_bary": 0.00016892869320916937,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 3.885780586188048e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 2.8256458641540885e-05,
+  "bloch_lambda_max": 265810.8651421773,
+  "disp_err_k2": 8.920737259998646e-09,
+  "disp_err_k3": 9.82917819038044e-07,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 1597,
+    "rel_error": 0.005570613721446024,
+    "lambda1_error": 2.0621698254812024e-05,
+    "lambda_max": 242183.13766483456
+   }
+  ],
+  "seconds": 65.5
+ }
+]

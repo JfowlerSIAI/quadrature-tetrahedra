@@ -1,0 +1,90 @@
+[
+ {
+  "element": "ML6n298",
+  "rule": "exact",
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 3.2111702861264116e-05,
+  "bloch_lambda_max": 221258.14363584967,
+  "disp_err_k2": 7.666161483399492e-09,
+  "disp_err_k3": 8.521854479365882e-07,
+  "mesh": [
+   {
+    "N": 2,
+    "dofs": 10597,
+    "rel_error": 5.099316480443385e-05,
+    "lambda1_error": 7.606363157821235e-08,
+    "lambda_max": 832461.6746497748
+   },
+   {
+    "N": 3,
+    "dofs": 34507,
+    "rel_error": 1.8609202367980907e-06,
+    "lambda1_error": 6.855086422024109e-10,
+    "lambda_max": 1942500.0138189918
+   }
+  ],
+  "seconds": 206.3
+ },
+ {
+  "element": "ML6n298",
+  "rule": "CA-T3-15-209-PI-CH",
+  "points": 209,
+  "min_weight_x_n": 0.08704892698972473,
+  "min_bary": 0.001009390102711949,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 1.295260195396016e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 6.317128655665867e-05,
+  "bloch_lambda_max": 134556.6091980291,
+  "disp_err_k2": 1.9423023189801825e-09,
+  "disp_err_k3": 2.138132653644536e-07,
+  "mesh": [
+   {
+    "N": 2,
+    "dofs": 10597,
+    "rel_error": 5.3002785521063796e-05,
+    "lambda1_error": 2.2787353085572024e-08,
+    "lambda_max": 481916.4660072767
+   },
+   {
+    "N": 3,
+    "dofs": 34507,
+    "rel_error": 4.878108451109663e-07,
+    "lambda1_error": 2.1121723399888759e-10,
+    "lambda_max": 1154993.6007400579
+   }
+  ],
+  "seconds": 56.4
+ },
+ {
+  "element": "ML6n298",
+  "rule": "CA-T3-15-203-PI-MPC",
+  "points": 203,
+  "min_weight_x_n": 0.1378912040738102,
+  "min_bary": 0.0020802492192835143,
+  "weight_sum_err": 1.9984014443252818e-15,
+  "c8_rel_error": 2.4609943712524305e-15,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 3.715311778293984e-05,
+  "bloch_lambda_max": 199187.4487085802,
+  "disp_err_k2": 5.532357461035531e-09,
+  "disp_err_k3": 6.141317143715241e-07,
+  "mesh": [
+   {
+    "N": 2,
+    "dofs": 10597,
+    "rel_error": 4.310687877345583e-05,
+    "lambda1_error": 5.549026253717287e-08,
+    "lambda_max": 760069.0377323591
+   },
+   {
+    "N": 3,
+    "dofs": 34507,
+    "rel_error": 1.349721551689177e-06,
+    "lambda1_error": 5.013448294102097e-10,
+    "lambda_max": 1764956.4786978525
+   }
+  ],
+  "seconds": 52.0
+ }
+]
