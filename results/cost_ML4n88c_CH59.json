@@ -1,0 +1,57 @@
+[
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH.json",
+  "N": 4,
+  "dofs": 18861,
+  "rel_error": 6.1456596662746635e-06,
+  "modes": 11,
+  "lambda_max": 59176.90271456107,
+  "work_per_step": 2973696,
+  "cost": 723390305.0640315
+ },
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH.json",
+  "N": 5,
+  "dofs": 36176,
+  "rel_error": 6.545648979421797e-07,
+  "modes": 11,
+  "lambda_max": 92788.28435396422,
+  "work_per_step": 5808000,
+  "cost": 1769184720.9677124
+ },
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH.json",
+  "N": 6,
+  "dofs": 61759,
+  "rel_error": 9.292991770791153e-08,
+  "modes": 11,
+  "lambda_max": 133866.6789679198,
+  "work_per_step": 10036224,
+  "cost": 3672033126.934627
+ },
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH.json",
+  "N": 7,
+  "dofs": 97224,
+  "rel_error": 1.8238950876446487e-08,
+  "modes": 11,
+  "lambda_max": 182412.37130984495,
+  "work_per_step": 15937152,
+  "cost": 6806719582.433828
+ },
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH.json",
+  "N": 8,
+  "dofs": 144185,
+  "rel_error": 6.499297059089257e-09,
+  "modes": 11,
+  "lambda_max": 238425.58125658883,
+  "work_per_step": 23789568,
+  "cost": 11616170574.86858
+ }
+]

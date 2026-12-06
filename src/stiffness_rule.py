@@ -27,6 +27,8 @@ ELEMENTS = {  # name: (p, U(p0..p3)) ; the published ones are for validation
     "ML4n61": (4, None, "P4+Bf*P2+Be*(P2+Bf+Be)"),
     "ML4n65": (4, None, "P4+Bf*(P2+Bf)+Be*(P2+Bf+Be)"),
     "ML4n72": (4, (4, 5, 5, 7), None),
+    "ML4n88": (4, (4, 5, 6, 7), None),
+    "ML4n94": (4, (4, 6, 6, 7), None),
     "ML5n115": (5, None, "ML5n115"),
     "ML5n129": (5, (5, 6, 7, 8), None),
     "ML6n238": (6, (6, 6, 8, 11), None),

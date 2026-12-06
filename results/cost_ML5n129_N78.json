@@ -1,0 +1,24 @@
+[
+ {
+  "element": "ML5n129",
+  "rule": "exact",
+  "N": 7,
+  "dofs": 153007,
+  "rel_error": 9.436545334688682e-10,
+  "modes": 11,
+  "lambda_max": 2333872.0824712166,
+  "work_per_step": 34247178,
+  "cost": 52319467548.12653
+ },
+ {
+  "element": "ML5n129",
+  "rule": "exact",
+  "N": 8,
+  "dofs": 227089,
+  "rel_error": 2.256028814564404e-10,
+  "modes": 11,
+  "lambda_max": 3050639.5009961585,
+  "work_per_step": 51121152,
+  "cost": 89288612984.1049
+ }
+]

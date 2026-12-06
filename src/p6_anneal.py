@@ -1,7 +1,9 @@
 """Parallel simulated-annealing walks on the solution family of a valid element, minimising the
 reference lambda_max with every feasibility margin >= floor. Each walker: random tangent step,
 Gauss-Newton correction, Metropolis acceptance on log lambda_max. Writes the best point found.
-usage: p6_anneal.py maxmin_results.json z_start.json out.json [--walkers 12] [--steps 600] [--objective ref|bloch]
+usage: p6_anneal.py maxmin_results.json z_start.json out.json [--walkers 12] [--steps 600] [--objective ref|bloch|score]
+objective score: the F15 dispersion cost score n_cell*sqrt(Bloch lambda_max)*e(kref)^(2/p) (p6_dispersion),
+with the stiffness from the float Vandermonde (matches the 40-digit one to ~1e-10 at degree 4).
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -48,6 +50,22 @@ def stiffness_tensor(space):
     return S
 
 
+def stiffness_tensor_rule(space, rule):
+    """Quadrature version of stiffness_tensor: S[a,b,k,l] = sum_q w_q d_a b_k(x_q) d_b b_l(x_q)
+    (reference coords, rule weights summing to the volume 1/6). Node-independent, like the exact one."""
+    from stiffness_verify import load_rule
+    _, P, w = load_rule(rule)
+    basis = space.basis; n = len(basis)
+    G = np.zeros((3, len(w), n))
+    for k, al in enumerate(basis):
+        for a in range(3):
+            for c, i in ((al[a + 1], a + 1), (-al[0], 0)):
+                if c:
+                    e = list(al); e[i] -= 1
+                    G[a, :, k] += c * np.prod(P ** np.array(e), axis=1)
+    return np.einsum("q,aqk,bql->abkl", w / 6.0, G, G)
+
+
 def bloch(space, S3, X, W):
     from p6_spaceopt import bloch_lambda_max_lanczos
     C = np.linalg.solve(space.eval_basis(X), np.eye(len(W)))
@@ -55,10 +73,28 @@ def bloch(space, S3, X, W):
     return bloch_lambda_max_lanczos(X, W, Sl)
 
 
-def init(spec, objective="ref", s3file=None):
+def score(space, S3, X, W, kref):
+    """log of the p6_dispersion score (n_cell * sqrt(lmax) * e^(2/p)); also returns (lmax, e).
+    kref is a tuple of |k|h values; e = max_k e(k) * (k_last/k)^(2p), the error at the last k implied by
+    the worst asymptotic constant, so a sign change of the error near one k cannot fake a small score."""
+    from scipy.linalg import eigh
+    from p6_dispersion import bloch_ops, DIRS
+    C = np.linalg.solve(space.eval_basis(X), np.eye(len(W)))
+    Sl = np.einsum("ki,abkl,lj->abij", C, S3, C, optimize=True)
+    Sl = 0.5 * (Sl + Sl.transpose(0, 1, 3, 2))
+    A, n = bloch_ops(X, W, Sl)
+    lm = max(eigh(A(np.array(t) * np.pi), eigvals_only=True)[-1] for t in np.ndindex(2, 2, 2))
+    p = _G["spec"]["p"]
+    e = max(abs(eigh(A(k * d), eigvals_only=True, subset_by_index=[0, 0])[0] - k ** 2) / k ** 2
+            * (kref[-1] / k) ** (2 * p) for k in kref for d in DIRS)
+    return np.log(n) + 0.5 * np.log(lm) + (2 / p) * np.log(e), lm, e
+
+
+def init(spec, objective="ref", s3file=None, kref=(3.0,)):
     setup(spec)
-    _S["obj"] = objective
-    if objective == "bloch":
+    _G["spec"] = spec
+    _S["obj"] = objective; _S["kref"] = kref
+    if objective in ("bloch", "score"):
         _S["S3"] = pickle.load(open(s3file, "rb"))
     else:
         _S["S"] = stiffness_trace(_G["space"])
@@ -75,6 +111,8 @@ def walk(args):
         X, W = prob.nodes(z)
         if _S["obj"] == "bloch":
             return np.log(bloch(space, _S["S3"], X, W))
+        if _S["obj"] == "score":
+            return score(space, _S["S3"], X, W, _S["kref"])[0]
         return np.log(lmax(space, _S["S"], X, W))
     z = np.array(z0); fz = f(z); best = (fz, z.copy()); sig = sig0; acc = 0
     for it in range(steps):
@@ -104,27 +142,42 @@ def main():
     ap.add_argument("--steps", type=int, default=600)
     ap.add_argument("--T0", type=float, default=1.0)
     ap.add_argument("--sigma", type=float, default=0.05)
-    ap.add_argument("--objective", choices=["ref", "bloch"], default="ref",
+    ap.add_argument("--rule", default="", help="stiffness quadrature rule JSON (bloch/score objectives); default exact")
+    ap.add_argument("--workers", type=int, default=0, help="pool size (default: one per walker)")
+    ap.add_argument("--kref", default="3", help="score objective: comma list of |k|h for the dispersion error")
+    ap.add_argument("--objective", choices=["ref", "bloch", "score"], default="ref",
                     help="ref: reference-element lambda_max; bloch: periodic-mesh Bloch lambda_max*h^2 (what the time step sees)")
     a = ap.parse_args()
+    a.kref = tuple(float(k) for k in a.kref.split(","))
     data = json.load(open(a.src))
     s3file = None
-    if a.objective == "bloch":
+    if a.objective in ("bloch", "score"):
         setup(data["spec"])
         s3file = os.path.join(os.path.dirname(os.path.abspath(a.out)), "scratch",
                               "S3_" + os.path.basename(a.src).replace(".json", ".pkl"))
+        if a.rule:
+            s3file = s3file.replace(".pkl", "_" + os.path.basename(a.rule).replace(".json", ".pkl"))
         if not os.path.exists(s3file):
-            pickle.dump(stiffness_tensor(_G["space"]), open(s3file, "wb"))
+            S3 = stiffness_tensor_rule(_G["space"], a.rule) if a.rule else stiffness_tensor(_G["space"])
+            pickle.dump(S3, open(s3file, "wb"))
     z0 = json.load(open(a.zfile))
     if isinstance(z0, dict):
         z0 = z0["z"]
     jobs = [(1000 + i, z0, a.steps, a.floor, a.T0, a.sigma) for i in range(a.walkers)]
-    with Pool(a.walkers, initializer=init, initargs=(data["spec"], a.objective, s3file)) as pool:
+    with Pool(a.workers or a.walkers, initializer=init,
+              initargs=(data["spec"], a.objective, s3file, a.kref)) as pool:
         res = sorted(pool.map(walk, jobs))
+    key = "best_score" if a.objective == "score" else "best_lmax"
     for r in res:
-        print(f"walker {r[2]}: best lmax {r[0]:.6g} (accepted {r[3]})")
-    json.dump({"best_lmax": res[0][0], "z": res[0][1], "all": [[r[0], r[2]] for r in res], "floor": a.floor},
-              open(a.out, "w"), indent=1)
+        print(f"walker {r[2]}: {key} {r[0]:.6g} (accepted {r[3]})")
+    out = {key: res[0][0], "z": res[0][1], "all": [[r[0], r[2]] for r in res], "floor": a.floor,
+           "objective": a.objective, "rule": a.rule}
+    if a.objective == "score":
+        init(data["spec"], "score", s3file, a.kref)
+        X, W = _G["prob"].nodes(np.array(res[0][1]))
+        _, lm, e = score(_G["space"], _S["S3"], X, W, a.kref)
+        out.update({"kref": list(a.kref), "bloch_lambda_max": float(lm), "dispersion_error": float(e)})
+    json.dump(out, open(a.out, "w"), indent=1)
 
 
 if __name__ == "__main__":

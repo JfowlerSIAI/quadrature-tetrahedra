@@ -1,0 +1,15 @@
+{
+ "source": "../results/p4_ML4n88c.jsonl",
+ "hiprec": "../results/elements/ML4n88c-hiprec.json",
+ "radius": "1e-30",
+ "grid_bits": 300,
+ "krawczyk_inside": true,
+ "max_K_offset_over_r": 7.128545276211682e-12,
+ "min_weight_lower": "461898981905601877780468344300857208998319970911114012475833598628837/2000000000000000000000000000000000000000000000000000000000000000000000000",
+ "coordinates_positive": true,
+ "frozen_columns": [
+  0,
+  2,
+  6
+ ]
+}

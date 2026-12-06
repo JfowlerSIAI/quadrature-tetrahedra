@@ -1,0 +1,112 @@
+[
+ {
+  "element": "s4567_798",
+  "rule": "exact",
+  "N": 2,
+  "dofs": 2579,
+  "rel_error": 0.003986180832868067,
+  "modes": 11,
+  "lambda_max": 30932.066844935278,
+  "work_per_step": 371712,
+  "cost": 65374902.1266715
+ },
+ {
+  "element": "s4567_798",
+  "rule": "exact",
+  "N": 3,
+  "dofs": 8200,
+  "rel_error": 5.6745781862434665e-05,
+  "modes": 11,
+  "lambda_max": 71782.04539686312,
+  "work_per_step": 1254528,
+  "cost": 336115293.3418278
+ },
+ {
+  "element": "s4567_798",
+  "rule": "exact",
+  "N": 4,
+  "dofs": 18861,
+  "rel_error": 2.1513942794621263e-06,
+  "modes": 11,
+  "lambda_max": 129101.80237609739,
+  "work_per_step": 2973696,
+  "cost": 1068470956.1412709
+ },
+ {
+  "element": "s4567_798",
+  "rule": "exact",
+  "N": 5,
+  "dofs": 36176,
+  "rel_error": 4.5782766275119345e-07,
+  "modes": 11,
+  "lambda_max": 202835.14943162556,
+  "work_per_step": 5808000,
+  "cost": 2615761936.8353653
+ },
+ {
+  "element": "s4567_798",
+  "rule": "exact",
+  "N": 6,
+  "dofs": 61759,
+  "rel_error": 1.3267666778997464e-07,
+  "modes": 11,
+  "lambda_max": 292966.7204216189,
+  "work_per_step": 10036224,
+  "cost": 5432246772.405482
+ },
+ {
+  "element": "s4667_1500",
+  "rule": "exact",
+  "N": 2,
+  "dofs": 2677,
+  "rel_error": 0.0011872484648057162,
+  "modes": 11,
+  "lambda_max": 32485.70400755202,
+  "work_per_step": 424128,
+  "cost": 76443944.06467554
+ },
+ {
+  "element": "s4667_1500",
+  "rule": "exact",
+  "N": 3,
+  "dofs": 8479,
+  "rel_error": 8.595867955027048e-06,
+  "modes": 11,
+  "lambda_max": 75099.88702576622,
+  "work_per_step": 1431432,
+  "cost": 392274758.3899987
+ },
+ {
+  "element": "s4667_1500",
+  "rule": "exact",
+  "N": 4,
+  "dofs": 19465,
+  "rel_error": 2.6729554709628496e-06,
+  "modes": 11,
+  "lambda_max": 135013.7439033395,
+  "work_per_step": 3393024,
+  "cost": 1246740081.1485977
+ },
+ {
+  "element": "s4667_1500",
+  "rule": "exact",
+  "N": 5,
+  "dofs": 37291,
+  "rel_error": 6.493031570830012e-07,
+  "modes": 11,
+  "lambda_max": 212080.89079776453,
+  "work_per_step": 6627000,
+  "cost": 3051882016.00264
+ },
+ {
+  "element": "s4667_1500",
+  "rule": "exact",
+  "N": 6,
+  "dofs": 63613,
+  "rel_error": 1.762181442594178e-07,
+  "modes": 11,
+  "lambda_max": 306275.92900821473,
+  "work_per_step": 11451456,
+  "cost": 6337487878.222743
+ }
+]

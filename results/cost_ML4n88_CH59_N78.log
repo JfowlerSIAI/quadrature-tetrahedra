@@ -1,0 +1,2 @@
+{"element": "ML4n88", "rule": "CA-T3-09-59-PI-CH.json", "N": 7, "dofs": 97224, "rel_error": 3.366711943528531e-08, "modes": 11, "lambda_max": 173304.32858951666, "work_per_step": 15937152, "cost": 6634610318.209636}
+{"element": "ML4n88", "rule": "CA-T3-09-59-PI-CH.json", "N": 8, "dofs": 144185, "rel_error": 9.24546527139519e-09, "modes": 11, "lambda_max": 226540.01685544415, "work_per_step": 23789568, "cost": 11322935147.985493}

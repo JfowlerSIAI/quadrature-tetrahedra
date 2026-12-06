@@ -1,0 +1,59 @@
+[
+ {
+  "element": "ML4n88c",
+  "rule": "exact",
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.00041533873536687374,
+  "bloch_lambda_max": 6450.914900752634,
+  "disp_err_k2": 1.640077209597024e-06,
+  "disp_err_k3": 7.280806934871641e-05,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 384,
+    "rel_error": 0.1938152135573761,
+    "lambda1_error": 0.003303523535441548,
+    "lambda_max": 4640.7961226004045
+   },
+   {
+    "N": 2,
+    "dofs": 2579,
+    "rel_error": 0.003060875144630483,
+    "lambda1_error": 8.023189503089879e-06,
+    "lambda_max": 24869.452630133976
+   }
+  ],
+  "seconds": 10.0
+ },
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH",
+  "points": 59,
+  "min_weight_x_n": 0.13034247035900057,
+  "min_bary": 0.0011452334691481574,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 1.3877787807814457e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 0.0005879464742859793,
+  "bloch_lambda_max": 3734.0571707473746,
+  "disp_err_k2": 9.960712405998606e-07,
+  "disp_err_k3": 6.163078104866788e-05,
+  "mesh": [
+   {
+    "N": 1,
+    "dofs": 384,
+    "rel_error": 0.19150410645476826,
+    "lambda1_error": 0.002898961732086688,
+    "lambda_max": 3118.714277975688
+   },
+   {
+    "N": 2,
+    "dofs": 2579,
+    "rel_error": 0.002704886152156858,
+    "lambda1_error": 6.363353528090678e-06,
+    "lambda_max": 14343.554383493341
+   }
+  ],
+  "seconds": 1.4
+ }
+]

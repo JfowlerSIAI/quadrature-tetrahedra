@@ -1,0 +1,4 @@
+{"element": "ML4n88", "rule": "exact", "N": 7, "dofs": 97224, "rel_error": 6.080652011908808e-08, "modes": 11, "lambda_max": 292057.1288857209, "work_per_step": 15937152, "cost": 8612805116.615604}
+{"element": "ML4n88", "rule": "exact", "N": 8, "dofs": 144185, "rel_error": 1.8715359457887725e-08, "modes": 11, "lambda_max": 381798.95730014244, "work_per_step": 23789568, "cost": 14699546102.209778}
+{"element": "ML4n94", "rule": "exact", "N": 7, "dofs": 100087, "rel_error": 5.969048715199267e-08, "modes": 11, "lambda_max": 403769.2518677806, "work_per_step": 18184488, "cost": 11554940119.541672}
+{"element": "ML4n94", "rule": "exact", "N": 8, "dofs": 148369, "rel_error": 2.1314543654730286e-08, "modes": 11, "lambda_max": 528020.0281014978, "work_per_step": 27144192, "cost": 19724323485.897396}

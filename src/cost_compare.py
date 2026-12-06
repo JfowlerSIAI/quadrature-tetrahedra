@@ -12,6 +12,7 @@ Reference matrices are computed in high precision (--hp path of fem_test).
 """
 
 import argparse
+import os
 import json
 import numpy as np
 
@@ -58,10 +59,19 @@ def assemble_sparse(N, X, W, Sl):
     return K, M, len(coords)
 
 
-def spectrum(K, M, m):
+def spectrum(K, M, m, solver="si"):
+    """Lowest m eigenvalues and the largest of M^-1 K. solver "si": shift-invert Lanczos (SuperLU;
+    its fill needs ~15 GB at ML5n129 N = 7); "lanczos": plain Lanczos on the smallest eigenvalues,
+    matvecs only (agrees with "si" to ~1e-13 absolute in the relative error at N = 4)."""
     s = 1 / np.sqrt(M)
     D = sp.diags(s)
     A = (D @ K @ D).tocsc()
+    if solver == "lanczos" and A.shape[0] > 3000:
+        A = A.tocsr()
+        low = np.sort(spla.eigsh(A, k=m + 3, which="SA", ncv=max(80, 4 * m), tol=1e-14,
+                                 return_eigenvectors=False))[:m]
+        top = spla.eigsh(A, k=1, which="LA", return_eigenvectors=False)[0]
+        return low, top
     if A.shape[0] <= 3000:
         ev = np.linalg.eigvalsh(A.toarray())
         return ev[:m], ev[-1]
@@ -76,6 +86,9 @@ def main():
     ap.add_argument("--N", type=str, default="1,2")
     ap.add_argument("--mode", type=str, default="2,2,2")
     ap.add_argument("--out", type=str)
+    ap.add_argument("--solver", choices=["si", "lanczos"], default="si",
+                    help="lanczos: no factorization, for N >= 7")
+    ap.add_argument("--rule", type=str, default="", help="stiffness quadrature rule JSON (default: exact)")
     a = ap.parse_args()
     mode = [int(x) for x in a.mode.split(",")]
     target = np.pi ** 2 * sum(m * m for m in mode)
@@ -83,20 +96,24 @@ def main():
     for path in a.elements:
         e, space, X, W = load_element(path)
         Sl, _ = reference_matrices_hp(space, X, W)
+        if a.rule:
+            from stiffness_verify import load_rule, quad_stiffness, lagrange_gradients_hp
+            _, Xq, Wq = load_rule(a.rule)
+            Sl = quad_stiffness(lagrange_gradients_hp(space, X, Xq), Wq)
         for N in [int(x) for x in a.N.split(",")]:
             K, M, ndof = assemble_sparse(N, X, W, Sl)
             # index-matched against the sorted exact spectrum; worst error over all modes <= target
             ex = np.sort([np.pi ** 2 * (i * i + j * j + k * k) for i in range(1, 12) for j in range(1, 12)
                           for k in range(1, 12)])
             m = int(np.searchsorted(ex, target * (1 + 1e-12), side="right"))
-            low, top = spectrum(K, M, m)
+            low, top = spectrum(K, M, m, a.solver)
             ev = np.concatenate([low, [top]])
             errs = np.abs(low - ex[:m]) / ex[:m]
             lam_err = float(errs.max())
             nel = 6 * N ** 3
             work = nel * len(W) ** 2
             cost = work * np.sqrt(ev[-1])
-            r = {"element": e["name"], "N": N, "dofs": ndof, "rel_error": lam_err, "modes": m,
+            r = {"element": e["name"], "rule": os.path.basename(a.rule) or "exact", "N": N, "dofs": ndof, "rel_error": lam_err, "modes": m,
                  "lambda_max": float(ev[-1]), "work_per_step": work, "cost": float(cost)}
             rows.append(r)
             print(json.dumps(r), flush=True)

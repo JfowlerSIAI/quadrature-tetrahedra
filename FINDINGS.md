@@ -681,8 +681,114 @@ Lesson: edge enrichment plus one extra face and interior degree beats the minima
 
 Files: `results/elements/ML4n{88,94}*.json`, `results/p4_ML4n{88,94}.jsonl`, `results/p4_maxmin_4{5,6}*.{json,log}`, `results/p4_maxmin_run2.sh`, `results/p4_screen_*.jsonl`, `results/p4_bloch_{4567_616,4667_135}.*`, `results/cost_ML4n{88,94}.json`, `results/p4_cost_candidates.json`, `src/screen_score.py`.
 
+## F19. Score annealing, stiffness rules and N = 7–8 for the F18 elements: ML4n88b and ML4n88c (proven); degree 4 stays cheapest down to 6.5e-9
+
+This follows up the F18 open item: anneal ML4n88/ML4n94 on the dispersion score instead of λ_max, find stiffness rules for them, and extend the mesh test to N = 7–8.
+
+**Score objective.** `p6_anneal.py --objective score` minimizes n_cell·√(Bloch λ_max)·e^(2/p). It builds the stiffness from the float Vandermonde, which matches the 40-digit one to 4e-10 at degree 4, so one evaluation takes about 0.1 s. A single kh can be gamed by a sign change of the dispersion error. So `--kref k1,k2` uses e = max_k e(k)·(k_last/k)^(2p), the worst asymptotic constant over the listed kh. This guard matters for ML4n94: its e(kh=2), scaled to kh = 3, is 2× its e(kh=3), so its kh = 3 score of 112 is really about 158. That is why its mesh convergence is irregular (F18).
+
+`--rule FILE` puts a stiffness quadrature rule in the loop. For a fixed rule the quadrature stiffness tensor Σ_q w_q ∂_a b_k(x_q) ∂_b b_l(x_q) does not depend on the nodes, just like the exact one, so the cost is the same.
+
+**Stiffness rules.** For U(4,5,6,7) and U(4,6,6,7), D = 9 (not 10: both have P = 7). The C8 space is all of P_9: 18 equations, the same as a full degree-9 rule (`stiffness_rule.py count`). So any symmetric degree-9 rule qualifies, and one rule serves both elements. The 17-equation ML4n72 rules q54 and q55 are not exact on P_9 (errors 1.7e-6 and 2.6e-7), so they do not qualify.
+
+`stiffness_search.py` over all interior configurations with 40–59 points, 20,000 starts each (`results/stiffness/stiff_P9.*`):
+- No positive rule exists below 59 points. Exact real solutions exist at 53, 55, 56, 57 and 58 points (for example (1,3,1,3,0) at 55), but every one has a negative weight.
+- At 59 points, configuration (1,4,1,3,0) has 6 distinct positive, spurious-free solutions, a two-parameter family that contains Chuluunbaatar's rule.
+
+So Chuluunbaatar's 59 points is the symmetric minimum within this search. On every element below, the other 5 family members change the score by 3% or less, so CH59 is used throughout. The Cubature Atlas 55-point rule is exact but not symmetric; it raises λ_max and scores 1.3–1.8× worse.
+
+The rule helps U(4,5,6,7) and hurts U(4,6,6,7):
+
+| Element | Stiffness | Bloch λ_max·h² | e(kh=1.5) | e(kh=3) |
+|---|---|---:|---:|---:|
+| ML4n88 | exact | 5,983 | 1.65e-7 | 8.4e-5 |
+| ML4n88 | CH59 | 3,549 | 8.7e-8 | 7.2e-5 |
+| ML4n94 | exact | 8,283 | 1.75e-7 | 2.0e-5 |
+| ML4n94 | CH59 | 6,271 | 3.1e-7 | 7.9e-5 |
+
+On the mesh, CH59 makes ML4n94 1.2–2.6× costlier (`cost_ML4n94_CH59.json`), so ML4n94 keeps exact stiffness. For ML4n88, CH59 alone (same nodes) cuts the cost by 1.4–1.7× (table below).
+
+**Annealing** (floor 5e-4; `results/p4_anneal_score*.sh`):
+
+| Run | Start | Stiffness in loop | kh | Score before → after |
+|---|---|---|---|---:|
+| `p4_score_4567_{616,779,798}` | U(4,5,6,7) #616 (ML4n88), #779, #798 | exact | 2, 3 | 191 → 129.6, 128.9, 128.6 |
+| `p4_score_4667_{135,1500,718}` | U(4,6,6,7) #135 (ML4n94), #1500, #718 | exact | 2, 3 | 158 → 154.7, 154.6, 154.6 |
+| `p4_scoreq_4567_{616,798s}` | ML4n88; exact-annealed #798 | CH59 | 2, 3 | 96.2; **94.7** (ML4n88b) |
+| `p4_scoreq_4667_{135,1500s}` | ML4n94; exact-annealed #1500 | CH59 | 2, 3 | 198; 199 |
+| `p4_scoreq15_4567_616` | ML4n88 | CH59 | 1.25, 1.5 | 4.73 → **3.25** (ML4n88c) |
+
+- U(4,6,6,7) was already near its optimum. The exact-score anneal of #1500 is only about 2% cheaper than ML4n94 on the mesh at N = 2–6 (`cost_p4_score_exact.json`), so ML4n94 is unchanged.
+- In U(4,5,6,7), all three starts reach the same score, about 129. Annealing on the score trades λ_max for error: λ_max goes from 5,983 to 8,195 while e(kh=3) falls from 8.4e-5 to 2.8e-5.
+
+The anneal's choice of kh decides where the element wins. ML4n88b (kh = 2, 3) has a 2.4× lower e(kh=3) than ML4n88 + CH59, but a 3.7× higher e(kh=1). On the mesh its error advantage shrinks from 2.9× at N = 4 to 1.13× at N = 6, and its rate from N = 7 to 8 is 6.8. The 11 cube modes sit at |k|h ≈ 2.7 for N = 4 and ≈ 1.4 for N = 8. ML4n88c (kh = 1.25, 1.5) lowers e(kh=1.5) 2.3× (8.7e-8 → 3.7e-8) and e(kh=1) 1.2× against ML4n88 + CH59, at 5% more λ_max. kh = 1 itself was not used as the objective, because at e ≈ 2e-9 the float stiffness noise is no longer negligible.
+
+**ML4n88b** (U(4,5,6,7), pattern as ML4n88; #798 annealed with exact stiffness, then with CH59 in the loop) is proven:
+- **Krawczyk:** passes; minimum weight ≥ 2.487e-4 (× n = 0.022); all coordinates > 0.
+- **Unisolvence:** U (≤ 4.0e-10) and the 25-dimensional face trace (≤ 4.2e-12).
+- **Independent checks:** exactness 1.1e-15; minimum node distance 0.108.
+- **With CH59:** C6–C8 pass (exactness 1.4e-16, nullity 1). Bloch λ_max is 4,140 and e(kh=3) is 3.0e-5.
+
+**ML4n88c** (ML4n88 annealed on kh = 1.25, 1.5 with CH59 in the loop) is proven:
+- **Krawczyk:** passes; minimum weight ≥ 2.309e-4 (× n = 0.020); all coordinates > 0.
+- **Unisolvence:** U (≤ 2.6e-10) and the face trace (≤ 2.8e-12).
+- **Independent checks:** exactness 6.8e-16; minimum node distance 0.111.
+- **With CH59:** C6–C8 pass. Bloch λ_max is 3,734 and e(kh=1.5) is 3.7e-8.
+
+Both elements are meant to be used with CH59. With exact stiffness they are worse than ML4n88 (λ_max 7,621 and 6,451).
+
+**Mesh test to N = 8.** At N = 7 the SuperLU factorization behind shift-invert needed more than 15 GB for ML5n129, so `cost_compare.py --solver lanczos` now finds the lowest eigenvalues by plain Lanczos (`which='SA'`, ncv ≥ 80, tol 1e-14), with matvecs only. At N = 4 it agrees with shift-invert to 7 digits in the error. `cost_compare.py --rule` assembles with a quadrature stiffness (40-digit Lagrange gradients, as in `stiffness_verify.py`). New rows (cost = cells·nodes²·√λ_max):
+
+| Element | Stiffness | N = 6 | N = 7 | N = 8 |
+|---|---|---|---|---|
+| ML4n88 | exact | 2.42e-7, 4.6e9 | 6.08e-8, 8.6e9 | 1.87e-8, 1.47e10 |
+| ML4n94 | exact | 1.91e-7, 6.2e9 | 5.97e-8, 1.16e10 | 2.13e-8, 1.97e10 |
+| ML4n88 | CH59 | 1.52e-7, 3.6e9 | 3.37e-8, 6.6e9 | 9.2e-9, 1.13e10 |
+| ML4n88b | CH59 | 1.34e-7, 3.9e9 | 4.97e-8, 7.2e9 | 2.01e-8, 1.22e10 |
+| **ML4n88c** | CH59 | 9.29e-8, 3.7e9 | 1.82e-8, 6.8e9 | **6.5e-9**, 1.16e10 |
+| ML5n129 | exact | | 9.4e-10, 5.2e10 | 2.3e-10, 8.9e10 |
+| ML5n129 | Atlas 91 | 2.8e-9, 2.6e10 | | |
+
+(error, cost). ML5n129 + Atlas 91 also has N = 2–5: 7.5e-4, 6.9e-6, 3.0e-7, 2.4e-8.
+
+**Cost at equal accuracy** (`src/cost_table.py`, log-log interpolation; * = extrapolated; `results/cost_table_F19.json`):
+
+| Error | ML4n88 | ML4n94 | ML4n88 + CH59 | ML4n88b + CH59 | ML4n88c + CH59 | ML5n129 | ML5n129 + A91 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1e-4 | 3.1e8 | **1.7e8** | 2.2e8 | 1.9e8 | 2.4e8* | 7.1e8 | 6.1e8 |
+| 1e-5 | 8.9e8 | **3.8e8** | 6.2e8 | 4.6e8 | 6.0e8* | 1.6e9 | 1.4e9 |
+| 1e-6 | 2.5e9 | 2.4e9 | 1.6e9 | **1.3e9** | 1.5e9 | 3.9e9 | 3.2e9 |
+| 2e-7 | 5.1e9 | 6.1e9 | 3.2e9 | 3.1e9 | **2.8e9** | 7.1e9 | 5.8e9 |
+| 1e-7 | 6.9e9 | 8.8e9 | 4.2e9 | 4.6e9 | **3.6e9** | 9.2e9 | 7.4e9 |
+| 2e-8 | 1.4e10 | 2.0e10* | 8.2e9 | 1.2e10* | **6.6e9** | 1.7e10 | 1.3e10 |
+| 1e-8 | 2.0e10* | 2.9e10* | 1.1e10 | 1.9e10* | **9.3e9** | 2.2e10 | 1.7e10 |
+| 5e-9 | 2.7e10* | 4.2e10* | 1.5e10* | 2.8e10* | **1.3e10*** | 2.8e10 | 2.1e10 |
+| 1e-9 | 5.6e10* | 9.7e10* | **2.8e10*** | 7.2e10* | 3.1e10* | 5.1e10 | 3.6e10* |
+
+**Consequence (extends F18).**
+- ML4n94 with exact stiffness stays the cheapest element from 1e-4 to about 1e-5.
+- ML4n88b + CH59 is cheapest near 1e-6.
+- ML4n88c + CH59 is cheapest from about 5e-7 down to 6.5e-9, the finest error measured. There it is 1.9–2.1× cheaper than F18's ML4n88 and 1.8–2.1× cheaper than ML5n129 with its best rule.
+- Degree 4 therefore stays cheaper than degree 5 over the whole measured range. The degree-5 element converges faster: ML5n129 + A91 has rate 11.9 from N = 5 to 6, against 7.7 for ML4n88c from N = 7 to 8. Extrapolating, the two cross near 1e-9.
+- ML4n94's advantage was pre-asymptotic. At N = 7–8 it is the costliest of the F18 elements, because its λ_max is the largest.
+
+Lessons:
+1. Score the element together with its stiffness rule. The same rule raised one element's error constant 4× and lowered another's, and re-annealing with the rule in the loop gains another 1.25× in score.
+2. The kh of the objective must match the target error range. kh = 2–3 tunes for 1e-5–1e-6, kh ≈ 1.5 tunes for 1e-7–1e-8.
+
+Caveats:
+- The cost model counts element matvecs at nodes², not the cost of a 59-point quadrature matvec (as in F17).
+- The extrapolated degree-4/5 crossover rests on two degree-4 meshes in the asymptotic range.
+
+Files:
+- Code: `src/p6_anneal.py` (score objective, `--kref`, `--rule`, `--workers`), `src/cost_compare.py` (`--solver lanczos`, `--rule`), `src/cost_table.py`, `src/stiffness_rule.py` (ML4n88, ML4n94).
+- Elements: `results/elements/ML4n88{b,c}*.json`, `results/p4_ML4n88{b,c}.jsonl`.
+- Anneals: `results/p4_score{,q,q15}_*.{json,log}`, `results/p4_anneal_score*.sh`.
+- Rules: `results/stiffness/stiff_P9.{json,log}`, `results/stiffness/verify_ML4n88{,b,c}*.json`, `results/stiffness/verify_ML4n94_pre.*`.
+- Mesh costs: `results/cost_ML4n88_94_N78.*`, `results/cost_ML4n88_CH59*.*`, `results/cost_ML4n88{b,c}_CH59.*`, `results/cost_ML4n94_CH59.*`, `results/cost_ML5n129_{N78,A91}.*`, `results/cost_p4_score_exact.json`, `results/cost_table_F19.json`.
+
 ## Open
 
 - The degree-5 searches used one pattern per space and 20,000 starts; U(5,6,7,8) has 109 exact solutions in at least two families, and U(5,7,7,8) stalls at margin −0.014. A wider pattern and seed sweep may find a better degree-5 element. F18 shows that scoring every valid solution matters: the best solutions were #616 of 1,174 and #135 of 1,556. The degree-5 spaces with more p1 and p2 enrichment (U(5,6,7,9), U(5,7,8,9)) have not had this treatment.
-- F18: anneal ML4n88/ML4n94 on the dispersion score instead of λ_max; find stiffness rules for them (degree D = 9 and 10, like ML4n72); extend the mesh test to N = 7–8 to firm up the error range below 2e-7.
+- F19: no single element is cheapest over the whole range: ML4n94, ML4n88b and ML4n88c each win in one band. A multi-kh objective weighted toward a target error, or one anneal per error band with the rule's two family parameters as extra variables, may give a single element that is close to best throughout. The degree-4/5 crossover near 1e-9 needs degree-4 meshes at N ≥ 10, or a degree-5 element tuned the same way (ML5n129 has not been annealed with its rule in the loop).
 - Stiffness rules (F17): optimize along the 55-point ML4n72 family and the degree-15/16 solution families for the dispersion score, and search degree-15/16 configurations directly rather than only by elimination. The ML6n298 vs ML6n272 ranking under quadrature needs N = 4 and a cost model that includes the quadrature matvec.
