@@ -25,7 +25,8 @@ def element(spec, z, name):
     from maxmin import setup, _G
     setup(spec)
     prob = _G["prob"]
-    z = np.array(z)
+    from maxmin import canonicalize
+    z = canonicalize(prob, z)
     ts, w = prob.split(z)
     ok, why = prob.valid(z)
     X, W = prob.nodes(z)

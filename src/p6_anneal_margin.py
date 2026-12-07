@@ -48,6 +48,8 @@ def walk(args):
     if best[0] > 0:  # finish locally
         zb, m = lp_push(prob, zb, steps=2000, r=0.01)
         best = (-float(m), zb)
+    from maxmin import canonicalize
+    zb = canonicalize(prob, zb)
     ok, why = prob.valid(zb)
     return {"file": path, "index": idx, "seed": seed, "margin": -best[0], "valid_basic": bool(ok), "why": why,
             "z": list(map(float, zb))}

@@ -81,6 +81,28 @@ def margins(prob, z):
     return np.array(rows), np.array(jac)
 
 
+def canonicalize(prob, z):
+    """Map each orbit's parameters to the canonical region of its type without changing the node set.
+    Margins only see barycentric positivity, so a walk can drift to an equivalent parametrization (an E
+    orbit with t > 1/2 is the same nodes as 1 - t) that OrbitType.check rejects. For each orbit failing its
+    check, try the parameters of every permuted representative and keep one that passes."""
+    from itertools import permutations
+    z = np.array(z, dtype=float)
+    col = 0
+    for o in prob.orbits:
+        k = o.nparams
+        t = z[col:col + k]
+        if k and not o.check(t):
+            r = o.rep(t)
+            for perm in set(permutations(range(o.d + 1))):
+                t2 = np.linalg.lstsq(o.A, r[list(perm)] - o.b, rcond=None)[0]
+                if np.abs(o.A @ t2 + o.b - r[list(perm)]).max() < 1e-12 and o.check(t2):
+                    z[col:col + k] = t2
+                    break
+        col += k
+    return z
+
+
 def correct(prob, z, iters=20):
     for _ in range(iters):
         R, J = prob.residual_jac(z)
@@ -133,6 +155,7 @@ def phase2(args):
     z = np.array(z)
     m0 = margins(prob, z)[0].min()
     z2, m1 = push(prob, z)
+    z2 = canonicalize(prob, z2)
     ok, why = prob.valid(z2)
     X, W = prob.nodes(z2)
     u = unisolvence(space, X) if ok else 0.0

@@ -1,0 +1,18 @@
+[
+ {
+  "element": "ML5n129q",
+  "rule": "CA-T3-11-91-PI-MPC",
+  "points": 91,
+  "min_weight_x_n": 0.15038856807291745,
+  "min_bary": 0.010383947156175521,
+  "weight_sum_err": 0.0,
+  "c8_rel_error": 3.885780586188048e-16,
+  "ref_stiffness_nullity": 1,
+  "ref_stiffness_min_nonzero": 8.084512886027456e-05,
+  "bloch_lambda_max": 37285.60656548035,
+  "disp_err_k2": 2.5750972909577285e-08,
+  "disp_err_k3": 2.6761851816085405e-06,
+  "mesh": [],
+  "seconds": 1.9
+ }
+]

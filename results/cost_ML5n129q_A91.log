@@ -1,0 +1,5 @@
+{"element": "ML5n129q", "rule": "CA-T3-11-91-PI-MPC.json", "N": 2, "dofs": 3997, "rel_error": 0.0007247514590081475, "modes": 11, "lambda_max": 142117.18903531786, "work_per_step": 798768, "cost": 301123023.5110848}
+{"element": "ML5n129q", "rule": "CA-T3-11-91-PI-MPC.json", "N": 3, "dofs": 12799, "rel_error": 6.337786724218217e-06, "modes": 11, "lambda_max": 329184.8716034286, "work_per_step": 2695842, "cost": 1546729501.7213912}
+{"element": "ML5n129q", "rule": "CA-T3-11-91-PI-MPC.json", "N": 4, "dofs": 29545, "rel_error": 2.594473396451892e-07, "modes": 11, "lambda_max": 590351.5022209978, "work_per_step": 6390144, "cost": 4909824642.668626}
+{"element": "ML5n129q", "rule": "CA-T3-11-91-PI-MPC.json", "N": 5, "dofs": 56791, "rel_error": 1.9380968026433552e-08, "modes": 11, "lambda_max": 926031.2026153549, "work_per_step": 12480750, "cost": 12010290006.691265}
+{"element": "ML5n129q", "rule": "CA-T3-11-91-PI-MPC.json", "N": 6, "dofs": 97093, "rel_error": 2.0207354747886235e-09, "modes": 11, "lambda_max": 1336251.7640728243, "work_per_step": 21566736, "cost": 24930361036.314514}

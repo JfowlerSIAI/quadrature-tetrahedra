@@ -1,0 +1,4 @@
+{"element": "ML5n156a", "rule": "exact", "N": 2, "dofs": 5103, "rel_error": 0.00014852845160112852, "modes": 11, "lambda_max": 897119.9244382135, "work_per_step": 1168128, "cost": 1106408962.603601}
+{"element": "ML5n156a", "rule": "exact", "N": 3, "dofs": 16480, "rel_error": 3.603184692554713e-07, "modes": 11, "lambda_max": 2069850.5385225294, "work_per_step": 3942432, "cost": 5671967119.888156}
+{"element": "ML5n156a", "rule": "exact", "N": 4, "dofs": 38213, "rel_error": 2.1595899390173923e-08, "modes": 11, "lambda_max": 3729082.975645088, "work_per_step": 9345024, "cost": 18046020423.53914}
+{"element": "ML5n156a", "rule": "exact", "N": 5, "dofs": 73656, "rel_error": 2.9675958142964796e-09, "modes": 11, "lambda_max": 5867901.681284703, "work_per_step": 18252000, "cost": 44213192420.55732}

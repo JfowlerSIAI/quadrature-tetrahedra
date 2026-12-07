@@ -1,0 +1,147 @@
+p5_sweep_5789.json #47 seed 9704: margin -0.01292 valid=False weight
+p5_sweep_5789.json #47 seed 9701: margin -0.01994 valid=False weight
+p5_sweep_5789.json #47 seed 9702: margin -0.002805 valid=False weight
+p5_sweep_5789.json #47 seed 9705: margin -0.01703 valid=False weight
+p5_sweep_5789.json #47 seed 9700: margin -0.004514 valid=False weight
+p5_sweep_5789.json #86 seed 13600: margin -0.002917 valid=False weight
+p5_sweep_5789.json #86 seed 13601: margin -0.002686 valid=False weight
+p5_sweep_5789.json #86 seed 13602: margin -0.002686 valid=False weight
+p5_sweep_5789.json #47 seed 9703: margin -0.01996 valid=False weight
+p5_sweep_5789.json #86 seed 13604: margin -0.002814 valid=False weight
+p5_sweep_5789.json #86 seed 13605: margin -0.002814 valid=False weight
+p5_sweep_5789.json #86 seed 13603: margin -0.002686 valid=False weight
+p5_sweep_5789.json #83 seed 13300: margin -0.01422 valid=False weight
+p5_sweep_5789.json #83 seed 13301: margin -0.0273 valid=False weight
+p5_sweep_5789.json #83 seed 13302: margin -0.0273 valid=False weight
+p5_sweep_5789.json #83 seed 13303: margin -0.0273 valid=False weight
+p5_sweep_5789.json #29 seed 7901: margin -0.02099 valid=False weight
+p5_sweep_5789.json #29 seed 7902: margin -0.02099 valid=False weight
+p5_sweep_5789.json #83 seed 13305: margin -0.0273 valid=False weight
+p5_sweep_5789.json #83 seed 13304: margin -0.01422 valid=False weight
+p5_sweep_5789.json #29 seed 7904: margin -0.02099 valid=False weight
+p5_sweep_5789.json #29 seed 7903: margin -0.02099 valid=False weight
+p5_sweep_5789.json #64 seed 11401: margin -0.02346 valid=False weight
+p5_sweep_5789.json #29 seed 7900: margin -0.02698 valid=False weight
+p5_sweep_5789.json #64 seed 11402: margin -0.02346 valid=False weight
+p5_sweep_5789.json #64 seed 11403: margin -0.02346 valid=False weight
+p5_sweep_5789.json #64 seed 11405: margin -0.02346 valid=False weight
+p5_sweep_5779.json #60 seed 11000: margin 0.02362 valid=False position
+p5_sweep_5789.json #64 seed 11404: margin -0.02642 valid=False weight
+p5_sweep_5779.json #60 seed 11001: margin 0.0159 valid=False position
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:305: RuntimeWarning: overflow encountered in multiply
+  P[:, :, k] = P[:, :, k - 1] * x
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:312: RuntimeWarning: overflow encountered in multiply
+  pre[:, :, i] = pre[:, :, i - 1] * F[:, :, i - 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:314: RuntimeWarning: overflow encountered in multiply
+  suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:316: RuntimeWarning: invalid value encountered in multiply
+  grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:317: RuntimeWarning: invalid value encountered in matmul
+  mv = vals @ self._S
+p5_sweep_5789.json #43 seed 9301: margin -0.002686 valid=False weight
+p5_sweep_5789.json #43 seed 9300: margin -0.002686 valid=False weight
+p5_sweep_5779.json #60 seed 11004: margin 0.01275 valid=False position
+p5_sweep_5789.json #29 seed 7905: margin -0.00794 valid=False weight
+p5_sweep_5789.json #64 seed 11400: margin -0.02773 valid=False weight
+p5_sweep_5779.json #60 seed 11003: margin 0.02042 valid=False position
+p5_sweep_5789.json #43 seed 9303: margin -0.002686 valid=False weight
+p5_sweep_5779.json #60 seed 11005: margin 0.01259 valid=False position
+p5_sweep_5789.json #43 seed 9305: margin -0.04439 valid=False weight
+p5_sweep_5779.json #64 seed 11400: margin 0.003401 valid=False position
+p5_sweep_5789.json #43 seed 9304: margin -0.01706 valid=False weight
+p5_sweep_5779.json #60 seed 11002: margin -0.005257 valid=False weight
+p5_sweep_5779.json #70 seed 12000: margin -0.02889 valid=False weight
+p5_sweep_5779.json #70 seed 12001: margin -0.02939 valid=False weight
+p5_sweep_5779.json #64 seed 11402: margin 0.008253 valid=False position
+p5_sweep_5779.json #64 seed 11403: margin 0.01316 valid=False position
+p5_sweep_5789.json #43 seed 9302: margin -0.01706 valid=False weight
+p5_sweep_5779.json #70 seed 12003: margin -0.02897 valid=False weight
+p5_sweep_5779.json #70 seed 12005: margin -0.02889 valid=False weight
+p5_sweep_5779.json #64 seed 11401: margin -0.03639 valid=False weight
+p5_sweep_5779.json #64 seed 11405: margin -0.03639 valid=False weight
+p5_sweep_5779.json #70 seed 12004: margin -0.02889 valid=False weight
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:157: RuntimeWarning: overflow encountered in matmul
+  M = (w * sizes) @ mv
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:158: RuntimeWarning: invalid value encountered in matmul
+  R = self.eqs.C @ M - self.eqs.rhs
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:164: RuntimeWarning: overflow encountered in multiply
+  J[:, col:col + o.nparams] = self.eqs.C @ (w[k] * o.size * dm)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:164: RuntimeWarning: invalid value encountered in matmul
+  J[:, col:col + o.nparams] = self.eqs.C @ (w[k] * o.size * dm)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:166: RuntimeWarning: overflow encountered in matmul
+  J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:166: RuntimeWarning: invalid value encountered in matmul
+  J[:, self.np:] = self.eqs.C @ (mv * sizes[:, None]).T
+p5_sweep_5779.json #70 seed 12002: margin -0.02939 valid=False weight
+p5_sweep_5779.json #16 seed 6600: margin -0.105 valid=False weight
+p5_sweep_5779.json #64 seed 11404: margin -0.04949 valid=False weight
+p5_sweep_5779.json #16 seed 6603: margin -0.105 valid=False weight
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:305: RuntimeWarning: overflow encountered in multiply
+  P[:, :, k] = P[:, :, k - 1] * x
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:312: RuntimeWarning: overflow encountered in multiply
+  pre[:, :, i] = pre[:, :, i - 1] * F[:, :, i - 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:314: RuntimeWarning: invalid value encountered in multiply
+  suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:314: RuntimeWarning: overflow encountered in multiply
+  suf[:, :, i] = suf[:, :, i + 1] * F[:, :, i + 1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:315: RuntimeWarning: invalid value encountered in multiply
+  vals = pre[:, :, -1] * F[:, :, -1]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:316: RuntimeWarning: overflow encountered in multiply
+  grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:316: RuntimeWarning: invalid value encountered in multiply
+  grads = (G * pre * suf).transpose(0, 2, 1)  # (npts, n, nterms)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlcore.py:318: RuntimeWarning: invalid value encountered in matmul
+  mg = (grads @ self._S).transpose(0, 2, 1)
+p5_sweep_5779.json #16 seed 6605: margin -0.105 valid=False weight
+p5_sweep_5779.json #20 seed 7000: margin -0.06882 valid=False weight
+p5_sweep_5779.json #20 seed 7002: margin -0.06882 valid=False weight
+p5_sweep_5779.json #16 seed 6602: margin -0.105 valid=False weight
+p5_sweep_5779.json #20 seed 7005: margin -0.06882 valid=False weight
+p5_sweep_5779.json #50 seed 10000: margin -0.06363 valid=False weight
+p5_sweep_5779.json #50 seed 10001: margin -0.04949 valid=False weight
+p5_sweep_5779.json #16 seed 6604: margin -0.105 valid=False weight
+p5_sweep_5779.json #16 seed 6601: margin -0.105 valid=False weight
+p5_sweep_5779.json #20 seed 7001: margin -0.06882 valid=False weight
+p5_sweep_5779.json #20 seed 7003: margin -0.06882 valid=False weight
+p5_sweep_5779.json #50 seed 10002: margin -0.05077 valid=False weight
+p5_sweep_5778_diverse.json #300 seed 35000: margin -0.01406 valid=False weight
+p5_sweep_5779.json #20 seed 7004: margin -0.1155 valid=False weight
+p5_sweep_5779.json #50 seed 10005: margin -0.06363 valid=False weight
+p5_sweep_5779.json #50 seed 10004: margin -0.06363 valid=False weight
+p5_sweep_5778_diverse.json #300 seed 35004: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #215 seed 26500: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #300 seed 35002: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #215 seed 26502: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #300 seed 35005: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #300 seed 35001: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #300 seed 35003: margin -0.01406 valid=False weight
+p5_sweep_5779.json #50 seed 10003: margin -0.06359 valid=False weight
+p5_sweep_5778_diverse.json #215 seed 26505: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #215 seed 26504: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #256 seed 30601: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #256 seed 30605: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #215 seed 26501: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #256 seed 30602: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #256 seed 30603: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #215 seed 26503: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #256 seed 30600: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #915 seed 96500: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #915 seed 96503: margin -0.01794 valid=False weight
+p5_sweep_5778_diverse.json #915 seed 96502: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #915 seed 96501: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #125 seed 17504: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #256 seed 30604: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #125 seed 17501: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #915 seed 96505: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #125 seed 17500: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #622 seed 67201: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #915 seed 96504: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #622 seed 67203: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #125 seed 17505: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #622 seed 67200: margin -0.01762 valid=False weight
+p5_sweep_5778_diverse.json #125 seed 17503: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #622 seed 67204: margin -0.01837 valid=False weight
+p5_sweep_5778_diverse.json #125 seed 17502: margin -0.01406 valid=False weight
+p5_sweep_5778_diverse.json #622 seed 67202: margin -0.01794 valid=False weight
+p5_sweep_5778_diverse.json #622 seed 67205: margin -0.01406 valid=False weight
+positive: 8 of 108

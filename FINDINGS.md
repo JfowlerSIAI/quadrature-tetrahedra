@@ -787,8 +787,96 @@ Files:
 - Rules: `results/stiffness/stiff_P9.{json,log}`, `results/stiffness/verify_ML4n88{,b,c}*.json`, `results/stiffness/verify_ML4n94_pre.*`.
 - Mesh costs: `results/cost_ML4n88_94_N78.*`, `results/cost_ML4n88_CH59*.*`, `results/cost_ML4n88{b,c}_CH59.*`, `results/cost_ML4n94_CH59.*`, `results/cost_ML5n129_{N78,A91}.*`, `results/cost_p4_score_exact.json`, `results/cost_table_F19.json`.
 
+## F20. Wider degree-5 sweep: ML5n129q (proven) is 7–14% cheaper than ML5n129; degree 4 stays cheapest down to about 1e-9
+
+This follows up the first F19 open item: more starts per degree-5 space, every valid solution scored, the unsearched enriched spaces, and score annealing with the stiffness rule in the loop.
+
+**One pattern per space is forced.** In every degree-5 space of the scan (`results/p5_pm_scan.jsonl`) the character filter admits exactly one orbit pattern. The permutation characters of the five interior stabilizers of S4 (S4, S3, the non-normal Klein group, ⟨(12)⟩, 1) are linearly independent, as are those of the face orbits under S3, so the space's character fixes the orbit multiset. A "wider pattern" search therefore means more starts and more spaces, not other patterns of one space.
+
+**Sweep** (`results/p5_sweep_run.sh`; `maxmin.py`, seed ranges disjoint from F16; then `p6_anneal_margin.py` on the best non-positive solutions, `results/p5_anneal_margin_sweep{,2}.sh`):
+
+| Space | Nodes | Starts | Exact | Valid (push) | Best margin after margin anneal | F16 (20k starts) |
+|---|---:|---:|---:|---:|---:|---|
+| U(5,6,7,8) | 129 | 200k | 1,211 | 131 | | 109 exact, 12 valid |
+| U(5,6,7,9) | 150 | 200k | 267 | 2 | | 33 exact, 1 after anneal |
+| U(5,7,7,8) | 135 | 200k | 941 | 0 | −0.0141 (6 families) | −0.014 |
+| U(5,7,8,9) | 180 | 200k | 109 | 0 | −0.0027 (2 rounds) | not run |
+| **U(5,7,7,9)** | 156 | 100k | 87 | 0 | **+0.024** (#60), +0.013 (#64) | not run |
+| U(5,6,8,9) | 174 | 100k | 68 | 0 | +0.012 (#44) | not run |
+| U(5,7,8,8) | 159 | 100k | 294 | 0 | −0.053 | not run |
+
+U(5,7,7,8) stops at exactly −0.0141 from every one of its 6 most distinct families (941 solutions), so that value looks like a real barrier, not a search failure. U(5,7,7,9) and U(5,6,8,9) give the first positive solutions in those spaces.
+
+**Bug fixed: canonical parameters.** Margins see only barycentric positivity, so a margin walk can drift to an equivalent parametrization that `OrbitType.check` rejects (an E orbit with t > 1/2 is the same nodes as 1 − t; F18 hit this once by hand). All 8 positive U(5,7,7,9) points first failed with "position". `maxmin.canonicalize` now maps each failing orbit to a permuted representative that passes, without changing the node set. It is applied before every validity check in `maxmin.py` phase 2, `p6_anneal_margin.py` and `screen_score.py`.
+
+**Scoring every valid solution** (`screen_score.py`, 40-digit stiffness, exact integration; `results/p5_sweep_screen_*.jsonl`). U(5,6,7,8)'s 131 valid solutions span scores (kh = 3) 640–1,156. The best, #26, scores 640 against ML5n129's 652, and the best kh = 1 score is 4.5 against 6.0. So 10× more starts give at most 2% at kh = 3. ML5n129 was already near the top of its space. U(5,6,7,9)'s best scores 901. U(5,7,7,9) has e(kh=3) = 1.4–6.9e-7, 5–20× below ML5n129, but λ_max of 3e5–3e9 at the margin-push end points. U(5,6,8,9) has e(kh=3) ≈ 2.6e-6, about ML5n129's, with 624 unknowns per cell, so it cannot win and was not annealed further.
+
+**Float noise at small kh.** `p6_anneal.py` builds the stiffness from the float Vandermonde. At degree 5 its roundoff in e(kh) is about 2–4e-10. That is below 1% at kh ≥ 1.5 for ML5n129, but at kh = 1.25 the same point gives e = 1.5e-10 with 1 BLAS thread, 2.4e-10 with 4 and 4.2e-10 with the default. The 40-digit value is 2.5e-10. An anneal on kh = 1.25 partly optimizes this noise: one run reported a score of 19.4 for a point whose true kh = 1.25 score is 11.4. `src/hp_score.py` re-scores points with the 40-digit stiffness (exact or with a rule). Every number below comes from it, not from the anneal logs.
+
+**Score annealing with the A91 rule in the loop** (`results/p5_anneal_score{,15}.sh`, Cubature Atlas 91-point degree-11 rule, floor 5e-4; `results/p5_hpscore_A91.jsonl`). Scores n_cell·√λ_max·e(kh)^(2/5), all with A91:
+
+| Point | λ_max·h² | kh = 1.25 | kh = 1.5 | kh = 2 | kh = 3 |
+|---|---:|---:|---:|---:|---:|
+| ML5n129 | 39,593 | 12.3 | 21.3 | 88.0 | 529 |
+| **ML5n129q** (ML5n129, kref 1.5, 2) | 37,286 | 13.3 | 23.5 | **75.8** | 486 |
+| ML5n129r (sweep #456, kref 1.25, 1.5) | **32,981** | **11.0** | **19.3** | 82.0 | 488 |
+| sweep #26, #456, #278 annealed (kref 1.5, 2) | 36–40k | 13.0–13.8 | 22.8–24.4 | 75.9–77.3 | 483–498 |
+| sweep #456, #26 as found | 46–49k | 14.1–15.8 | 24.6–28.2 | 79.8–87.1 | 537–546 |
+
+All four kref = (1.5, 2) anneals reach the same score, about 76, from different starts (ML5n129 and sweep #26, #456, #278), so this looks like the optimum of the family for that objective.
+
+**U(5,7,7,9) annealing** (exact stiffness, kref 2, 3; `results/p5_anneal_score_5779.sh`, `p5_anneal_5779_round2.sh`). #64 reaches λ_max 2.38e5 with e(kh=3) = 2.05e-7, a kh = 3 score of 575 against ML5n129's 652. A second round on λ_max alone gives 2.27e5, and a longer score run gives no further gain, so λ_max stays 5× ML5n129's. Saved as candidate ML5n156a (numerical, not certified).
+
+**Mesh test** (`cost_compare.py --solver lanczos`, 11 Dirichlet modes, cost = cells·nodes²·√λ_max):
+
+| Element | Stiffness | N = 3 | N = 4 | N = 5 | N = 6 |
+|---|---|---|---|---|---|
+| ML5n129 | A91 | 6.87e-6, 1.57e9 | 3.00e-7, 5.0e9 | 2.45e-8, 1.23e10 | 2.80e-9, 2.56e10 |
+| **ML5n129q** | A91 | 6.34e-6, 1.55e9 | 2.59e-7, 4.9e9 | 1.94e-8, 1.20e10 | **2.02e-9**, 2.49e10 |
+| ML5n129r | A91 | 6.98e-6, 1.45e9 | 3.08e-7, 4.6e9 | 2.56e-8, 1.13e10 | 3.00e-9, 2.34e10 |
+| ML5n156a | exact | 3.60e-7, 5.7e9 | 2.16e-8, 1.80e10 | 2.97e-9, 4.42e10 | |
+
+(error, cost). ML5n156a's error at N = 3 is 19× below ML5n129's, but its cost at equal error is higher everywhere, because λ_max is 5× higher and the cell has 33% more unknowns.
+
+**Cost at equal accuracy** (`cost_table.py`, `results/cost_table_F20.json`; * = extrapolated):
+
+| Error | ML5n129 | ML5n129 + A91 | **ML5n129q + A91** | ML5n129r + A91 | ML5n156a | ML4n88c + CH59 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1e-6 | 3.9e9 | 3.2e9 | 3.0e9 | 3.0e9 | 4.3e9 | **1.5e9** |
+| 1e-7 | 9.2e9 | 7.4e9 | 6.8e9 | 6.9e9 | 9.6e9 | **3.6e9** |
+| 1e-8 | 2.2e10 | 1.7e10 | 1.5e10 | 1.6e10 | 2.6e10 | **9.3e9** |
+| 5e-9 | 2.8e10 | 2.1e10 | 1.9e10 | 2.0e10 | 3.5e10 | **1.3e10*** |
+| 2e-9 | 4.0e10 | 2.9e10* | 2.5e10* | 2.7e10* | 5.3e10* | **2.1e10*** |
+| 1e-9 | 5.1e10 | 3.6e10* | **3.1e10*** | 3.4e10* | 7.2e10* | **3.1e10*** |
+
+The kh = 1.5 score ranked ML5n129r above ML5n129q, but on the mesh ML5n129q is slightly cheaper through N = 6, where the 11 modes sit near |k|h ≈ 1.8. The two differ by under 10%, about the resolution of this comparison.
+
+**ML5n129q** (U(5,6,7,8), pattern as ML5n129; ML5n129 annealed on kref 1.5, 2 with A91 in the loop) is proven:
+- **Krawczyk:** passes (radius 1e-30); minimum weight ≥ 5.93e-5 (× n = 0.0077); all coordinates > 0.
+- **Unisolvence:** U (≤ 8.4e-9) and the 33-dimensional face trace (≤ 2.6e-11).
+- **Independent checks** (`verify.py`): exactness 1.1e-15; unisolvence ratio 1.6e-8; minimum node distance 0.096.
+- **With A91:** C6–C8 pass (exactness 3.9e-16, nullity 1); Bloch λ_max 37,286, e(kh=3) 2.68e-6.
+
+**Consequence (extends F19).**
+- ML5n129q + A91 is the cheapest degree-5 element: 7–14% below ML5n129 + A91 at every error, and 1.3–1.6× below ML5n129 with exact stiffness.
+- It does not change the ranking. ML4n88c + CH59 stays 1.6–2× cheaper from 1e-6 to 5e-9, and the two meet near 1e-9 (both about 3.1e10, extrapolated), where F19 put the crossover.
+- More starts and the enriched spaces did not give a better degree-5 element. U(5,6,7,8) has been searched about 10× more thoroughly, and its best solutions score within 2% of ML5n129. The enriched spaces either have no positive solution (U(5,7,7,8), U(5,7,8,9), U(5,7,8,8)), lose on cell size (U(5,6,7,9), U(5,6,8,9)), or trade a much smaller error constant for a 5× larger λ_max (U(5,7,7,9)).
+
+Lessons:
+1. At degree 5, small-kh objectives need 40-digit stiffness or a stiffness built without the float Vandermonde inverse; otherwise annealing chases roundoff.
+2. The cheapest degree-5 improvement came from annealing with the stiffness rule in the loop (×0.86 in score, 7–14% in cost), not from more starts.
+
+Files:
+- Code: `src/hp_score.py`; `src/maxmin.py` (`canonicalize`, used in phase 2), `src/p6_anneal_margin.py` and `src/screen_score.py` (canonicalize before `valid`).
+- Sweeps: `results/p5_sweep_run.sh`, `results/p5_sweep_{5678,5679,5778,5789,5779,5689,5788}.{json,log}`, `results/p5_sweep_5778_diverse.json`.
+- Margin anneals: `results/p5_anneal_margin_sweep{,2}.sh`, `results/p5_sweep_anneal_margin{,2,3}.{json,log}`, `results/p5_sweep_anneal_margin_{5779,5689,5789_best}.json`.
+- Scores: `results/p5_sweep_screen_{5678_5679,5779,5689}.{jsonl,log}`, `results/p5_hpscore_{A91,5779,5779b}.jsonl`.
+- Score anneals: `results/p5_anneal_score{,15}.sh`, `results/p5_scoreq{,15}_*.{json,log}`, `results/p5_anneal_score_5779.sh`, `results/p5_anneal_5779_round2.sh`, `results/p5_score_5779_*.{json,log}`, `results/p5_bloch_5779_64b.*`.
+- Elements: `results/elements/ML5n129q*.json` (proven), `results/elements/ML5n129r.json` and `results/elements/ML5n156a.json` (numerical), `results/p5_ML5n129{q,r}.jsonl`, `results/p5_ML5n156a.jsonl`; `results/stiffness/verify_ML5n129q_A91.json`.
+- Mesh costs: `results/cost_ML5n129{q,r}_A91.*`, `results/cost_ML5n156a.*`, `results/cost_table_F20.json`.
+
 ## Open
 
-- The degree-5 searches used one pattern per space and 20,000 starts; U(5,6,7,8) has 109 exact solutions in at least two families, and U(5,7,7,8) stalls at margin −0.014. A wider pattern and seed sweep may find a better degree-5 element. F18 shows that scoring every valid solution matters: the best solutions were #616 of 1,174 and #135 of 1,556. The degree-5 spaces with more p1 and p2 enrichment (U(5,6,7,9), U(5,7,8,9)) have not had this treatment.
-- F19: no single element is cheapest over the whole range: ML4n94, ML4n88b and ML4n88c each win in one band. A multi-kh objective weighted toward a target error, or one anneal per error band with the rule's two family parameters as extra variables, may give a single element that is close to best throughout. The degree-4/5 crossover near 1e-9 needs degree-4 meshes at N ≥ 10, or a degree-5 element tuned the same way (ML5n129 has not been annealed with its rule in the loop).
+- F20: U(5,7,7,8) stops at margin −0.0141 from every family, and U(5,7,8,9) at −0.0027. A positivity certificate (an LP or SOS bound on the maximum margin over the solution variety) would turn these into nonexistence claims; random starts cannot. U(5,7,7,9)'s small error constant (e(kh=3) 7–20× below ML5n129) is wasted on λ_max. A space-optimization pass (F9) that redesigns its interior bubbles at fixed nodes could lower λ_max without losing the error.
+- F19: no single element is cheapest over the whole range: ML4n94, ML4n88b and ML4n88c each win in one band. A multi-kh objective weighted toward a target error, or one anneal per error band with the rule's two family parameters as extra variables, may give a single element that is close to best throughout. The degree-4/5 crossover near 1e-9 (F20: ML5n129q + A91 against ML4n88c + CH59) needs degree-4 meshes at N ≥ 10 and degree-5 meshes at N ≥ 7 with A91.
 - Stiffness rules (F17): optimize along the 55-point ML4n72 family and the degree-15/16 solution families for the dispersion score, and search degree-15/16 configurations directly rather than only by elimination. The ML6n298 vs ML6n272 ranking under quadrature needs N = 4 and a cost model that includes the quadrature matvec.
