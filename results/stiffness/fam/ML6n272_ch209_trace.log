@@ -1,0 +1,24 @@
+ML6n272: 53 equations, rule CA-T3-15-209-PI-CH.json K=(1, 4, 2, 11, 2) 54 params, slack 1
+traced 21 points, s in [-0.017, 0.027], ends ['weight', 'position'], scoring 21 [1s]
+  s -0.0169  lmax 4.7024e+05  e1.5 2.52e-11 e2.0 7.96e-10 e3.0 9.28e-08  score 3536  min w*n 0.000  c7 True
+  s -0.0169  lmax 4.7026e+05  e1.5 3.64e-11 e2.0 7.98e-10 e3.0 9.28e-08  score 3538  min w*n 0.002  c7 True
+  s -0.0169  lmax 4.7027e+05  e1.5 2.68e-11 e2.0 8.06e-10 e3.0 9.28e-08  score 3551  min w*n 0.004  c7 True
+  s -0.0168  lmax 4.7031e+05  e1.5 4.27e-11 e2.0 7.94e-10 e3.0 9.28e-08  score 3533  min w*n 0.008  c7 True
+  s -0.0168  lmax 4.7034e+05  e1.5 2.49e-11 e2.0 7.92e-10 e3.0 9.28e-08  score 3531  min w*n 0.011  c7 True
+  s -0.0168  lmax 4.7043e+05  e1.5 2.45e-11 e2.0 8.01e-10 e3.0 9.28e-08  score 3545  min w*n 0.021  c7 True
+  s -0.0167  lmax 4.705e+05  e1.5 2.9e-11 e2.0 8.13e-10 e3.0 9.28e-08  score 3562  min w*n 0.029  c7 True
+  s -0.0166  lmax 4.7073e+05  e1.5 1.82e-11 e2.0 8.07e-10 e3.0 9.28e-08  score 3554  min w*n 0.053  c7 True
+  s -0.0165  lmax 4.709e+05  e1.5 1.2e-11 e2.0 8e-10 e3.0 9.28e-08  score 3545  min w*n 0.071  c7 True
+  s -0.0161  lmax 4.7144e+05  e1.5 3.15e-11 e2.0 7.98e-10 e3.0 9.28e-08  score 3543  min w*n 0.088  c7 True
+  s -0.0120  lmax 4.7905e+05  e1.5 3.54e-11 e2.0 7.96e-10 e3.0 9.29e-08  score 3569  min w*n 0.088  c7 True
+  s -0.0089  lmax 4.8645e+05  e1.5 3.76e-11 e2.0 8.17e-10 e3.0 9.31e-08  score 3628  min w*n 0.088  c7 True
+  s +0.0000  lmax 5.1175e+05  e1.5 4.31e-11 e2.0 8.12e-10 e3.0 9.43e-08  score 3713  min w*n 0.087  c7 True
+  s +0.0093  lmax 5.3885e+05  e1.5 4.4e-11 e2.0 8.45e-10 e3.0 9.68e-08  score 3861  min w*n 0.086  c7 True
+  s +0.0213  lmax 5.6299e+05  e1.5 2.87e-11 e2.0 8.99e-10 e3.0 1.02e-07  score 4030  min w*n 0.084  c7 True
+  s +0.0255  lmax 5.6712e+05  e1.5 3.18e-11 e2.0 9.19e-10 e3.0 1.05e-07  score 4074  min w*n 0.083  c7 True
+  s +0.0269  lmax 5.68e+05  e1.5 4.21e-11 e2.0 9.33e-10 e3.0 1.05e-07  score 4097  min w*n 0.083  c7 True
+  s +0.0270  lmax 5.6806e+05  e1.5 3.6e-11 e2.0 9.28e-10 e3.0 1.05e-07  score 4090  min w*n 0.083  c7 True
+  s +0.0270  lmax 5.6807e+05  e1.5 2.34e-11 e2.0 9.27e-10 e3.0 1.05e-07  score 4088  min w*n 0.083  c7 True
+  s +0.0270  lmax 5.6807e+05  e1.5 4.02e-11 e2.0 9.29e-10 e3.0 1.05e-07  score 4092  min w*n 0.083  c7 True
+  s +0.0270  lmax 5.6807e+05  e1.5 2.92e-11 e2.0 9.28e-10 e3.0 1.05e-07  score 4091  min w*n 0.083  c7 True
+best s -0.0168 score 3531 (start 3713)

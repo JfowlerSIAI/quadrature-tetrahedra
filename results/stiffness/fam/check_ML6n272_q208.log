@@ -1,0 +1,5 @@
+computing 40-digit Lagrange coefficients ...
+ML6n272: 53 equations, rule ML6n272-stiffness-q208.json K=(0, 4, 2, 11, 2) 53 params, slack 0
+stiffness max rel diff 5.26e-11 (float 0.1s, 40-digit 56.2s)
+float-C score {"unknowns_per_cell": 1099, "bloch_lambda_max": 470238.21348532586, "dispersion_error": {"1.5": 3.493714946974554e-10, "2.0": 1.0814455997376626e-09, "3.0": 9.299146933964646e-08}, "e_guard": 1.4031360619389237e-07, "score": 3916.125314973156, "score_k": {"1.5": 530.785610992012, "2.0": 773.5556177724754, "3.0": 3414.3210464333397}}
+40-digit errors {1.5: 4.7457544067381403e-11, 2.0: 8.12996114873954e-10, 3.0: 9.283307219239607e-08}

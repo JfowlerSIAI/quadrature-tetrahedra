@@ -1,0 +1,37 @@
+{
+ "element_json": "results/elements/ML6n298.json",
+ "element": "ML6n298",
+ "rule": "results/stiffness/atlas/CA-T3-15-209-PI-CH.json",
+ "K": [
+  1,
+  4,
+  2,
+  11,
+  2
+ ],
+ "neq": 54,
+ "params": 54,
+ "kref": [
+  2.0,
+  3.0
+ ],
+ "result": {
+  "unknowns_per_cell": 1188,
+  "bloch_lambda_max": 134556.60919563466,
+  "dispersion_error": {
+   "2.0": 1.9435675291390453e-09,
+   "3.0": 2.1381276699767366e-07
+  },
+  "e_guard": 2.521707693489217e-07,
+  "score": 2753.175348815804,
+  "score_k": {
+   "2.0": 543.8371059389243,
+   "3.0": 2605.8345370959682
+  },
+  "tag": "rule",
+  "c7": true,
+  "min_weight_x_n": 0.08704892698972473,
+  "min_bary": 0.001009390102711949,
+  "seconds": 36.1
+ }
+}

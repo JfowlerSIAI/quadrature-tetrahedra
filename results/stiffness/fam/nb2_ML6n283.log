@@ -1,0 +1,35 @@
+ML6n283: 62 equations, 28 configurations (225..248 points)
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:312: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+   225 pts  62 par K=(1, 8, 2, 11, 2) seeds [0]: exact valid 0, C7 ok 0, best res2 1.8e-08, rejected {}  [189s]
+   228 pts  63 par K=(0, 9, 2, 11, 2) seeds [0]: exact valid 0, C7 ok 0, best res2 2.1e-08, rejected {}  [357s]
+   230 pts  63 par K=(0, 8, 3, 11, 2) seeds [0]: exact valid 0, C7 ok 0, best res2 2.1e-08, rejected {}  [538s]
+   230 pts  62 par K=(0, 8, 1, 12, 2) seeds [0]: exact valid 0, C7 ok 0, best res2 2.1e-08, rejected {}  [693s]
+   232 pts  62 par K=(0, 7, 2, 12, 2) seeds [0, 1]: exact valid 0, C7 ok 0, best res2 5.7e-09, rejected {}  [852s]
+   234 pts  62 par K=(0, 9, 1, 10, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 6.8e-09, rejected {}  [1011s]
+   236 pts  64 par K=(0, 8, 2, 12, 2) seeds [0]: exact valid 0, C7 ok 0, best res2 2.9e-09, rejected {}  [1166s]
+   236 pts  62 par K=(0, 8, 2, 10, 3) seeds [0, 1]: exact valid 0, C7 ok 0, best res2 1.7e-10, rejected {}  [1324s]
+   237 pts  63 par K=(1, 8, 2, 10, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 2.1e-10, rejected {}  [1471s]
+   237 pts  62 par K=(1, 8, 0, 11, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 3.1e-08, rejected {}  [1619s]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:312: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+   238 pts  62 par K=(0, 7, 3, 10, 3) seeds [0, 1]: exact valid 0, C7 ok 0, best res2 2.5e-10, rejected {}  [1741s]
+   239 pts  62 par K=(1, 7, 1, 11, 3) seeds [0, 1]: exact valid 0, C7 ok 0, best res2 3.6e-10, rejected {}  [1882s]
+   240 pts  64 par K=(0, 9, 2, 10, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 3.6e-11, rejected {}  [2055s]
+   240 pts  63 par K=(0, 9, 0, 11, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 2.2e-08, rejected {}  [2170s]
+   241 pts  62 par K=(1, 6, 2, 11, 3) seeds [0, 1]: exact valid 0, C7 ok 0, best res2 3.4e-30, rejected {'weight': 46}  [2320s]
+   242 pts  64 par K=(0, 8, 3, 10, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 9.5e-11, rejected {}  [2476s]
+   242 pts  63 par K=(0, 8, 1, 11, 3) seeds [0, 1]: exact valid 0, C7 ok 0, best res2 4.2e-10, rejected {}  [2601s]
+   243 pts  64 par K=(1, 8, 1, 11, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 4.4e-09, rejected {}  [2725s]
+   244 pts  63 par K=(0, 7, 2, 11, 3) seeds [0]: exact valid 2, C7 ok 2, best res2 2.9e-30, rejected {'weight': 6, 'position': 38}, best min w*n 0.133  [2863s]
+   244 pts  62 par K=(0, 7, 0, 12, 3) seeds [1]: exact valid 0, C7 ok 0, best res2 8.4e-09, rejected {}  [2907s]
+   245 pts  64 par K=(1, 7, 2, 11, 3) seeds [0, 1]: exact valid 50, C7 ok 50, best res2 2.4e-30, rejected {'weight': 109, 'position': 11}, best min w*n 0.132  [3005s]
+   246 pts  65 par K=(0, 9, 1, 11, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 3.7e-10, rejected {}  [3118s]
+   246 pts  63 par K=(0, 6, 3, 11, 3) seeds [0, 1]: exact valid 9, C7 ok 9, best res2 4.7e-30, rejected {'weight': 4, 'position': 3}, best min w*n 0.155  [3224s]
+   246 pts  62 par K=(0, 6, 1, 12, 3) seeds [1]: exact valid 0, C7 ok 0, best res2 1.7e-11, rejected {}  [3298s]
+   248 pts  65 par K=(0, 8, 2, 11, 3) seeds [1]: exact valid 79, C7 ok 79, best res2 3.2e-30, rejected {'weight': 98}, best min w*n 0.150  [3353s]
+   248 pts  64 par K=(0, 8, 0, 12, 3) seeds [0]: exact valid 0, C7 ok 0, best res2 1.0e-08, rejected {}  [3429s]
+C:\Users\timja\code\quadrature-tetrahedra\src\mlsearch.py:312: RuntimeWarning: overflow encountered in matmul
+  fn = Rn @ Rn
+   248 pts  63 par K=(0, 8, 2, 9, 4) seeds [0]: exact valid 0, C7 ok 0, best res2 1.3e-10, rejected {}  [3533s]
+   248 pts  62 par K=(0, 5, 2, 12, 3) seeds [1]: exact valid 3, C7 ok 3, best res2 1.4e-29, rejected {}, best min w*n 0.144  [3631s]

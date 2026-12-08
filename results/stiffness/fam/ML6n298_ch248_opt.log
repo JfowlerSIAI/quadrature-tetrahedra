@@ -1,0 +1,28 @@
+computing 40-digit Lagrange coefficients ...
+ML6n298: 54 equations, rule CA-T3-16-248-PI-CH.json K=(0, 8, 2, 11, 3) 65 params, slack 11
+start score 5901 lmax 2.4596e+05
+it 0: 15/22 trials, score 5612 lmax 2.2515e+05 e 9.87e-07 sigma 0.015
+it 1: 15/22 trials, score 5214 lmax 2.0183e+05 e 9.33e-07 sigma 0.0225
+it 2: 9/22 trials, score 4958 lmax 1.8794e+05 e 8.92e-07 sigma 0.0338
+it 3: 5/22 trials, score 4586 lmax 1.7173e+05 e 8.08e-07 sigma 0.0506
+it 4: 1/22 trials, score 4586 lmax 1.7173e+05 e 8.08e-07 sigma 0.0253
+it 5: 5/22 trials, score 4464 lmax 1.7029e+05 e 7.55e-07 sigma 0.038
+it 6: 2/22 trials, score 4115 lmax 1.5667e+05 e 6.7e-07 sigma 0.057
+it 7: 0/22 trials, score 4115 lmax 1.5667e+05 e 6.7e-07 sigma 0.0285
+it 8: 5/22 trials, score 3883 lmax 1.4924e+05 e 6.06e-07 sigma 0.0427
+it 9: 0/22 trials, score 3883 lmax 1.4924e+05 e 6.06e-07 sigma 0.0214
+it 10: 3/22 trials, score 3836 lmax 1.3862e+05 e 6.52e-07 sigma 0.032
+it 11: 1/22 trials, score 3836 lmax 1.3862e+05 e 6.52e-07 sigma 0.016
+it 12: 4/22 trials, score 3836 lmax 1.3862e+05 e 6.52e-07 sigma 0.00801
+it 13: 5/22 trials, score 3796 lmax 1.3708e+05 e 6.43e-07 sigma 0.012
+it 14: 9/22 trials, score 3764 lmax 1.3994e+05 e 6.07e-07 sigma 0.018
+it 15: 7/22 trials, score 3657 lmax 1.3465e+05 e 5.9e-07 sigma 0.027
+it 16: 5/22 trials, score 3657 lmax 1.3465e+05 e 5.9e-07 sigma 0.0135
+it 17: 8/22 trials, score 3657 lmax 1.3465e+05 e 5.9e-07 sigma 0.00676
+it 18: 16/22 trials, score 3627 lmax 1.356e+05 e 5.7e-07 sigma 0.0101
+it 19: 11/22 trials, score 3582 lmax 1.3379e+05 e 5.6e-07 sigma 0.0152
+it 20: 9/22 trials, score 3519 lmax 1.3311e+05 e 5.35e-07 sigma 0.0228
+it 21: 4/22 trials, score 3519 lmax 1.3311e+05 e 5.35e-07 sigma 0.0114
+it 22: 8/22 trials, score 3450 lmax 1.3089e+05 e 5.17e-07 sigma 0.0171
+it 23: 11/22 trials, score 3427 lmax 1.313e+05 e 5.05e-07 sigma 0.0257
+it 24: 2/22 trials, score 3427 lmax 1.313e+05 e 5.05e-07 sigma 0.0128

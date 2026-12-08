@@ -875,8 +875,100 @@ Files:
 - Elements: `results/elements/ML5n129q*.json` (proven), `results/elements/ML5n129r.json` and `results/elements/ML5n156a.json` (numerical), `results/p5_ML5n129{q,r}.jsonl`, `results/p5_ML5n156a.jsonl`; `results/stiffness/verify_ML5n129q_A91.json`.
 - Mesh costs: `results/cost_ML5n129{q,r}_A91.*`, `results/cost_ML5n156a.*`, `results/cost_table_F20.json`.
 
+## F21. Stiffness-rule families scored for dispersion, direct degree-15/16 search, and ML6n298 vs ML6n272 at N = 4 (numerical)
+
+This follows up the F17 open item. Every published or found rule is already at, or within noise of, the best point of its solution family. Direct search finds new degree-16 configurations (246 and 248 points) but none smaller or better than q244, and nothing new at degree 15. At N = 4, ML6n298 + CH209 stays cheapest at degree 6.
+
+**Tool.** `src/stiffness_family.py` works on the C8 solution family through a rule:
+- `trace` walks a one-parameter family in both directions by predictor-corrector (tangent = null vector of the C8 Jacobian, Gauss–Newton correction) and scores every step.
+- `opt` minimizes the score over a family of any dimension by compass search in the tangent space, projecting each trial back onto the family.
+
+The score is the F19 guarded score n_cell·√λ_max·e^(2/p) with e = max_k e(k)·(k_last/k)^(2p) over kref = (2, 3). The Lagrange coefficients V⁻¹ are computed once in 40 digits. Gradients at the rule points are then evaluated in double-double arithmetic, which agrees with the all-40-digit stiffness to the last bit (`check` mode) and takes 6 s instead of 50 s per rule at degree 6.
+
+**Bug fixed: points off the plane Σl = 1.** The 40-digit paths (`fem_test.reference_matrices_hp`, `stiffness_verify.lagrange_gradients_hp`) built Decimal barycentric rows with `repr()`, so the four coordinates summed to 1 only to about 1e-17. The spaces mix monomial degrees (U(6,7,9,11) has degrees 6–11), and |V⁻¹| reaches 1.3e10 at degree 6. Off the plane, the monomial expansion of a Lagrange function is not that function, so the 1e-17 offset moved Lagrange gradients by about 1e-9 and the ML6n272 + q208 stiffness by 5e-11 relative. `fem_test.bary_decimal` now takes l1, l2, l3 as exact binary values and sets l0 = 1 − l1 − l2 − l3 exactly. Effect on earlier numbers:
+- ML6n272 + q208: e(kh=2) changes by 0.6% and e(kh=3) is unchanged.
+- ML5n129q: exact and A91 errors change by under 1% even at kh = 1.25 (`results/stiffness/fam/plane_fix_ML5n129q.json`).
+
+So no earlier conclusion moves.
+
+**Eigensolver floor at degree 6.** The dense Bloch eigensolve has an absolute error of about ε·λ_max, so e(kh) cannot be resolved below about ε·λ_max/k². For ML6n272 that is 2e-11 at kh = 1.5. Along a family, e(kh=1.5) scatters between 1.2e-11 and 4.4e-11 for nearly identical rules, and e(kh=2) scatters by about 1.5%. Degree-6 scores therefore use kref = (2, 3) only, and score differences under about 1% are noise.
+
+**Families** (`results/stiffness/fam/`):
+
+| Element | Family through | Dim. | Score range on the family | Best point | Published / F17 rule |
+|---|---|---:|---|---|---|
+| ML4n72 | q55, (1,3,1,3,0) | 1 | 321–326 (every kh from 1 to 3 within 1.5%) | interior end, 321 | q55: 323 |
+| ML4n72 | CH59, (1,4,1,3,0) | 3 | 348 → 324 | a weight → 0 (toward 55 points) | CH59: 348 |
+| ML6n272 | CH209, (1,4,2,11,2) | 1 | 3,531–4,097 | centroid weight → 0, i.e. q208 | q208: ≈3,540; CH209: 3,713 |
+| ML6n298 | CH248 (degree 16), (0,8,2,11,3) | 11 | 5,901 → 3,165 (65 compass steps) | a weight → 0 | CH209 (isolated): **2,753** |
+| ML6n311b | q244, (0,7,2,11,3) | 1 | 6,508–6,677 | q244 itself | q244: 6,508 |
+| ML6n311b | CH248, (0,8,2,11,3) | 3 | 7,373 → 6,508 | ties q244 | q244: 6,508 |
+
+- The ML4n72 55-point family runs between two points where an I12 orbit touches a face. Along it λ_max falls from 9,957 to 8,701 while e(kh=3) rises from 1.97e-4 to 2.14e-4, so the score hardly moves. q55 is within 0.7% of the family optimum, and the F17 rule stands.
+- For ML6n272, the 209-point family is monotone: the score falls toward the end where the centroid weight vanishes, which is F17's q208.
+- For ML6n298, the C8 system is all of P_15 (54 equations), so CH209 is isolated. The best member of the 11-dimensional degree-16 family through CH248 is still 15% worse.
+- At degree 16, both families return to q244.
+
+So for every element, the best stiffness rule found by scoring is the one F17 already used.
+
+**Direct search at degree 15/16.**
+- *Plain random starts.* `stiffness_search.py` in CH209's own configuration (1,4,2,11,2) with 5,000 starts for ML6n298 finds no exact solution (best residual² 6.8e-9). A 60,000-start run for ML6n272 was stopped after 70 min without reporting.
+- *Why.* At CH209 the C8 Jacobian has condition number about 1.4e7. LM reconverges to CH209 from every position perturbation of 1e-4, from about half of 3e-3 perturbations with 2,000 iterations, and from none of 1e-2 perturbations. Plain Newton from a 1e-2 perturbation diverges on its first step, and a Newton homotopy F(z) = (1−t)·F(z0) fails from every start tried (perturbations 0.01–0.1 and random). The basin of each rule is therefore about 0.003 wide in 53–62 dimensions, which no random start reaches.
+- *Seeded neighbor search.* `src/stiffness_neighbors.py` searches every configuration within two orbit removals and one addition of the seeds (CH209, q208, CH248, q244), with params ≥ equations. Each start keeps the surviving seed orbits, draws the added ones at random, perturbs positions by 3e-4–3e-3, re-solves the weights and runs 1,500 LM iterations.
+  - ML6n298 (seeds within 180–209 points): 8 configurations, 196–209 points, 240 starts each. Nothing new: the only rule found is CH209 itself, reached from q208's geometry. The best residual² elsewhere is 6e-12 (207 points).
+  - ML6n283 (seeds CH248 and q244, 215–248 points): 28 configurations, 225–248 points. Nothing below 244 points. Besides q244's configuration and CH248's, it finds exact, positive, interior, spurious-free rules in three configurations that elimination never reached:
+    - 245 points, (1,7,2,11,3): 50 distinct solutions, a slack-2 family that contains q244 plus a centroid;
+    - **246 points, (0,6,3,11,3)**: 9 solutions;
+    - **248 points, (0,5,2,12,3)**: 3 solutions, 62 parameters, isolated.
+
+    These are the first degree-16 rules found by direct search rather than by elimination. Scored on ML6n311b (`src/stiffness_nbscore.py`, up to 12 per configuration), every one of them is within 1% of q244: 6,489–6,579 against 6,508. That is inside the noise, so q244 stays the rule of choice (fewest points).
+  - On ML4n72 the same tool refinds the unique 54-point rule in its configuration within 400 starts.
+
+No rule smaller than F17's q208 (degree 15) or q244 (degree 16) was found, and none of the new degree-16 configurations scores better. Smaller symmetric rules are not excluded. Random and locally seeded starts cannot reach them, and a search that could would need a globally convergent method, such as a certified homotopy over the configuration's polynomial system.
+
+**ML6n298 vs ML6n272 at N = 4** (`cost_compare.py --solver lanczos`, 11 Dirichlet modes, 384 cells; these runs predate the plane fix, which changes errors at this level by well under 1%):
+
+| Element | Stiffness | N = 3 error | N = 4 error | Rate 3→4 | λ_max, N = 4 | Cost, N = 4 (stored matrix) |
+|---|---|---:|---:|---:|---:|---:|
+| ML6n298 | exact | 1.86e-6 | 7.38e-8 | 11.2 | 3.49e6 | 6.4e10 |
+| ML6n298 | CH209 | 4.88e-7 | 2.06e-8 | 11.0 | 2.10e6 | 4.9e10 |
+| ML6n272 | exact | 2.77e-7 | 9.51e-9 | 11.7 | 9.20e6 | 8.6e10 |
+| ML6n272 | q208 | 2.54e-7 | 8.48e-9 | 11.8 | 7.51e6 | 7.8e10 |
+
+**Matvec cost models.** `cost_table.py --matvec`:
+- *dense* (default, as before): a stored element matrix, n² per element and step. A quadrature rule only changes accuracy and λ_max, not the matvec.
+- *quad*: matrix-free quadrature, 6·nq·n per element and step (gradients at the nq points, then the transpose). That is 6·209/298 = 4.2× (ML6n298 + CH209) and 6·208/272 = 4.6× (ML6n272 + q208) the stored-matrix work. Stored matrices are therefore the cheaper choice whenever their memory (n² doubles per element, or 6 reference blocks for affine cells) is affordable. In the quad model the rule's point count enters the cost directly.
+
+Cost at equal error (`results/cost_table_F21_{dense,quad}.json`; * = extrapolated):
+
+| Error | ML6n298 + CH209 (dense) | ML6n272 + q208 (dense) | ML6n272 exact (dense) | Ratio, dense | Ratio, quad |
+|---|---:|---:|---:|---:|---:|
+| 2e-7 | **2.1e10** | 2.7e10 | 3.0e10 | 1.24 | 1.36 |
+| 1e-7 | **2.8e10** | 3.4e10 | 3.8e10 | 1.22 | 1.33 |
+| 5e-8 | **3.6e10** | 4.3e10 | 4.9e10 | 1.20 | 1.30 |
+| 2e-8 | **5.0e10*** | 5.8e10 | 6.7e10 | 1.17 | 1.27 |
+| 1e-8 | **6.4e10*** | 7.4e10 | 8.5e10 | 1.14 | 1.25 |
+
+(Ratio = ML6n272 + q208 cost / ML6n298 + CH209 cost.)
+
+**Consequence (settles the F17 ranking).**
+- With quadrature stiffness, ML6n298 + CH209 is the cheapest degree-6 element down to the finest measured error, about 2e-8. It is 1.14–1.24× cheaper than ML6n272 + q208 with stored element matrices, and 1.25–1.36× cheaper with matrix-free quadrature. Its lead over ML6n272 with exact stiffness is 1.32–1.42×.
+- Including the quadrature matvec does not change the ranking: the two rules have nearly the same point count, and the smaller ML6n272 cell is outweighed by its 3.6× larger λ_max.
+- The lead narrows because ML6n272 converges faster (rate 11.8 against 11.0). With cost ∝ h⁻⁴ the ratio falls by about 6% per decade of error, so the two would meet near 1e-10 to 1e-11 (extrapolated from one mesh pair).
+
+Lessons:
+1. Search the stiffness-rule families but do not expect much: at degrees 4–6 every family studied is flat (≤ 2%) or monotone toward a rule already found by elimination. The rule's effect on the score comes from which rule, not where on its family.
+2. Barycentric points for high-precision evaluation must lie exactly on Σl = 1 when the space mixes monomial degrees.
+3. At degree 6, dispersion errors below about ε·λ_max/k² are eigensolver noise; use kh ≥ 2 there.
+
+Files:
+- Code: `src/stiffness_family.py`, `src/stiffness_neighbors.py`, `src/cost_table.py` (`--matvec`), `src/fem_test.py` (`bary_decimal`, `plane`), `src/stiffness_verify.py` (`plane`).
+- Families: `results/stiffness/fam/{ML4n72_q55_trace,ML4n72_ch59_opt,ML6n272_ch209_trace,ML6n298_ch248_opt,ML6n298_ch248_opt2,ML6n311b_q244_trace,ML6n311b_ch248_opt}.json` (and `.log`, best-point rule JSONs `*_<name>.json`), `score_ML6n298_CH209.json`, `check_ML6n272_q208.{json,log}`, `plane_fix_ML5n129q.json`.
+- Direct search: `results/stiffness/fam/{nb,nb2}_ML6n298.{json,log}`, `results/stiffness/fam/nb2_ML6n283.{json,log}`, `results/stiffness/fam/nb2_ML6n283_scores_ML6n311b.{jsonl,log}`, `results/stiffness/fam/ML6n283-nb-q{244-1,248-0,248-2}.json` (best scored rules; q248-0 is the isolated (0,5,2,12,3) rule), `results/stiffness/fam/hitrate_272_209.log`; `src/stiffness_nbscore.py`.
+- Mesh costs: `results/cost_ML6n{298,272}_N34.{json,log}`, `results/cost_ML6n298_CH209_N34.*`, `results/cost_ML6n272_q208_N34.*`, `results/cost_table_F21_{dense,quad}.json`.
+
 ## Open
 
 - F20: U(5,7,7,8) stops at margin −0.0141 from every family, and U(5,7,8,9) at −0.0027. A positivity certificate (an LP or SOS bound on the maximum margin over the solution variety) would turn these into nonexistence claims; random starts cannot. U(5,7,7,9)'s small error constant (e(kh=3) 7–20× below ML5n129) is wasted on λ_max. A space-optimization pass (F9) that redesigns its interior bubbles at fixed nodes could lower λ_max without losing the error.
 - F19: no single element is cheapest over the whole range: ML4n94, ML4n88b and ML4n88c each win in one band. A multi-kh objective weighted toward a target error, or one anneal per error band with the rule's two family parameters as extra variables, may give a single element that is close to best throughout. The degree-4/5 crossover near 1e-9 (F20: ML5n129q + A91 against ML4n88c + CH59) needs degree-4 meshes at N ≥ 10 and degree-5 meshes at N ≥ 7 with A91.
-- Stiffness rules (F17): optimize along the 55-point ML4n72 family and the degree-15/16 solution families for the dispersion score, and search degree-15/16 configurations directly rather than only by elimination. The ML6n298 vs ML6n272 ranking under quadrature needs N = 4 and a cost model that includes the quadrature matvec.
+- F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. The ML6n298/ML6n272 gap narrows by about 6% per decade; N = 5 for both would test the extrapolated crossover near 1e-10.

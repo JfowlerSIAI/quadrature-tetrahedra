@@ -1,0 +1,2 @@
+{"element": "ML6n298", "rule": "exact", "N": 3, "dofs": 34507, "rel_error": 1.8609199926217272e-06, "modes": 11, "lambda_max": 1942500.0138189904, "work_per_step": 14386248, "cost": 20050631619.29785}
+{"element": "ML6n298", "rule": "exact", "N": 4, "dofs": 80329, "rel_error": 7.384767816431636e-08, "modes": 11, "lambda_max": 3493107.789776391, "work_per_step": 34100736, "cost": 63733790160.0573}

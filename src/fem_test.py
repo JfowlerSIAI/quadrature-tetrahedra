@@ -85,14 +85,29 @@ def consistent_mass(space, X):
     return C.T @ Mm @ C
 
 
-def reference_matrices_hp(space, X, W, digits=40, mass=False):
+def bary_decimal(X, plane=True):
+    """Decimal barycentric rows. plane=True (default since F21): l1, l2, l3 are the exact binary floats
+    and l0 = 1 - l1 - l2 - l3 exactly. The spaces mix monomial degrees, so off the plane sum(l) = 1 the
+    monomial expansion of a Lagrange function differs from it; at degree 6 (|V^-1| ~ 1e10) the 1e-17
+    offset of the old repr() rows moved Lagrange gradients by ~1e-9. plane=False: the old repr() rows."""
+    from decimal import Decimal
+    if not plane:
+        return [[Decimal(repr(float(v))) for v in row] for row in X]
+    out = []
+    for row in X:
+        x = [Decimal(float(v)) for v in row[1:]]
+        out.append([1 - x[0] - x[1] - x[2]] + x)
+    return out
+
+
+def reference_matrices_hp(space, X, W, digits=40, mass=False, plane=True):
     """Same as reference_matrices (and consistent_mass) but computed in decimal arithmetic,
     so the Lagrange basis is not limited by the conditioning of the monomial Vandermonde."""
     from decimal import Decimal, getcontext
     getcontext().prec = digits
     basis = space.basis
     n = len(basis)
-    Xd = [[Decimal(repr(float(v))) for v in row] for row in X]
+    Xd = bary_decimal(X, plane)
 
     def pw(x, e):
         return x ** e if e else Decimal(1)

@@ -1,0 +1,25 @@
+ML6n311b: 62 equations, rule CA-T3-16-248-PI-CH.json K=(0, 8, 2, 11, 3) 65 params, slack 3
+start score 7373 lmax 2.6581e+05
+it 0: 4/6 trials, score 7354 lmax 2.6427e+05 e 1.16e-06 sigma 0.015
+it 1: 6/6 trials, score 7320 lmax 2.665e+05 e 1.13e-06 sigma 0.0225
+it 2: 6/6 trials, score 7217 lmax 2.6485e+05 e 1.09e-06 sigma 0.0338
+it 3: 5/6 trials, score 7039 lmax 2.6069e+05 e 1.04e-06 sigma 0.0506
+it 4: 3/6 trials, score 6920 lmax 2.6176e+05 e 9.79e-07 sigma 0.0759
+it 5: 2/6 trials, score 6511 lmax 2.5087e+05 e 8.7e-07 sigma 0.114
+it 6: 0/6 trials, score 6511 lmax 2.5087e+05 e 8.7e-07 sigma 0.057
+it 7: 0/6 trials, score 6511 lmax 2.5087e+05 e 8.7e-07 sigma 0.0285
+it 8: 3/6 trials, score 6511 lmax 2.5068e+05 e 8.7e-07 sigma 0.0427
+it 9: 1/6 trials, score 6511 lmax 2.5068e+05 e 8.7e-07 sigma 0.0214
+it 10: 2/6 trials, score 6511 lmax 2.5068e+05 e 8.7e-07 sigma 0.0107
+it 11: 4/6 trials, score 6511 lmax 2.5068e+05 e 8.7e-07 sigma 0.00534
+it 12: 4/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.00801
+it 13: 4/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.004
+it 14: 5/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.002
+it 15: 5/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.001
+it 16: 6/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.0015
+it 17: 5/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.000751
+it 18: 5/6 trials, score 6510 lmax 2.506e+05 e 8.7e-07 sigma 0.000375
+it 19: 6/6 trials, score 6508 lmax 2.5059e+05 e 8.7e-07 sigma 0.000563
+it 20: 5/6 trials, score 6508 lmax 2.5059e+05 e 8.7e-07 sigma 0.000282
+it 21: 6/6 trials, score 6508 lmax 2.5059e+05 e 8.7e-07 sigma 0.000141
+it 22: 6/6 trials, score 6508 lmax 2.5059e+05 e 8.7e-07 sigma 7.04e-05

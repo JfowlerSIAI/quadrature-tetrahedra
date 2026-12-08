@@ -1,0 +1,9 @@
+ML6n298: 54 equations, 8 configurations (196..209 points)
+   196 pts  55 par K=(0, 7, 2, 11, 1) seeds [3]: exact valid 0, C7 ok 0, best res2 6.1e-08, rejected {}  [86s]
+   197 pts  56 par K=(1, 7, 2, 11, 1) seeds [3]: exact valid 0, C7 ok 0, best res2 6.4e-08, rejected {}  [169s]
+   200 pts  57 par K=(0, 8, 2, 11, 1) seeds [2, 3]: exact valid 0, C7 ok 0, best res2 5.2e-08, rejected {}  [253s]
+   202 pts  57 par K=(0, 7, 3, 11, 1) seeds [3]: exact valid 0, C7 ok 0, best res2 6.5e-08, rejected {}  [339s]
+   207 pts  54 par K=(1, 5, 1, 11, 2) seeds [0]: exact valid 0, C7 ok 0, best res2 6.1e-11, rejected {}  [383s]
+   208 pts  56 par K=(0, 7, 2, 10, 2) seeds [3]: exact valid 0, C7 ok 0, best res2 4.1e-09, rejected {}  [455s]
+   209 pts  57 par K=(1, 7, 2, 10, 2) seeds [3]: exact valid 0, C7 ok 0, best res2 5.8e-09, rejected {}  [533s]
+   209 pts  54 par K=(1, 4, 2, 11, 2) seeds [1]: exact valid 0, C7 ok 0, best res2 1.2e-16, rejected {}  [587s]

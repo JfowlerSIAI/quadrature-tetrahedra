@@ -1,0 +1,2 @@
+{"element": "ML6n272", "rule": "ML6n272-stiffness-q208.json", "N": 3, "dofs": 31762, "rel_error": 2.5425611511997183e-07, "modes": 11, "lambda_max": 4206074.170663093, "work_per_step": 11985408, "cost": 24580532446.16207}
+{"element": "ML6n272", "rule": "ML6n272-stiffness-q208.json", "N": 4, "dofs": 74021, "rel_error": 8.48341675831492e-09, "modes": 11, "lambda_max": 7506490.557259296, "work_per_step": 28409856, "cost": 77837253565.35927}

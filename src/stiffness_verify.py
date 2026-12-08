@@ -69,12 +69,14 @@ def c8_error(space, p, Xq, Wq):
     return worst / scale
 
 
-def lagrange_gradients_hp(space, X, Xq, digits=40):
-    """G[a] (nq, n): d/dxi_{a+1} of the Lagrange basis (nodes X) at the points Xq."""
+def lagrange_gradients_hp(space, X, Xq, digits=40, plane=True):
+    """G[a] (nq, n): d/dxi_{a+1} of the Lagrange basis (nodes X) at the points Xq.
+    plane: nodes and points on sum(l) = 1 exactly (fem_test.bary_decimal)."""
+    from fem_test import bary_decimal
     getcontext().prec = digits
     basis = space.basis
     n = len(basis)
-    Xd = [[Decimal(repr(float(v))) for v in row] for row in X]
+    Xd = bary_decimal(X, plane)
 
     def pw(x, e):
         return x ** e if e else Decimal(1)
@@ -98,7 +100,7 @@ def lagrange_gradients_hp(space, X, Xq, digits=40):
                 Mc = M[c]
                 M[r] = [vr - f * vc for vr, vc in zip(M[r], Mc)]
     C = np.array([row[n:] for row in M], dtype=object)  # phi_j = sum_k C[k, j] b_k
-    Xqd = [[Decimal(repr(float(v))) for v in row] for row in Xq]
+    Xqd = bary_decimal(Xq, plane)
     G = []
     for a in (1, 2, 3):
         Gm = np.empty((len(Xq), n), dtype=object)

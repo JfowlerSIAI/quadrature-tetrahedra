@@ -1,0 +1,133 @@
+{
+ "element": "ML6n298",
+ "neq": 54,
+ "seeds": [
+  "results/stiffness/atlas/CA-T3-15-209-PI-CH.json",
+  "results/stiffness/ML6n272-stiffness-q208.json",
+  "results/stiffness/atlas/CA-T3-16-248-PI-CH.json",
+  "results/stiffness/ML6n283-stiffness-q244.json"
+ ],
+ "configs": [
+  {
+   "npts": 196,
+   "npar": 55,
+   "K": [
+    0,
+    7,
+    2,
+    11,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 6.050102881580887e-08,
+   "rejected": {}
+  },
+  {
+   "npts": 197,
+   "npar": 56,
+   "K": [
+    1,
+    7,
+    2,
+    11,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 6.44994967341732e-08,
+   "rejected": {}
+  },
+  {
+   "npts": 200,
+   "npar": 57,
+   "K": [
+    0,
+    8,
+    2,
+    11,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 5.2438310705296663e-08,
+   "rejected": {}
+  },
+  {
+   "npts": 202,
+   "npar": 57,
+   "K": [
+    0,
+    7,
+    3,
+    11,
+    1
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 6.514793094392255e-08,
+   "rejected": {}
+  },
+  {
+   "npts": 207,
+   "npar": 54,
+   "K": [
+    1,
+    5,
+    1,
+    11,
+    2
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 6.121309075364691e-11,
+   "rejected": {}
+  },
+  {
+   "npts": 208,
+   "npar": 56,
+   "K": [
+    0,
+    7,
+    2,
+    10,
+    2
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 4.093273613560234e-09,
+   "rejected": {}
+  },
+  {
+   "npts": 209,
+   "npar": 57,
+   "K": [
+    1,
+    7,
+    2,
+    10,
+    2
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 5.825420756782855e-09,
+   "rejected": {}
+  },
+  {
+   "npts": 209,
+   "npar": 54,
+   "K": [
+    1,
+    4,
+    2,
+    11,
+    2
+   ],
+   "valid": 0,
+   "accepted": 0,
+   "best_res2": 1.184470692621977e-16,
+   "rejected": {}
+  }
+ ],
+ "rules": []
+}
