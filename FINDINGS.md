@@ -954,7 +954,30 @@ Cost at equal error (`results/cost_table_F21_{dense,quad}.json`; * = extrapolate
 **Consequence (settles the F17 ranking).**
 - With quadrature stiffness, ML6n298 + CH209 is the cheapest degree-6 element down to the finest measured error, about 2e-8. It is 1.14–1.24× cheaper than ML6n272 + q208 with stored element matrices, and 1.25–1.36× cheaper with matrix-free quadrature. Its lead over ML6n272 with exact stiffness is 1.32–1.42×.
 - Including the quadrature matvec does not change the ranking: the two rules have nearly the same point count, and the smaller ML6n272 cell is outweighed by its 3.6× larger λ_max.
-- The lead narrows because ML6n272 converges faster (rate 11.8 against 11.0). With cost ∝ h⁻⁴ the ratio falls by about 6% per decade of error, so the two would meet near 1e-10 to 1e-11 (extrapolated from one mesh pair).
+- The lead narrows because ML6n272 converges faster (rate 11.8 against 11.0). With cost ∝ h⁻⁴ the ratio falls by about 6% per decade of error, so the two would meet near 1e-10 to 1e-11 (extrapolated from one mesh pair). N = 5 (below) revises this: the gap narrows more slowly.
+
+**N = 5** (750 cells, about 150k unknowns; run after the plane fix):
+
+| Element | Stiffness | N = 5 error | Rate 4→5 | λ_max, N = 5 | Cost, N = 5 (stored matrix) |
+|---|---|---:|---:|---:|---:|
+| ML6n298 | exact | 5.56e-9 | 11.6 | 5.49e6 | 1.6e11 |
+| ML6n298 | CH209 | 1.57e-9 | 11.5 | 3.31e6 | 1.2e11 |
+| ML6n272 | exact | 6.72e-10 | 11.9 | 1.44e7 | 2.1e11 |
+| ML6n272 | q208 | 5.94e-10 | 11.9 | 1.17e7 | 1.9e11 |
+
+Cost at equal error from N = 3–5 (`results/cost_table_F21_N5_{dense,quad}.json`; * = extrapolated past N = 5):
+
+| Error | ML6n298 + CH209 (dense) | ML6n272 + q208 (dense) | Ratio, dense | Ratio, quad |
+|---|---:|---:|---:|---:|
+| 1e-8 | **6.4e10** | 7.4e10 | 1.16 | 1.26 |
+| 5e-9 | **8.1e10** | 9.3e10 | 1.15 | 1.25 |
+| 2e-9 | **1.1e11** | 1.3e11 | 1.14 | 1.24 |
+| 1e-9 | **1.4e11*** | 1.6e11 | 1.13 | 1.23 |
+| 1e-10 | **3.2e11*** | 3.5e11* | 1.10* | 1.19* |
+
+- ML6n298 + CH209 stays cheapest through the measured range (now down to about 2e-9), under both cost models.
+- The rate gap halved from N = 3→4 to N = 4→5 (11.5 against 11.9, was 11.0 against 11.8): CH209's N = 3 error was still pre-asymptotic. The dense ratio now falls about 3% per decade, not 6%. It is 1.10 at 1e-10 (extrapolated), and a straight-line extrapolation puts the crossover near 1e-13, below double-precision reach for these modes. The 1e-10 crossover predicted from N = 3–4 does not hold.
+- With matrix-free quadrature the ratio stays at 1.19–1.26 throughout.
 
 Lessons:
 1. Search the stiffness-rule families but do not expect much: at degrees 4–6 every family studied is flat (≤ 2%) or monotone toward a rule already found by elimination. The rule's effect on the score comes from which rule, not where on its family.
@@ -965,10 +988,10 @@ Files:
 - Code: `src/stiffness_family.py`, `src/stiffness_neighbors.py`, `src/cost_table.py` (`--matvec`), `src/fem_test.py` (`bary_decimal`, `plane`), `src/stiffness_verify.py` (`plane`).
 - Families: `results/stiffness/fam/{ML4n72_q55_trace,ML4n72_ch59_opt,ML6n272_ch209_trace,ML6n298_ch248_opt,ML6n298_ch248_opt2,ML6n311b_q244_trace,ML6n311b_ch248_opt}.json` (and `.log`, best-point rule JSONs `*_<name>.json`), `score_ML6n298_CH209.json`, `check_ML6n272_q208.{json,log}`, `plane_fix_ML5n129q.json`.
 - Direct search: `results/stiffness/fam/{nb,nb2}_ML6n298.{json,log}`, `results/stiffness/fam/nb2_ML6n283.{json,log}`, `results/stiffness/fam/nb2_ML6n283_scores_ML6n311b.{jsonl,log}`, `results/stiffness/fam/ML6n283-nb-q{244-1,248-0,248-2}.json` (best scored rules; q248-0 is the isolated (0,5,2,12,3) rule), `results/stiffness/fam/hitrate_272_209.log`; `src/stiffness_nbscore.py`.
-- Mesh costs: `results/cost_ML6n{298,272}_N34.{json,log}`, `results/cost_ML6n298_CH209_N34.*`, `results/cost_ML6n272_q208_N34.*`, `results/cost_table_F21_{dense,quad}.json`.
+- Mesh costs: `results/cost_ML6n{298,272}_N34.{json,log}`, `results/cost_ML6n298_CH209_N34.*`, `results/cost_ML6n272_q208_N34.*`, `results/cost_table_F21_{dense,quad}.json`; N = 5: `results/cost_ML6n{298,272}_N5.*`, `results/cost_ML6n298_CH209_N5.*`, `results/cost_ML6n272_q208_N5.*`, `results/cost_table_F21_N5_{dense,quad}.json`.
 
 ## Open
 
 - F20: U(5,7,7,8) stops at margin −0.0141 from every family, and U(5,7,8,9) at −0.0027. A positivity certificate (an LP or SOS bound on the maximum margin over the solution variety) would turn these into nonexistence claims; random starts cannot. U(5,7,7,9)'s small error constant (e(kh=3) 7–20× below ML5n129) is wasted on λ_max. A space-optimization pass (F9) that redesigns its interior bubbles at fixed nodes could lower λ_max without losing the error.
 - F19: no single element is cheapest over the whole range: ML4n94, ML4n88b and ML4n88c each win in one band. A multi-kh objective weighted toward a target error, or one anneal per error band with the rule's two family parameters as extra variables, may give a single element that is close to best throughout. The degree-4/5 crossover near 1e-9 (F20: ML5n129q + A91 against ML4n88c + CH59) needs degree-4 meshes at N ≥ 10 and degree-5 meshes at N ≥ 7 with A91.
-- F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. The ML6n298/ML6n272 gap narrows by about 6% per decade; N = 5 for both would test the extrapolated crossover near 1e-10.
+- F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.

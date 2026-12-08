@@ -1,0 +1,1 @@
+{"element": "ML6n272", "rule": "ML6n272-stiffness-q208.json", "N": 5, "dofs": 143106, "rel_error": 5.942436767257607e-10, "modes": 11, "lambda_max": 11746649.36762704, "work_per_step": 55488000, "cost": 190176160096.87708}
