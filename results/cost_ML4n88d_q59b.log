@@ -1,0 +1,7 @@
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 2, "dofs": 2579, "rel_error": 0.0027045942040794307, "modes": 11, "lambda_max": 13131.312262384752, "work_per_step": 371712, "cost": 42595198.47048879}
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 3, "dofs": 8200, "rel_error": 8.320867006055971e-05, "modes": 11, "lambda_max": 30166.860023720827, "work_per_step": 1254528, "cost": 217894070.93160504}
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 4, "dofs": 18861, "rel_error": 5.33521139033105e-06, "modes": 11, "lambda_max": 54073.464243363735, "work_per_step": 2973696, "cost": 691494397.1008973}
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 5, "dofs": 36176, "rel_error": 4.811418604341409e-07, "modes": 11, "lambda_max": 84810.05855345941, "work_per_step": 5808000, "cost": 1691415434.1899223}
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 6, "dofs": 61759, "rel_error": 7.686625446911418e-08, "modes": 11, "lambda_max": 122374.76396195016, "work_per_step": 10036224, "cost": 3510882373.8035903}
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 7, "dofs": 97224, "rel_error": 2.3650941245894977e-08, "modes": 11, "lambda_max": 166767.5507012958, "work_per_step": 15937152, "cost": 6508283910.910319}
+{"element": "ML4n88d", "rule": "ML4n88d-stiffness-q59b.json", "N": 8, "dofs": 144185, "rel_error": 8.35550083886243e-09, "modes": 11, "lambda_max": 217988.61575210924, "work_per_step": 23789568, "cost": 11107171111.71825}

@@ -55,7 +55,9 @@ def main():
     for K, lst in by.items():
         pick = rng.permutation(len(lst))[:a.per_config]
         tasks += [lst[j] for j in sorted(pick)]
-    cache = os.path.join(ROOT, "scratch", "lagC_" + os.path.basename(a.element_json).replace(".json", ".pkl"))
+    import hashlib  # keyed on the element's contents, as in stiffness_family.py
+    h = hashlib.sha1(open(a.element_json, "rb").read()).hexdigest()[:10]
+    cache = os.path.join(ROOT, "scratch", "lagC_" + os.path.basename(a.element_json).replace(".json", f"_{h}.pkl"))
     if not os.path.exists(cache):
         Scorer(a.element_json, kref, kref, cache)
     res = []

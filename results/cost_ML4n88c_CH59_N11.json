@@ -1,0 +1,13 @@
+[
+ {
+  "element": "ML4n88c",
+  "rule": "CA-T3-09-59-PI-CH.json",
+  "N": 11,
+  "dofs": 370184,
+  "rel_error": 5.307471541502028e-10,
+  "modes": 11,
+  "lambda_max": 451271.6579187018,
+  "work_per_step": 61843584,
+  "cost": 41544513674.95017
+ }
+]

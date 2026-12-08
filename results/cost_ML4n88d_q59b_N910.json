@@ -1,0 +1,24 @@
+[
+ {
+  "element": "ML4n88d",
+  "rule": "ML4n88d-stiffness-q59b.json",
+  "N": 9,
+  "dofs": 204256,
+  "rel_error": 3.3058181468251608e-09,
+  "modes": 11,
+  "lambda_max": 276038.1427211477,
+  "work_per_step": 33872256,
+  "cost": 17796257100.861835
+ },
+ {
+  "element": "ML4n88d",
+  "rule": "ML4n88d-stiffness-q59b.json",
+  "N": 10,
+  "dofs": 279051,
+  "rel_error": 1.4357339797757452e-09,
+  "modes": 11,
+  "lambda_max": 340916.2719489432,
+  "work_per_step": 46464000,
+  "cost": 27129416933.84887
+ }
+]

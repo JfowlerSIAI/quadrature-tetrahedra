@@ -9,7 +9,7 @@ import argparse
 import json
 import os
 import numpy as np
-from maxmin import setup, _G
+from maxmin import setup, _G, canonicalize
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     else:
         z = json.load(open(a.zsource))
         z = z["z"] if isinstance(z, dict) else z
-    z = np.array(z)
+    z = canonicalize(prob, np.array(z))  # same node set, canonical orbit parameters (F20)
     ts, w = prob.split(z)
     ok, why = prob.valid(z)
     X, W = prob.nodes(z)

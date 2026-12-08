@@ -1,0 +1,17 @@
+computing 40-digit Lagrange coefficients ...
+ML4n88: 18 equations, rule ML4n88d_ch59_band_opt_band.json K=(1, 4, 1, 3, 0) 20 params, slack 2
+start score 1.245 lmax 3422.9
+it 0: 1/4 trials, score 1.245 lmax 3422.9 e nan sigma 0.01
+it 1: 2/4 trials, score 1.245 lmax 3422.9 e nan sigma 0.005
+it 2: 2/4 trials, score 1.245 lmax 3422.9 e nan sigma 0.0025
+it 3: 2/4 trials, score 1.245 lmax 3422.9 e nan sigma 0.00125
+it 4: 3/4 trials, score 1.245 lmax 3422.9 e nan sigma 0.000625
+it 5: 3/4 trials, score 1.245 lmax 3418.3 e nan sigma 0.000937
+it 6: 2/4 trials, score 1.245 lmax 3418.3 e nan sigma 0.000469
+it 7: 3/4 trials, score 1.244 lmax 3416.7 e nan sigma 0.000703
+it 8: 2/4 trials, score 1.244 lmax 3416.7 e nan sigma 0.000352
+it 9: 3/4 trials, score 1.244 lmax 3416.7 e nan sigma 0.000176
+it 10: 3/4 trials, score 1.244 lmax 3414.6 e nan sigma 0.000264
+it 11: 3/4 trials, score 1.244 lmax 3414.6 e nan sigma 0.000132
+it 12: 4/4 trials, score 1.244 lmax 3414.5 e nan sigma 0.000198
+it 13: 2/4 trials, score 1.244 lmax 3414.5 e nan sigma 9.89e-05

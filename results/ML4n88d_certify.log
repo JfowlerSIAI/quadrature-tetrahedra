@@ -1,0 +1,17 @@
+unknowns 18, equations 15, frozen parameter columns [6, 0, 2]
+iter 0: max |residual| = 3.849e-18
+iter 1: max |residual| = 8.759e-32
+iter 2: max |residual| = 1.757e-61
+min weight: 0.00022146617585905068
+unknowns 18, equations 15, frozen [0, 2, 6], box radius 1.0e-30
+|F(y)| <= 1.757e-61
+interval Jacobian over the box computed
+Krawczyk K(X) inside int(X): True  (max |K - y| / r = 4.234e-12)
+rigorous min weight >= 2.214662e-04; all non-structural coordinates > 0: True
+element space U: n = 88, ||I - R V(X)||_inf <= 2.489e-10  ->  nonsingular: True
+face trace: n = 25, ||I - R V(X)||_inf <= 1.966e-12  ->  nonsingular: True
+nodes 88 = dim U 88; sum of weights 0.9999999999999996
+exactness on U x P_2: max relative error 1.23e-15
+unisolvence ratio 3.940e-07; random same-pattern baseline median 2.015e-08, min 3.261e-10
+face trace: dim 25, face nodes 25, unisolvence ratio 2.421e-05
+min weight 2.2147e-04 (x n = 0.0195); min positive barycentric coord 9.0543e-02; min node distance 1.1205e-01

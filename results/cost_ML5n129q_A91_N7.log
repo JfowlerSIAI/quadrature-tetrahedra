@@ -1,0 +1,1 @@
+{"element": "ML5n129q", "rule": "CA-T3-11-91-PI-MPC.json", "N": 7, "dofs": 153007, "rel_error": 5.293875330353668e-10, "modes": 11, "lambda_max": 1821024.9323305278, "work_per_step": 34247178, "cost": 46214976547.84056}

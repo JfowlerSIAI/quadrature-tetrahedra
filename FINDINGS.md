@@ -990,8 +990,144 @@ Files:
 - Direct search: `results/stiffness/fam/{nb,nb2}_ML6n298.{json,log}`, `results/stiffness/fam/nb2_ML6n283.{json,log}`, `results/stiffness/fam/nb2_ML6n283_scores_ML6n311b.{jsonl,log}`, `results/stiffness/fam/ML6n283-nb-q{244-1,248-0,248-2}.json` (best scored rules; q248-0 is the isolated (0,5,2,12,3) rule), `results/stiffness/fam/hitrate_272_209.log`; `src/stiffness_nbscore.py`.
 - Mesh costs: `results/cost_ML6n{298,272}_N34.{json,log}`, `results/cost_ML6n298_CH209_N34.*`, `results/cost_ML6n272_q208_N34.*`, `results/cost_table_F21_{dense,quad}.json`; N = 5: `results/cost_ML6n{298,272}_N5.*`, `results/cost_ML6n298_CH209_N5.*`, `results/cost_ML6n272_q208_N5.*`, `results/cost_table_F21_N5_{dense,quad}.json`.
 
+## F22. One degree-4 element for the whole error range: ML4n88d + q59b (proven); the degree-4/5 crossover moves from ~1e-9 to between ~5e-12 and ~1e-13
+
+This follows up the F19 open item:
+- a single element that is close to the best throughout;
+- the degree-4/5 crossover, measured with degree-4 meshes at N ≥ 10 and degree-5 meshes at N ≥ 7.
+
+**Band objective.** `p6_anneal.py --objective band` minimizes the worst ratio max_j s_j/r_j:
+- s_j is the score n_cell·√λ_max·e_j^(2/p) at kh = k_j;
+- r_j is the best known score there (`--refs`);
+- `--bandq q` uses the q-power mean of the ratios instead of the max.
+
+Each e_j is guarded by its neighbour, max(e(k_j), e(k_{j−1})·(k_j/k_{j−1})^(2p)), so a sign change of the dispersion error between two listed kh cannot fake a small score. `stiffness_family.py opt --refs` minimizes the same objective over a stiffness rule's solution family at fixed nodes. Alternating the two brings the rule's family parameters into the optimization, as the open item proposed.
+
+References (40-digit, `hp_score.py`, `results/p4_hpscore_band_refs_*.jsonl`), guarded scores at kh = 1.25, 1.5, 2, 2.5, 3:
+
+| Element | kh = 1.25 | 1.5 | 2 | 2.5 | 3 | Worst ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| ML4n88 + CH59 | 2.00 | 4.72 | 19.4 | 57.8 | 136 | 1.45 |
+| ML4n88b + CH59 | 3.52 | 7.29 | 21.2 | **45.5** | **94.7** | 2.24 |
+| ML4n88c + CH59 | **1.57** | **3.25** | **16.4** | 53.2 | 129 | 1.36 |
+| ML4n94 exact | 5.13 | 10.6 | 33.2 | 76.3 | 140 | 3.27 |
+
+- ML4n88b's raw kh = 2.5 score is 34.9; the guard lifts it to 45.5.
+- kh = 4 was dropped. Scores there are about 100× larger and outside the asymptotic regime.
+- ML4n94 leads at no kh, although it is cheapest on the mesh at 1e-4–1e-5. Those errors come from N = 2–3, beyond what the Bloch score sees.
+
+**Anneals** (U(4,5,6,7), floor 5e-4, 4 walkers × 2000 steps; `results/p4_anneal_band{,2}.sh`):
+
+| Step | Start | Stiffness | Worst ratio |
+|---|---|---|---:|
+| node anneal | ML4n88c / ML4n88b / ML4n88 | CH59 | 1.295 / 1.293 / 1.290 |
+| node anneal, q = 8 | ML4n88c | CH59 | 1.335 (power mean 1.169) |
+| rule family opt (2-dim) | ML4n88b-start point | CH59 family | 1.256 |
+| node anneal | the three anneal points | tuned rule | 1.2455–1.254 |
+| rule family opt | best point (ML4n88c start) | tuned rule | **1.244** |
+
+- With CH59 itself, all three starts stop at about the same worst ratio, 1.29.
+- At the optimum the ratio is the same, about 1.24, at both ends of the band (kh = 1.25–1.5 and kh = 3). At kh = 2 it is 0.75: the element is 25% better than ML4n88c there.
+- On a 9-point kh grid from 1 to 3, e/k⁸ rises smoothly from 2.6e-9 to 8.6e-9, so the anneal did not exploit a sign change.
+- So a single element is about 1.24× the per-kh best somewhere in the band. The q = 8 point shows the trade: 1.09 at small kh costs 1.335 at kh = 3.
+- Optimizing over the rule's family gains 3–4%. That fits F21: these families are flat.
+
+**ML4n88d** (U(4,5,6,7), pattern as ML4n88; the ML4n88c-start point after the second node anneal) is proven:
+- **Krawczyk:** passes (radius 1e-30); minimum weight ≥ 2.215e-4 (× n = 0.0195); all coordinates > 0.
+- **Unisolvence:** U (≤ 2.5e-10) and the 25-dimensional face trace (≤ 2.0e-12).
+- **Independent checks** (`verify.py`): exactness 1.2e-15; unisolvence ratio 3.9e-7; minimum node distance 0.112.
+
+**q59b** (`results/stiffness/ML4n88d-stiffness-q59b.json`) is the member of CH59's (1,4,1,3,0) family found by the second rule optimization.
+- It passes C6–C8 on ML4n88d (`stiffness_verify.py`): exactness 1.4e-16, nullity 1, minimum weight × n 0.112.
+- Its smallest barycentric coordinate is 6.7e-6: one interior orbit has almost reached a face, the end of the family.
+- On ML4n88d, Bloch λ_max is 3,415 with q59b, against 3,669 with CH59 and 6,468 with exact stiffness.
+
+**Mesh test** (`cost_compare.py --solver lanczos`, 11 Dirichlet modes; `cost_ML4n88d_q59b{,_N910}.json`), (error, cost):
+
+| N | 2 | 4 | 6 | 8 | 10 |
+|---|---|---|---|---|---|
+| ML4n88d + q59b | 2.7e-3, 4.3e7 | 5.3e-6, 6.9e8 | 7.7e-8, 3.5e9 | 8.4e-9, 1.11e10 | 1.44e-9, 2.71e10 |
+
+Cost at equal error (`results/cost_table_F22_band.json`; * = extrapolated; best per row in bold):
+
+| Error | ML4n94 | ML4n88b + CH59 | ML4n88c + CH59 | ML4n88 + CH59 | ML4n88d + q59b | ML4n88d / best |
+|---|---:|---:|---:|---:|---:|---:|
+| 1e-4 | **1.7e8** | 1.9e8 | 2.4e8* | 2.2e8 | 2.0e8 | 1.16 |
+| 1e-5 | **3.8e8** | 4.6e8 | 6.0e8* | 6.2e8 | 5.3e8 | 1.39 |
+| 1e-6 | 2.4e9 | 1.30e9 | 1.5e9 | 1.6e9 | **1.28e9** | 0.99 |
+| 2e-7 | 6.1e9 | 3.1e9 | 2.8e9 | 3.2e9 | **2.4e9** | 0.87 |
+| 1e-7 | 8.9e9* | 4.6e9 | 3.6e9 | 4.2e9 | **3.2e9** | 0.88 |
+| 1e-8 | 3.2e10* | 1.9e10* | **9.3e9** | 1.1e10 | 1.0e10 | 1.09 |
+| 2e-9 | 7.9e10* | 4.8e10* | **2.1e10** | 2.2e10 | 2.3e10 | 1.08 |
+| 1e-9 | 1.2e11* | 7.2e10* | 3.0e10 | **2.9e10** | 3.3e10* | 1.12 |
+
+- ML4n88d + q59b is the cheapest element from 1e-6 to 1e-7, 11–13% below the previous best there.
+- From 1e-6 to 1e-9 it is within 12% of the best everywhere.
+- Within U(4,5,6,7) it is within 16% at every error, 1e-4 included.
+- Only ML4n94 (U(4,6,6,7), exact stiffness) beats it by more: 1.39× at 1e-5, in ML4n94's pre-asymptotic band.
+- Below 1e-8, using one element per error band (ML4n94, then ML4n88d, then ML4n88c or ML4n88 + CH59) is still about 10% cheaper than ML4n88d alone.
+
+**Crossover meshes** (`results/crossover_F22{,b}.sh`). N = 12 at degree 4 is 479k unknowns and took about 45 min with plain Lanczos. (error, cost):
+
+| Element | N = 9 | N = 10 | N = 11 | N = 12 |
+|---|---|---|---|---|
+| ML4n88c + CH59 | 2.59e-9, 1.86e10 | 1.13e-9, 2.84e10 | 5.31e-10, 4.15e10 | 2.67e-10, 5.88e10 |
+| ML4n88 + CH59 | 3.01e-9, 1.81e10 | 1.12e-9, 2.77e10 | 4.64e-10, 4.05e10 | 2.13e-10, 5.74e10 |
+
+| Element | N = 5 | N = 6 | N = 7 | N = 8 | N = 9 |
+|---|---|---|---|---|---|
+| ML5n129q + A91 | 1.94e-8, 1.20e10 | 2.02e-9, 2.49e10 | 5.29e-10, 4.62e10 | 1.60e-10, 7.89e10 | 5.49e-11, 1.26e11 |
+| ML5n129q exact | 3.06e-8, 1.45e10 | 4.18e-9, 3.01e10 | 7.75e-10, 5.58e10 | 1.80e-10, 9.53e10 | 5.26e-11, 1.53e11 |
+
+Rates between successive meshes:
+- ML4n88c + CH59: 10.6 (6→7), then 7.7, 7.8, 7.9, 7.9, 7.9 (7→12). It has settled at 2p = 8.
+- ML4n88 + CH59: 9.8, 9.7, 9.5, 9.4, 9.2, 8.9 (6→12). It is falling slowly toward 8.
+- ML5n129q + A91: 12.4 (5→6), then 8.7, 9.0, 9.1 (6→9).
+- ML5n129q exact: 10.9, 10.9, 10.9, 10.5 (5→9).
+
+The degree-5 rate with A91 drops abruptly at N = 7, as ML4n88c's does at N = 8. In both cases the high early rate does not persist. One explanation, not checked mode by mode: the error is the maximum over 11 modes, and the quadrature and discretization terms of the worst mode cancel for a while. With exact stiffness, ML5n129q keeps a rate near 2p = 10. So at degree 5 it is the A91 rule, not the element, that holds the measured rate near 9 over N = 6–9.
+
+Cost at equal error (`results/cost_table_F22_crossover.json`; * = extrapolated from the last two meshes):
+
+| Error | ML4n88c + CH59 | ML4n88 + CH59 | ML5n129q + A91 | ML5n129q exact | Degree 5 / degree 4 (best of each) |
+|---|---:|---:|---:|---:|---:|
+| 1e-8 | **9.3e9** | 1.1e10 | 1.5e10 | 2.2e10 | 1.61 |
+| 1e-9 | 3.0e10 | **2.9e10** | 3.4e10 | 5.1e10 | 1.17 |
+| 5e-10 | 4.3e10 | **3.9e10** | 4.7e10 | 6.6e10 | 1.21 |
+| 2e-10 | 6.8e10* | **5.9e10*** | 7.1e10 | 9.2e10 | 1.20 |
+| 1e-10 | 9.7e10* | **8.1e10*** | 9.7e10 | 1.2e11 | 1.20 |
+| 1e-11 | 3.1e11* | **2.3e11*** | 2.7e11* | 2.9e11* | 1.17* |
+| 1e-12 | 9.9e11* | **6.3e11*** | 7.4e11* | 6.9e11* | 1.10* |
+| 1e-13 | 3.2e12* | 1.8e12* | 2.0e12* | **1.7e12*** | 0.94* |
+
+**Consequence (revises F19 and F20).**
+- Degree 4 is cheaper than degree 5 at every measured error, by 1.17–1.21× between 1e-9 and 2e-10. At 2e-10 both sides are measured: ML4n88 + CH59 at N = 12 (2.1e-10) against ML5n129q + A91 between N = 8 and 9. F19 and F20 put the crossover near 1e-9, but they extrapolated degree 5 at its N = 5→6 rate of 12, which did not last.
+- From 1e-9 to 1e-10 the ratio does not move. ML4n88 + CH59 (rate 8.9–9.4) and ML5n129q + A91 (9.0–9.1) converge at the same rate.
+- **Bounds on the crossover:**
+  - If both keep their last measured rates, ML5n129q with exact stiffness (rate 10.5) catches ML4n88 + CH59 near 1e-13.
+  - If ML4n88 + CH59 drops to its asymptotic rate 8 right after N = 12, the crossover is near 5e-12. With cost ∝ N⁴, degree 4 against degree 5 is 2.65e11 against 2.87e11 at 1e-11, and 8.4e11 against 6.9e11 at 1e-12.
+  - Either way the crossover is 2.5–4 decades below the earlier estimate, near the limit of what double precision can resolve for these eigenvalues.
+- At degree 5, A91 is cheaper than exact stiffness down to about 5e-11. Below that, exact stiffness is cheaper because of its higher rate.
+- Below 1e-9, the degree-4 element to use is ML4n88 + CH59: its high rate lasts longer than ML4n88c's.
+
+Lessons:
+1. Rates from two meshes are not safe to extrapolate when a stiffness rule is used. The measured rate changed by 3–4 within one mesh step (ML5n129q + A91 at N = 6→7, ML4n88c + CH59 at N = 7→8).
+2. A minimax objective over kh finds a balanced element directly. Three starts reached the same value, and, as F21 predicted, the rule family added little.
+
+Bug fixes:
+- `z_to_element.py` now canonicalizes orbit parameters (F20 `maxmin.canonicalize`) before its validity check. Without this, the round-2 anneal point failed with "position".
+- `stiffness_family.py` and `stiffness_nbscore.py` cached the 40-digit Lagrange coefficients by element file name only. A rewritten element file therefore silently reused the old coefficients (here a score of 1,122 instead of 1.245). The cache key now includes a hash of the file.
+
+Files:
+- Code: `src/p6_anneal.py` (`--objective band`, `--refs`, `--bandq`, `band_scores`), `src/stiffness_family.py` (`--refs`; content-keyed cache), `src/stiffness_nbscore.py` (cache), `src/z_to_element.py` (canonicalize).
+- References and checks: `results/p4_hpscore_band_refs_{CH59,exact}.jsonl`, `results/p4_hpscore_band_c.jsonl`.
+- Anneals: `results/p4_anneal_band{,2}.sh`, `results/p4_band_{c,b,0,c_q8}.{json,log}`, `results/p4_band2_{c,b,0}.{json,log}`.
+- Rule: `results/stiffness/ML4n88d-stiffness-q59b.json`, `results/stiffness/fam/ML4n88d_ch59_band_opt{,_band}.json`, `results/stiffness/fam/ML4n88d_band_opt2{,_band}.{json,log}`, `results/stiffness/verify_ML4n88d.{json,log}`.
+- Element: `results/elements/ML4n88d{,-hiprec,-certificate,-unisolvence-certificate}.json`, `results/p4_ML4n88d.jsonl`, `results/ML4n88d_F22.sh`, `results/ML4n88d_certify.log`. ML4n88e is the q = 8 point (numerical only): `results/elements/ML4n88e.json`, `results/p4_ML4n88e.jsonl`.
+- Mesh costs: `results/cost_ML4n88d_q59b{,_N910}.*`, `results/cost_ML4n88c_CH59_N{910,11,12}.*`, `results/cost_ML4n88_CH59_N{910,11,12}.*`, `results/cost_ML5n129q_A91_N{7,8,9}.*`, `results/cost_ML5n129q_exact_N{56,7,8,9}.*`, `results/crossover_F22{,b}.sh`, `results/crossover_F22.times`, `results/cost_table_F22_{band,crossover}.json`.
+
 ## Open
 
 - F20: U(5,7,7,8) stops at margin −0.0141 from every family, and U(5,7,8,9) at −0.0027. A positivity certificate (an LP or SOS bound on the maximum margin over the solution variety) would turn these into nonexistence claims; random starts cannot. U(5,7,7,9)'s small error constant (e(kh=3) 7–20× below ML5n129) is wasted on λ_max. A space-optimization pass (F9) that redesigns its interior bubbles at fixed nodes could lower λ_max without losing the error.
-- F19: no single element is cheapest over the whole range: ML4n94, ML4n88b and ML4n88c each win in one band. A multi-kh objective weighted toward a target error, or one anneal per error band with the rule's two family parameters as extra variables, may give a single element that is close to best throughout. The degree-4/5 crossover near 1e-9 (F20: ML5n129q + A91 against ML4n88c + CH59) needs degree-4 meshes at N ≥ 10 and degree-5 meshes at N ≥ 7 with A91.
+- F22: the degree-4/5 crossover now lies between about 5e-12 and 1e-13 (extrapolated). Measuring it needs degree-4 meshes at N ≥ 16 (about 1.1M unknowns) and degree-5 meshes at N ≥ 11 with exact stiffness, and a check that the Lanczos eigenvalues are accurate to well below 1e-11. A degree-5 stiffness rule that keeps ML5n129q's rate near 10 (A91 holds it at 9 over N = 6–9) would make degree 5 cheaper than both A91 and exact stiffness at these errors. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
 - F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.

@@ -9,7 +9,8 @@ slack = params - equations. This tool
   opt     minimizes the score over a family of any dimension by compass search in the tangent
           space (each trial point corrected back onto the family), several directions in parallel.
 The score is the F15/F19 cost score n_cell * sqrt(Bloch lambda_max) * e^(2/p), with the guarded
-e = max_k e(k) * (k_last/k)^(2p) over --kref.
+e = max_k e(k) * (k_last/k)^(2p) over --kref. With --refs (F22) the score is instead the band objective of
+p6_anneal.py: the worst ratio of the neighbour-guarded score at each --kref to the reference score there.
 
 Stiffness: the Lagrange coefficients C = V^-1 of the element are computed once in 40-digit
 arithmetic and kept as a float hi + lo pair; for each rule the monomial gradients at the points are
@@ -163,8 +164,9 @@ def lagrange_gradients_dd(space, Xq, Chi, Clo):
 
 
 class Scorer:
-    def __init__(self, element_path, kref, ks, cache=None):
+    def __init__(self, element_path, kref, ks, cache=None, refs=None):
         self.e, self.space, self.X, self.W = load_element(element_path)
+        self.refs = tuple(refs) if refs else None
         self.p = self.e["degree"]
         self.kref, self.ks = tuple(kref), tuple(ks)
         if cache and os.path.exists(cache):
@@ -189,6 +191,14 @@ class Scorer:
                       for d in DIRS) for k in ks}
         p = self.p
         eg = max(err[k] * (self.kref[-1] / k) ** (2 * p) for k in self.kref)
+        if self.refs:
+            from p6_anneal import band_scores
+            sb = band_scores(n, lm, [err[k] for k in self.kref], self.kref, p)
+            ratios = sb / np.array(self.refs)
+            return {"unknowns_per_cell": n, "bloch_lambda_max": float(lm),
+                    "dispersion_error": {str(k): float(v) for k, v in err.items()},
+                    "band_scores": list(map(float, sb)), "ratios": list(map(float, ratios)),
+                    "score": float(ratios.max())}
         return {"unknowns_per_cell": n, "bloch_lambda_max": float(lm),
                 "dispersion_error": {str(k): float(v) for k, v in err.items()},
                 "e_guard": float(eg), "score": float(n * np.sqrt(lm) * eg ** (2 / p)),
@@ -275,8 +285,8 @@ def trace(prob, z0, space, h0=0.01, hmax=0.03, max_steps=2000):
 _W = {}
 
 
-def _init(element, kref, ks, cache, D, rows, orbit_names):
-    _W["sc"] = Scorer(element, kref, ks, cache)
+def _init(element, kref, ks, cache, D, rows, orbit_names, refs=None):
+    _W["sc"] = Scorer(element, kref, ks, cache, refs)
     _W["D_rows"] = (D, rows)
 
 
@@ -309,7 +319,9 @@ def setup(a):
     _, Xr, Wr = load_rule(a.rule)
     orbits = orbit_decomposition(Xr, Wr)
     prob, z, K = to_problem(eqs, orbits)
-    cache = os.path.join(ROOT, "scratch", "lagC_" + os.path.basename(a.element_json).replace(".json", ".pkl"))
+    import hashlib  # key the cache on the element's contents: a rewritten element file must not reuse old coefficients
+    h = hashlib.sha1(open(a.element_json, "rb").read()).hexdigest()[:10]
+    cache = os.path.join(ROOT, "scratch", "lagC_" + os.path.basename(a.element_json).replace(".json", f"_{h}.pkl"))
     if not os.path.exists(cache):
         print("computing 40-digit Lagrange coefficients ...", flush=True)
         Scorer(a.element_json, a.kref, a.ks, cache)
@@ -331,8 +343,10 @@ def main():
     ap.add_argument("--iters", type=int, default=30, help="opt: compass iterations")
     ap.add_argument("--sigma", type=float, default=0.02, help="opt: initial step")
     ap.add_argument("--name", default="")
+    ap.add_argument("--refs", default="", help="band objective: reference score per --kref (comma list)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    a.refs = tuple(float(x) for x in a.refs.split(",")) if a.refs else None
     a.kref = tuple(float(x) for x in a.kref.split(","))
     a.ks = tuple(float(x) for x in a.ks.split(","))
     D, rows, prob, z0, K, cache = setup(a)
@@ -340,7 +354,7 @@ def main():
     npar = prob.nunk
     print(f"{a.element}: {len(rows)} equations, rule {os.path.basename(a.rule)} K={K} {npar} params, "
           f"slack {npar - len(rows)}", flush=True)
-    pool = Pool(a.workers, initializer=_init, initargs=(a.element_json, a.kref, a.ks, cache, D, rows, None))
+    pool = Pool(a.workers, initializer=_init, initargs=(a.element_json, a.kref, a.ks, cache, D, rows, None, a.refs))
     log = {"element_json": a.element_json, "element": a.element, "rule": a.rule, "K": K, "neq": len(rows),
            "params": npar, "kref": a.kref}
 
@@ -441,7 +455,7 @@ def main():
         else:
             sig /= 2
         print(f"it {it}: {len(tasks)}/{len(dirs)} trials, score {cur['score']:.4g} lmax "
-              f"{cur['bloch_lambda_max']:.5g} e {cur['e_guard']:.3g} sigma {sig:.3g}", flush=True)
+              f"{cur['bloch_lambda_max']:.5g} e {cur.get('e_guard', float('nan')):.3g} sigma {sig:.3g}", flush=True)
         log.update({"history": hist, "best": cur})
         json.dump(log, open(a.out, "w"), indent=1)
         if sig < 1e-4:
