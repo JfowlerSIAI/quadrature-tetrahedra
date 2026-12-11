@@ -1,0 +1,17 @@
+ML5n129: 27 equations, rule fam_r98a24s2_r98a24s2.json K=(0, 5, 1, 4, 2) 32 params, slack 5
+start score 4.437 lmax 41140
+it 0: 10/10 trials, score 4.436 lmax 41084 e 1.89e-11 sigma 0.0045
+it 1: 10/10 trials, score 4.436 lmax 41084 e 1.89e-11 sigma 0.00225
+it 2: 10/10 trials, score 4.436 lmax 41084 e 1.89e-11 sigma 0.00113
+it 3: 10/10 trials, score 4.43 lmax 41006 e 1.89e-11 sigma 0.00169
+it 4: 10/10 trials, score 4.43 lmax 41006 e 1.89e-11 sigma 0.000844
+it 5: 10/10 trials, score 4.43 lmax 41006 e 1.89e-11 sigma 0.000422
+it 6: 10/10 trials, score 4.429 lmax 41000 e 1.89e-11 sigma 0.000633
+it 7: 10/10 trials, score 4.429 lmax 40967 e 1.89e-11 sigma 0.000949
+it 8: 10/10 trials, score 4.427 lmax 40937 e 1.89e-11 sigma 0.00142
+it 9: 10/10 trials, score 4.427 lmax 40937 e 1.89e-11 sigma 0.000712
+it 10: 10/10 trials, score 4.427 lmax 40937 e 1.89e-11 sigma 0.000356
+it 11: 10/10 trials, score 4.426 lmax 40934 e 1.89e-11 sigma 0.000534
+it 12: 10/10 trials, score 4.426 lmax 40934 e 1.89e-11 sigma 0.000267
+it 13: 10/10 trials, score 4.426 lmax 40934 e 1.89e-11 sigma 0.000133
+it 14: 10/10 trials, score 4.426 lmax 40934 e 1.89e-11 sigma 6.67e-05

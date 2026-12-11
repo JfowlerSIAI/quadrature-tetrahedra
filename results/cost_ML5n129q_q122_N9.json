@@ -1,0 +1,13 @@
+[
+ {
+  "element": "ML5n129q",
+  "rule": "ML5n129q-stiffness-q122.json",
+  "N": 9,
+  "dofs": 321895,
+  "rel_error": 7.077226918642234e-11,
+  "modes": 11,
+  "lambda_max": 3327338.630976951,
+  "work_per_step": 72787734,
+  "cost": 132772062114.21333
+ }
+]

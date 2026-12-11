@@ -21,8 +21,12 @@ from mlcore import orbit_types
 _W = {}
 
 
-def _init(element, kref, cache):
-    _W["sc"] = Scorer(element, kref, kref, cache)
+def _init(element, kref, cache, rate=None):
+    if rate:  # F23 rate objective (bloch_hp.py)
+        from bloch_hp import RateScorer
+        _W["sc"] = RateScorer(element, rate[0], rate[1], cache)
+    else:
+        _W["sc"] = Scorer(element, kref, kref, cache)
 
 
 def _job(args):
@@ -42,6 +46,8 @@ def main():
     ap.add_argument("--per-config", type=int, default=12, help="score at most this many rules per configuration")
     ap.add_argument("--workers", type=int, default=20)
     ap.add_argument("--save-best", type=int, default=0)
+    ap.add_argument("--rate-ks", default="", help="rate objective (bloch_hp.py): kh list")
+    ap.add_argument("--rate-band", default="", help="rate objective: the ks whose worst constant is scored")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     kref = tuple(float(x) for x in a.kref.split(","))
@@ -61,12 +67,17 @@ def main():
     if not os.path.exists(cache):
         Scorer(a.element_json, kref, kref, cache)
     res = []
-    with Pool(a.workers, initializer=_init, initargs=(a.element_json, kref, cache)) as pool, open(a.out, "w") as fo:
+    rate = None
+    if a.rate_ks:
+        rk = tuple(float(x) for x in a.rate_ks.split(","))
+        rate = (rk, tuple(float(x) for x in a.rate_band.split(",")) if a.rate_band else rk)
+    with Pool(a.workers, initializer=_init, initargs=(a.element_json, kref, cache, rate)) as pool, open(a.out, "w") as fo:
         for r in pool.imap_unordered(_job, tasks):
             fo.write(json.dumps(r) + "\n"); fo.flush()
             res.append(r)
+            es = " ".join(f"e{k} {v:.3g}" for k, v in list(r["dispersion_error"].items())[-2:])
             print(f"{r['npts']} K={tuple(r['K'])} #{r['index']}: lmax {r['bloch_lambda_max']:.5g} "
-                  f"e2 {r['dispersion_error']['2.0']:.3g} e3 {r['dispersion_error']['3.0']:.3g} score {r['score']:.4g} "
+                  f"{es} score {r['score']:.4g} "
                   f"min w*n {r['min_weight_x_n']:.3f} min bary {r['min_bary']:.4f} c7 {r['c7_element']}", flush=True)
     ok = sorted([r for r in res if r["c7_element"]], key=lambda r: r["score"])
     ot = {o.name: o for o in orbit_types(3)}

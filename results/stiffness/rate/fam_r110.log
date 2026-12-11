@@ -1,0 +1,23 @@
+ML5n129: 27 equations, rule CA-T3-11-110-PI-JS.json K=(0, 2, 3, 5, 1) 29 params, slack 2
+start score 6.795 lmax 51372
+it 0: 4/4 trials, score 6.763 lmax 51325 e 4.11e-11 sigma 0.0045
+it 1: 4/4 trials, score 6.72 lmax 50984 e 4.08e-11 sigma 0.00675
+it 2: 4/4 trials, score 6.662 lmax 50602 e 4.03e-11 sigma 0.0101
+it 3: 4/4 trials, score 6.662 lmax 50602 e 4.03e-11 sigma 0.00506
+it 4: 4/4 trials, score 6.655 lmax 50723 e 4.01e-11 sigma 0.00759
+it 5: 4/4 trials, score 6.655 lmax 50723 e 4.01e-11 sigma 0.0038
+it 6: 4/4 trials, score 6.651 lmax 50552 e 4.02e-11 sigma 0.0057
+it 7: 4/4 trials, score 6.651 lmax 50552 e 4.02e-11 sigma 0.00285
+it 8: 4/4 trials, score 6.651 lmax 50634 e 4.01e-11 sigma 0.00427
+it 9: 4/4 trials, score 6.651 lmax 50634 e 4.01e-11 sigma 0.00214
+it 10: 4/4 trials, score 6.649 lmax 50526 e 4.02e-11 sigma 0.0032
+it 11: 4/4 trials, score 6.649 lmax 50526 e 4.02e-11 sigma 0.0016
+it 12: 4/4 trials, score 6.649 lmax 50526 e 4.02e-11 sigma 0.000801
+it 13: 4/4 trials, score 6.649 lmax 50524 e 4.02e-11 sigma 0.0012
+it 14: 4/4 trials, score 6.649 lmax 50524 e 4.02e-11 sigma 0.000601
+it 15: 4/4 trials, score 6.649 lmax 50557 e 4.01e-11 sigma 0.000901
+it 16: 4/4 trials, score 6.649 lmax 50557 e 4.01e-11 sigma 0.000451
+it 17: 4/4 trials, score 6.649 lmax 50557 e 4.01e-11 sigma 0.000225
+it 18: 4/4 trials, score 6.649 lmax 50549 e 4.02e-11 sigma 0.000338
+it 19: 4/4 trials, score 6.649 lmax 50549 e 4.02e-11 sigma 0.000169
+it 20: 4/4 trials, score 6.649 lmax 50549 e 4.02e-11 sigma 8.45e-05

@@ -117,8 +117,9 @@ def _dd_add(ah, al, bh, bl):
     return v, e - (v - u)
 
 
-def lagrange_gradients_dd(space, Xq, Chi, Clo):
-    """(3 nq, n): d/dxi_a of the Lagrange basis at the points, rows a = 1, 2, 3 stacked.
+def lagrange_gradients_dd(space, Xq, Chi, Clo, split=False):
+    """(3 nq, n): d/dxi_a of the Lagrange basis at the points, rows a = 1, 2, 3 stacked
+    (split: the double-double pair (hi, lo) instead of their float sum).
     Monomial gradients (points taken as exact floats) and the product with C in double-double.
     At degree 6 a plain float product loses ~5e-11 relative in the stiffness, enough to move
     e(kh=2) by 30%; this agrees with the 40-digit stiffness to ~1e-15."""
@@ -160,7 +161,7 @@ def lagrange_gradients_dd(space, Xq, Chi, Clo):
     for k in range(n):
         ph, pl = _dd_mul(Gh[:, k:k + 1], Gl[:, k:k + 1], Chi[k:k + 1, :], Clo[k:k + 1, :])
         Rh, Rl = _dd_add(Rh, Rl, ph, pl)
-    return Rh + Rl
+    return (Rh, Rl) if split else Rh + Rl
 
 
 class Scorer:
@@ -221,6 +222,13 @@ def correct(prob, z, iters=12, tol=1e-26):
         if not np.isfinite(f):
             return z, np.inf
         if f < tol:
+            # polish: extra steps to machine precision (the F23 rate scorer resolves 1e-14 consistency errors)
+            for _ in range(3):
+                z2 = z - np.linalg.lstsq(J, R, rcond=None)[0]
+                R2, J2 = prob.residual_jac(z2)
+                if not R2 @ R2 < f:
+                    break
+                z, R, J, f = z2, R2, J2, float(R2 @ R2)
             return z, f
         z = z - np.linalg.lstsq(J, R, rcond=None)[0]
     R, _ = prob.residual_jac(z)
@@ -285,8 +293,12 @@ def trace(prob, z0, space, h0=0.01, hmax=0.03, max_steps=2000):
 _W = {}
 
 
-def _init(element, kref, ks, cache, D, rows, orbit_names, refs=None):
-    _W["sc"] = Scorer(element, kref, ks, cache, refs)
+def _init(element, kref, ks, cache, D, rows, orbit_names, refs=None, rate=None):
+    if rate:  # F23 rate objective: worst high-precision error constant over a small-kh band (bloch_hp.py)
+        from bloch_hp import RateScorer
+        _W["sc"] = RateScorer(element, rate[0], rate[1], cache)
+    else:
+        _W["sc"] = Scorer(element, kref, ks, cache, refs)
     _W["D_rows"] = (D, rows)
 
 
@@ -312,12 +324,34 @@ def rule_json(prob, z, name, element, D, neq, source):
             "orbits": orbits, "points_barycentric": X.tolist(), "weights_volume1": W.tolist()}
 
 
+def add_orbits(eqs, orbits, types, wfrac, seed, tries=200):
+    """F23: grow a rule's family by orbits of the given types (C, I4, I6, I12, I24) at random interior
+    positions, each new point weighted wfrac x the mean weight (1 / points), then correct the whole rule back onto C8.
+    A new orbit of weight 0 is an exact solution, so a small weight starts close to the variety; the
+    family through the result has slack increased by the new orbits' parameter counts."""
+    from mlsearch import Problem
+    from mlcore import orbit_types, generic_params
+    ot = {o.name: o for o in orbit_types(3)}
+    rng = np.random.default_rng(seed)
+    npts = sum(ot[o[0]].size for o in orbits) + sum(ot[t].size for t in types)
+    for _ in range(tries):
+        new = [(t, list(map(float, generic_params(ot[t], rng))), wfrac / npts) for t in types]
+        cand = orbits + new
+        prob, z, _ = to_problem(eqs, cand)
+        z, f = correct(prob, z, iters=30)
+        if f < 1e-24 and prob.valid(z)[0]:
+            return from_z(prob, z)
+    raise RuntimeError(f"no valid start after adding {types}")
+
+
 def setup(a):
     D, rows = equations(a.element)
     eqs = EquationSystem(3, D, rows)
     from stiffness_tables import orbit_decomposition
     _, Xr, Wr = load_rule(a.rule)
     orbits = orbit_decomposition(Xr, Wr)
+    if getattr(a, "add", ""):
+        orbits = add_orbits(eqs, orbits, a.add.split(","), a.add_weight, a.add_seed)
     prob, z, K = to_problem(eqs, orbits)
     import hashlib  # key the cache on the element's contents: a rewritten element file must not reuse old coefficients
     h = hashlib.sha1(open(a.element_json, "rb").read()).hexdigest()[:10]
@@ -344,6 +378,11 @@ def main():
     ap.add_argument("--sigma", type=float, default=0.02, help="opt: initial step")
     ap.add_argument("--name", default="")
     ap.add_argument("--refs", default="", help="band objective: reference score per --kref (comma list)")
+    ap.add_argument("--add", default="", help="F23: comma list of orbit types to add to the rule (e.g. I24,I12)")
+    ap.add_argument("--add-weight", type=float, default=0.2, help="--add: weight of a new point relative to the mean")
+    ap.add_argument("--add-seed", type=int, default=0)
+    ap.add_argument("--rate-ks", default="", help="rate objective (bloch_hp.py): kh list, e.g. 0.75,1,1.25,1.5")
+    ap.add_argument("--rate-band", default="", help="rate objective: the ks whose worst constant is scored")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     a.refs = tuple(float(x) for x in a.refs.split(",")) if a.refs else None
@@ -354,9 +393,14 @@ def main():
     npar = prob.nunk
     print(f"{a.element}: {len(rows)} equations, rule {os.path.basename(a.rule)} K={K} {npar} params, "
           f"slack {npar - len(rows)}", flush=True)
-    pool = Pool(a.workers, initializer=_init, initargs=(a.element_json, a.kref, a.ks, cache, D, rows, None, a.refs))
+    rate = None
+    if a.rate_ks:
+        rk = tuple(float(x) for x in a.rate_ks.split(","))
+        rate = (rk, tuple(float(x) for x in a.rate_band.split(",")) if a.rate_band else rk)
+    pool = Pool(a.workers, initializer=_init, initargs=(a.element_json, a.kref, a.ks, cache, D, rows, None, a.refs,
+                                                        rate))
     log = {"element_json": a.element_json, "element": a.element, "rule": a.rule, "K": K, "neq": len(rows),
-           "params": npar, "kref": a.kref}
+           "params": npar, "kref": a.kref, "rate": rate}
 
     if a.mode == "check":
         from stiffness_verify import lagrange_gradients_hp

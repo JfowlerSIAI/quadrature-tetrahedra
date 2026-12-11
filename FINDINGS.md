@@ -1126,8 +1126,116 @@ Files:
 - Element: `results/elements/ML4n88d{,-hiprec,-certificate,-unisolvence-certificate}.json`, `results/p4_ML4n88d.jsonl`, `results/ML4n88d_F22.sh`, `results/ML4n88d_certify.log`. ML4n88e is the q = 8 point (numerical only): `results/elements/ML4n88e.json`, `results/p4_ML4n88e.jsonl`.
 - Mesh costs: `results/cost_ML4n88d_q59b{,_N910}.*`, `results/cost_ML4n88c_CH59_N{910,11,12}.*`, `results/cost_ML4n88_CH59_N{910,11,12}.*`, `results/cost_ML5n129q_A91_N{7,8,9}.*`, `results/cost_ML5n129q_exact_N{56,7,8,9}.*`, `results/crossover_F22{,b}.sh`, `results/crossover_F22.times`, `results/cost_table_F22_{band,crossover}.json`.
 
+## F23. A degree-11 stiffness rule that keeps ML5n129q's mesh rate above 11: q122 (verified); degree 5 beats degree 4 below about 3e-11
+
+This follows up the F22 open item: a degree-5 stiffness rule that keeps ML5n129q's rate near 2p = 10, where A91 holds it at 9.
+
+**Tool: signed dispersion error below the double floor** (`src/bloch_hp.py`). F21's double-precision Bloch eigenvalues bottom out at about ε·λ_max. At kh ≤ 1.25 that floor is about the size of the error of a degree-5 element.
+- The Bloch operator is assembled in double-double, and the lowest eigenvalue is refined by a 50-digit Rayleigh quotient. This gives the signed error δ = λ/k² − 1.
+- The rule weights and points are themselves inexact at ~1e-16. That leaves a k-independent δ of about 3e-16, which is measured at kh = 0.1 and subtracted per direction.
+- The result agrees with double eigh to ~1e-13 at kh = 3 and reproduces F20's A91 e(3) = 2.676e-6.
+- Rate objective: score = n·√λ_max·C^(2/p), where C is the worst |δ|/kh¹⁰ over 14 directions (all of them up to Kuhn symmetry) at kh = 0.5, 0.75, 1, 1.25. `stiffness_family.py opt --rate-ks` minimizes it over a rule's C8 solution family.
+
+**Why A91 holds the rate at 9** (`results/stiffness/rate/ML5n129q_rules.json`). C is the constant over the band, kh 0.5–1.25; C(0.25) is the constant at kh = 0.25.
+
+| Stiffness | Score | C | C(0.25) | Bloch λ_max | Local rate, kh 0.5–1.25 |
+|---|---:|---:|---:|---:|---|
+| exact | 6.06 | 2.9e-11 | 1.35e-11 | 54,418 | 10.2–10.9 |
+| A91 | 8.20 | 9.9e-11 | 1.24e-10 | 37,286 | 8.7–9.2 |
+| CH98 | 6.24 | | 3.35e-11 | 55,827 | |
+| JS110 | 6.80 | | 4.43e-11 | 51,372 | |
+
+- A91's asymptotic constant is 9× that of exact stiffness. At kh ≥ 2 its errors change sign, so the kh = 2–3 scores of F17–F21 rated it well.
+- Its error constant only reaches its asymptotic value as kh → 0. Over the band the meshes sample, it therefore converges at a local rate of about 9.
+- No other atlas rule of degree 11 beats exact stiffness on this score. CH98 has a low constant but a large λ_max.
+
+**Family optimization** (`results/rate_F23.sh` stage B; compass search, 60 iterations, sigma 0.003). `--add ORBITS` adds new symmetric orbits of small weight to a rule and corrects back onto the C8 variety. That widens a family whose own dimension is small.
+
+| Start | Points | Final score |
+|---|---:|---:|
+| CH98 | 98 | 6.18 |
+| JS110 | 110 | 6.65 |
+| CH98 + I12 | 110 | 6.05 |
+| CH98 + I24 (seed 1) | 122 | 4.57 |
+| CH98 + I24 (seed 2, restarted) | 122 | 4.43 |
+| CH98 + I24 + I12 | 134 | 5.43 |
+| JS110 + I24 | 134 | 5.03 |
+| CH98 + 2 I24 | 146 | **4.37** |
+| CH98 + 3 I24 | 170 | 4.83 |
+
+One added 24-point orbit is what matters. A second one gains 1%, and the larger families do not converge in 60 iterations.
+
+**q122** (`results/stiffness/ML5n129q-stiffness-q122.json`; CH98 + I24, orbit counts (0,5,1,4,2), 5 free parameters).
+- It passes C6–C8 on ML5n129q (`stiffness_verify.py`): exactness 5.8e-16, nullity 1, minimum weight × n 0.117, smallest barycentric coordinate 0.0089.
+- Score 4.43: 27% below exact stiffness and 46% below A91.
+- Bloch λ_max is 40,934.
+- Its constant is 1.6e-11 to 2.0e-11 at every kh from 0.25 to 1.25, so its local rate is 9.6–9.95 and goes to 10.
+- The 146-point rule q146 (`ML5n129q-stiffness-q146.json`) scores 1% better but sits close to the edge of the family: minimum weight × n 0.014, barycentric coordinate 7.9e-4. q122 is the rule to use.
+
+**Mesh errors below the double floor** (`src/mesh_hp.py`). The plain-Lanczos errors of `cost_compare.py` carry an absolute noise of about ε·λ_max per eigenvalue. At N = 9–10 that is 2.5–3e-11 relative on the lowest mode, the size of the errors being measured.
+- The first q122 run gave 7.1e-11 at N = 9 and 5.2e-11 at N = 10, an apparent rate collapse to 4.8 and then 2.8. At N = 10 the "worst" mode was mode 1, which is pure noise.
+- `mesh_hp.py` keeps the Lanczos eigenvectors and computes K·X element by element in double-double. It then takes Rayleigh–Ritz values on that subspace, which are accurate to |residual|²/gap ≈ 1e-18.
+- Refined against double results, (error, double):
+
+| N | q122 | A91 | exact |
+|---|---|---|---|
+| 8 | 1.27e-10, 1.26e-10 | 1.61e-10, 1.69e-10 | 1.81e-10, 1.79e-10 |
+| 9 | 3.27e-11, 3.45e-11 (7.1e-11 first run) | 5.58e-11, 5.87e-11 | 5.04e-11, 5.06e-11 |
+| 10 | 9.98e-12, 5.41e-11 | | |
+
+- F22's A91 and exact results at N ≤ 9 stand, within 5%. The worst mode there is a high one, where the noise is relatively small.
+- Per-mode noise in the double values reaches 5e-11 relative at N = 10. Double precision cannot measure errors below about 1e-10 at degree 5 and N ≥ 9. F22's crossover estimate for exact stiffness rested on N = 9 data that were barely clear of this floor.
+
+**Mesh rates** (`cost_ML5n129q_q122_N{5..10}.json` from double for N = 5–7; refined `stiffness/rate/meshhp_*` for N = 8–10). ML5n129q + q122, (error, cost):
+
+| N | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|
+| q122 | 2.64e-8, 1.26e10 | 3.39e-9, 2.62e10 | 5.86e-10, 4.85e10 | 1.27e-10, 8.29e10 | 3.27e-11, 1.33e11 | 9.98e-12, 2.02e11 |
+
+- Rates between successive meshes: 11.3, 11.4, 11.4, 11.5, 11.3. The early rate does not fade as A91's did. The mesh rate exceeds the Bloch local rate here, as it does with exact stiffness (10.9).
+- At equal N, q122 costs 1.05× A91 (λ_max 3.33e6 against 3.01e6 at N = 9) and 0.87× exact stiffness.
+
+Cost at equal error (`results/cost_table_F23_crossover.json`; * = extrapolated; q122 is measured down to 1e-11):
+
+| Error | ML4n88 + CH59 | ML5n129q + A91 | ML5n129q exact | ML5n129q + q122 | q122 / A91 | q122 / degree 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1e-8 | 1.1e10 | **1.5e10** | 2.2e10 | 1.8e10 | 1.20 | 1.92 |
+| 1e-9 | 2.9e10 | **3.4e10** | 5.1e10 | 4.0e10 | 1.17 | 1.39 |
+| 2e-10 | 5.9e10* | 7.2e10 | 9.2e10 | **7.1e10** | 0.99 | 1.20 |
+| 1e-10 | 8.1e10* | 9.8e10 | 1.2e11 | **9.0e10** | 0.92 | 1.12 |
+| 5e-11 | 1.1e11* | 1.3e11* | 1.5e11* | **1.15e11** | 0.86 | 1.04 |
+| 2e-11 | 1.7e11* | 2.0e11* | 2.1e11* | **1.58e11** | 0.79 | 0.95 |
+| 1e-11 | 2.3e11* | 2.7e11* | 2.8e11* | **2.02e11** | 0.75 | 0.89 |
+| 1e-12 | 6.3e11* | 7.5e11* | 6.5e11* | **4.6e11*** | 0.61 | 0.72 |
+| 1e-13 | 1.8e12* | 2.1e12* | 1.5e12* | **1.0e12*** | 0.50 | 0.58 |
+
+(Degree 4 is the cheaper of ML4n88 and ML4n88c + CH59. Bold marks the cheapest degree-5 option.)
+
+**Consequence (revises F22).**
+- With q122, degree 5 is cheaper than degree 4 below about 3e-11. The degree-5 side is measured there: q122 at N = 9–10.
+- The degree-4 side is extrapolated from N = 12 at ML4n88 + CH59's last rate of 8.9. If that rate falls toward 8, as F22 found it doing, degree 4 costs more and the crossover moves up, toward 5e-11.
+- F22's bound of 5e-12 to 1e-13 assumed degree 5 at rate 9–10.5. A rule with a flat error constant lifts the measured rate to 11.3–11.5, and the crossover rises by one to two decades.
+- At degree 5, A91 remains the better rule above about 2e-10, where its pre-asymptotic rate of 12 helps. q122 is better below that: 8–25% cheaper down to 1e-11, and 0.7–0.8× exact stiffness at every error.
+
+Lessons:
+1. The kh = 2–3 Bloch scores of F17–F21 rank rules by a constant that does not govern the asymptotic rate. A rule can look good there because its error changes sign, and then converge at 9 instead of 10. Scoring over kh ≤ 1.25 with signed errors and the floor subtracted found a rule that is better at every kh.
+2. Below about 1e-10 at degree 5, maximum-over-modes errors from double Lanczos are unreliable. The noise lands in low modes and can double the reported error. Refine with `mesh_hp.py` before reading rates there.
+
+Code changes:
+- `src/stiffness_family.py`: `--add`, `--add-weight`, `--add-seed` (`add_orbits`); `--rate-ks`, `--rate-band` (`RateScorer`); polish steps in `correct()`, because a corrector residual of ~1e-13 biased the small-kh δ; `lagrange_gradients_dd(split=True)`.
+- `src/stiffness_nbscore.py`: `--rate-ks`, `--rate-band`.
+
+Files:
+- Code: `src/bloch_hp.py`, `src/mesh_hp.py`, `src/stiffness_family.py`, `src/stiffness_nbscore.py`.
+- Scripts: `results/rate_F23.sh`, `results/mesh_F23.sh`, `results/mesh_hp_F23.sh`.
+- Rules: `results/stiffness/ML5n129q-stiffness-q122.json`, `results/stiffness/ML5n129q-stiffness-q146.json`, `results/stiffness/verify_ML5n129q_F23.{json,log}`.
+- Scores and family runs:
+  - `results/stiffness/rate/ML5n129q_rules.{json,log}`, `ML5n129q_F23_final.json`, `fam_*.{json,log}`.
+  - `ML5n129q_rules_smallk.json` was computed before the floor subtraction and is superseded.
+- Meshes: `results/cost_ML5n129q_q122_N{5..10}.{json,log}`, `results/stiffness/rate/meshhp_{q122,A91,exact}_N*.{json,log}`, `results/cost_table_F23_crossover.json`.
+
 ## Open
 
 - F20: U(5,7,7,8) stops at margin −0.0141 from every family, and U(5,7,8,9) at −0.0027. A positivity certificate (an LP or SOS bound on the maximum margin over the solution variety) would turn these into nonexistence claims; random starts cannot. U(5,7,7,9)'s small error constant (e(kh=3) 7–20× below ML5n129) is wasted on λ_max. A space-optimization pass (F9) that redesigns its interior bubbles at fixed nodes could lower λ_max without losing the error.
-- F22: the degree-4/5 crossover now lies between about 5e-12 and 1e-13 (extrapolated). Measuring it needs degree-4 meshes at N ≥ 16 (about 1.1M unknowns) and degree-5 meshes at N ≥ 11 with exact stiffness, and a check that the Lanczos eigenvalues are accurate to well below 1e-11. A degree-5 stiffness rule that keeps ML5n129q's rate near 10 (A91 holds it at 9 over N = 6–9) would make degree 5 cheaper than both A91 and exact stiffness at these errors. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
+- F22/F23: with ML5n129q + q122 the degree-4/5 crossover is near 3e-11. Degree 5 is measured there (N = 9–10, refined by `mesh_hp.py`); degree 4 is extrapolated from N = 12. Pinning it needs degree-4 meshes at N ≥ 14–16, read through `mesh_hp.py` because double Lanczos is unreliable below about 1e-10. The rate objective of F23 has not been applied at degree 4 or 6. A degree-9 rule for ML4n88 with a flat error constant might recover part of degree 4's rate loss from 9 to 8. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
 - F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.

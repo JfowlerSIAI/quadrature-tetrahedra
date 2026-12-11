@@ -1,0 +1,12 @@
+ML5n129: 27 equations, rule CA-T3-11-98-PI-CH.json K=(0, 5, 1, 4, 1) 28 params, slack 1
+start score 6.242 lmax 55827
+it 0: 0/2 trials, score 6.242 lmax 55827 e 3.03e-11 sigma 0.0015
+it 1: 1/2 trials, score 6.208 lmax 55572 e 3e-11 sigma 0.00225
+it 2: 1/2 trials, score 6.208 lmax 55572 e 3e-11 sigma 0.00113
+it 3: 1/2 trials, score 6.208 lmax 55572 e 3e-11 sigma 0.000563
+it 4: 2/2 trials, score 6.194 lmax 55478 e 2.99e-11 sigma 0.000844
+it 5: 1/2 trials, score 6.194 lmax 55478 e 2.99e-11 sigma 0.000422
+it 6: 2/2 trials, score 6.184 lmax 55408 e 2.99e-11 sigma 0.000633
+it 7: 1/2 trials, score 6.184 lmax 55408 e 2.99e-11 sigma 0.000316
+it 8: 1/2 trials, score 6.184 lmax 55408 e 2.99e-11 sigma 0.000158
+it 9: 1/2 trials, score 6.184 lmax 55408 e 2.99e-11 sigma 7.91e-05
