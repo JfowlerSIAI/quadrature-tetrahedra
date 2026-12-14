@@ -225,8 +225,9 @@ def intersect(A, B):
 
 
 class Setup:
-    def __init__(self, element, kmax, cache_dir, face_moves=False, objective="bloch"):
+    def __init__(self, element, kmax, cache_dir, face_moves=False, objective="bloch", kref=(2.0, 3.0)):
         self.objective = objective
+        self.kref = tuple(kref)
         e, space, X, W = load_element(element)
         self.e, self.X, self.W = e, X, W
         p = e["degree"]
@@ -242,7 +243,8 @@ class Setup:
         self.P5 = np.array([homog_vec(a, self.D, self.col) for a in monomials(p, 4)])
         lift_reps = {}
         for a in space.gens:
-            if sum(1 for v in a if v > 0) == 3 and sum(a) > p:
+            # support 3: face generators; support 2: edge generators of edge-enriched spaces (p1 > p)
+            if sum(1 for v in a if v > 0) in (2, 3) and sum(a) > p:
                 key = tuple(sorted(a, reverse=True))
                 if key not in lift_reps:
                     lift_reps[key] = a
@@ -296,13 +298,17 @@ class Setup:
             rep = [a for kk, v, HH in self.lifts if kk == key]
             a0 = lift_reps[key]
             S = [i for i in range(4) if a0[i] > 0]
+            # face functions x_i x_j x_k m on the lift's face, or for an edge lift on both faces through
+            # its edge; they vanish on every edge, so edge traces never change
+            faces = [S] if len(S) == 3 else [sorted(S + [t]) for t in range(4) if t not in S]
             facef = []
-            for d in range(0, self.D - 3 + 1):
-                for m in monomials(d, 3):
-                    e = [0, 0, 0, 0]
-                    for idx, i in enumerate(S):
-                        e[i] = 1 + m[idx]
-                    facef.append(homog_vec(tuple(e), self.D, self.col))
+            for Sf in faces:
+                for d in range(0, self.D - 3 + 1):
+                    for m in monomials(d, 3):
+                        e = [0, 0, 0, 0]
+                        for idx, i in enumerate(Sf):
+                            e[i] = 1 + m[idx]
+                        facef.append(homog_vec(tuple(e), self.D, self.col))
             P2 = np.vstack([pool, np.array(facef)])
             u_, s_, vt_ = np.linalg.svd(P2, full_matrices=False)
             P2 = vt_[s_ > 1e-10 * s_[0]]
@@ -433,6 +439,18 @@ class Setup:
         Cl = np.linalg.solve(V, np.eye(self.n))  # Lagrange: phi_j = sum_k Cl[k,j] u_k
         Phi = Cl.T @ U  # (n, nm) Lagrange basis coefficients
         Sl = np.einsum("ik,abkl,jl->abij", Phi, self.S, Phi, optimize=True)
+        if self.objective == "score":
+            # n_cell * sqrt(lambda_max) * e^(2/p), e guarded as in p6_anneal.score: the worst asymptotic
+            # constant over kref, so a sign change of the error near one kh cannot fake a small score
+            from scipy.linalg import eigh
+            from p6_dispersion import bloch_ops, DIRS
+            A, ncell = bloch_ops(self.X, self.W, Sl)
+            lm = max(eigh(A(np.array(t) * np.pi), eigvals_only=True)[-1] for t in np.ndindex(2, 2, 2))
+            kr = self.kref
+            err = max(abs(eigh(A(k * d), eigvals_only=True, subset_by_index=[0, 0])[0] - k * k) / (k * k)
+                      * (kr[-1] / k) ** (2 * self.p) for k in kr for d in DIRS)
+            self.last = {"lambda1_rel_err": float("nan"), "uni": sv[-1] / sv[0], "lambda_max": lm, "e": err}
+            return ncell * np.sqrt(lm) * err ** (2 / self.p), ""
         if self.objective == "bloch":
             v = bloch_lambda_max(self.X, self.W, Sl)
             self.last = {"lambda1_rel_err": float("nan"), "uni": sv[-1] / sv[0]}
@@ -531,8 +549,8 @@ _ST = {}
 
 
 def _winit(args):
-    element, kmax, cache, face, objective = args
-    _ST["st"] = Setup(element, kmax, cache, face_moves=face, objective=objective)
+    element, kmax, cache, face, objective, kref = args
+    _ST["st"] = Setup(element, kmax, cache, face_moves=face, objective=objective, kref=kref)
 
 
 def _wobj(c):
@@ -556,7 +574,8 @@ def main():
                     help="let lift corrections include face functions (changes the face trace space)")
     ap.add_argument("--sigma", type=float, default=0.3)
     ap.add_argument("--init", type=str, help="warm start from the params of an earlier --out file")
-    ap.add_argument("--objective", choices=["bloch", "dirichlet"], default="bloch")
+    ap.add_argument("--objective", choices=["bloch", "dirichlet", "score"], default="bloch")
+    ap.add_argument("--kref", default="2,3", help="kh values of the score objective")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--lam", type=int, default=12, help="evolution-strategy population")
     ap.add_argument("--out", type=str)
@@ -564,12 +583,13 @@ def main():
     rng = np.random.default_rng(a.seed)
     t0 = time.time()
     cache = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "scratch")
-    st = Setup(a.element, a.kmax, cache, face_moves=a.face_moves, objective=a.objective)
+    kref = tuple(float(k) for k in a.kref.split(","))
+    st = Setup(a.element, a.kmax, cache, face_moves=a.face_moves, objective=a.objective, kref=kref)
     pool = None
     pmap = None
     if a.workers > 1:
         from multiprocessing import Pool
-        pool = Pool(a.workers, initializer=_winit, initargs=((a.element, a.kmax, cache, a.face_moves, a.objective),))
+        pool = Pool(a.workers, initializer=_winit, initargs=((a.element, a.kmax, cache, a.face_moves, a.objective, kref),))
         pmap = lambda fn, xs: pool.map(_wobj, [list(x) for x in xs])
     print(f"setup {time.time() - t0:.0f}s: n={st.n}, interior={st.nint}, orbits "
           f"{[(n_, s) for n_, s, _ in st.int_orbits]}; rank(P_p + lifts) {st.r0}; irreps interior {st.m_int}, "
@@ -613,8 +633,12 @@ def main():
         def lg(it, fb, sg, xb):
             print(f"  es it {it}: best lambda_max*h^2 {np.exp(fb):.5g}, sigma {sg:.3g}, {time.time() - t0:.0f}s", flush=True)
             if a.out:
-                json.dump({"checkpoint": it, "lambda_max_h2": float(np.exp(fb)), "params": list(map(float, xb))},
-                          open(a.out + ".ckpt", "w"))
+                # params depend on the SVD null-space bases of Setup, which LAPACK picks differently for
+                # different thread counts; the space rows do not
+                Ub = st.space_rows(xb)
+                json.dump({"checkpoint": it, "lambda_max_h2": float(np.exp(fb)), "params": list(map(float, xb)),
+                           "D": st.D, "space_rows_homog_D": Ub.tolist() if Ub is not None else None,
+                           "monomials": st.mons}, open(a.out + ".ckpt", "w"))
         x, fx = evolve(obj, best[1], a.sigma, a.es_iters, rng, lam=a.lam, log=lg, pmap=pmap)
         v, _ = st.evaluate(x)
         if v < best[0]:
@@ -626,7 +650,7 @@ def main():
     print(f"best lambda_max*h^2 (N=1) {v:.5g}")
     if a.out:
         U = st.space_rows(x)
-        json.dump({"element": a.element, "kmax": a.kmax, "D": st.D, "lambda_max_h2_N1": v, "params": list(map(float, x)),
+        json.dump({"element": a.element, "kmax": a.kmax, "D": st.D, "objective": a.objective, "kref": kref, "lambda_max_h2_N1": v, "params": list(map(float, x)),
                    "space_rows_homog_D": U.tolist(), "monomials": st.mons}, open(a.out, "w"))
 
 

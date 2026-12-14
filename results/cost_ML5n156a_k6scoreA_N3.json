@@ -1,0 +1,13 @@
+[
+ {
+  "element": "ML5n156a+spaceopt_score_n156_k6_face",
+  "rule": "exact",
+  "N": 3,
+  "dofs": 16480,
+  "rel_error": 6.116447284097165e-07,
+  "modes": 11,
+  "lambda_max": 747651.918576144,
+  "work_per_step": 3942432,
+  "cost": 3408897456.111068
+ }
+]

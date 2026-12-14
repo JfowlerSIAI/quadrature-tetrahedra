@@ -1,0 +1,1 @@
+{"element": "ML5n156a+spaceopt_bloch_n156_k6_face", "rule": "exact", "N": 7, "dofs": 199088, "rel_error": 2.9861101420943964e-10, "modes": 11, "lambda_max": 1616327.414923917, "work_per_step": 50083488, "cost": 63673575349.83756}

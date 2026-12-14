@@ -1234,8 +1234,109 @@ Files:
   - `ML5n129q_rules_smallk.json` was computed before the floor subtraction and is superseded.
 - Meshes: `results/cost_ML5n129q_q122_N{5..10}.{json,log}`, `results/stiffness/rate/meshhp_{q122,A91,exact}_N*.{json,log}`, `results/cost_table_F23_crossover.json`.
 
+## F24. Space optimization of ML5n156a by face moves: the cheapest degree-5 element from 1e-7 to 1e-10, level with degree 4 from 1e-9 to 1e-10 (verified spaces; numerical costs)
+
+This follows up the F20 open item: redesign the space of ML5n156a (U(5,7,7,9), nodes and weights fixed) with the F9 tool.
+
+**Tool fixes first.**
+- `spaceopt.py` lifted only face generators (support 3). U(5,7,·,·) also has degree-6 and 7 edge generators (support 2), so Setup failed its dimension check (108 + 36 ≠ 156). Edge generators are now lifts too. With `--face-moves`, an edge lift's corrections may use face functions x_i x_j x_k m on the two faces through its edge. These vanish on every edge, so edge traces never change.
+- Setup's parameter bases come from SVD null spaces, which LAPACK picks differently for different BLAS thread counts. A checkpoint's `params` therefore only reproduce at the run's thread count (a kmax 6 point logged at λ_max 5.2e4 rescored as 1.7e7 with 2 threads instead of 1). Checkpoints now also store the space rows. All runs here used 1 thread.
+
+**Bubble-only redesign cannot work.**
+- At kmax 5 (bubbles up to degree 9 = p3) the admissible bubbles of each irrep are exactly forced + needed: triv 3 + 3 = 6, two 1 + 3 = 4, std 4 + 6 = 10, stdsign 1 + 3 = 4. So exactness at these nodes pins the bubble space, and every random choice gives λ_max 237,984 to six digits.
+- 75% of the top mode sits on the vertex (17.5%, w·n = 0.0085) and the first and third edge orbits (30%, 28%), with 16% on the third face orbit. Bubbles cannot change the traces there.
+- **Lower bound** (`src/bubble_bound.py`): for a mesh vector that vanishes at interior nodes, the energy is at least that of the harmonic extension of its (fixed) trace. So λ_max ≥ the Bloch λ_max of the boundary Schur complement, for every bubble space. With the extension approximated by b·P_k this gives 85,160, 81,889 and 81,546 for k = 5, 6, 7, a floor of about **8.15e4** for any bubble-only redesign.
+- A bubble-only ES at kmax 6 reached 2.17e5 (random best; stopped).
+- Check: for ML5n115 the same bound is 3.06e4, above F10's 8.74e3. F10 used `--face-moves` (its lift slots are 71-dimensional, more than the 56 bubbles), which changes the face trace, so the bound does not apply to it.
+
+**Face moves** (`results/spaceopt_bloch_n156_k{5,6,7}_face.*`; ES, λ = 16, 800 generations, objective Bloch λ_max). The kmax 6 run has 228 + 126 parameters.
+
+| kmax | Random best | Final λ_max |
+|---:|---:|---:|
+| 5 | 1.99e5 | 1.90e5 (stalled; stopped at 260) |
+| 6 | 1.66e5 | **32,768** |
+| 7 | 1.51e5 | 28,794 |
+
+Degree-10 face functions are what make the difference.
+
+**Dispersion score objective.** `spaceopt.py --objective score --kref 2,2.5` minimizes n·√λ_max·e^(2/p), with e guarded as in `p6_anneal.score` and computed in float. Float is enough at kh ≥ 2 (`spaceopt_score.py` agrees with the 40-digit stiffness to 2e-11; e noise is about 5e-11). Three runs: A, from the kmax 6 point at generation 200; B, from the kmax 6 end point; C, at kmax 7.
+
+**Rate score in double-double** (`src/space_hp.py`, `results/space_hp_n156_round{1,2,3}.json`). This is the F23 tool for a spaceopt space: 40-digit Lagrange coefficients over the degree-D monomials, exact monomial stiffness, Rayleigh quotients in dd. It reproduces `bloch_hp.py`'s exact-stiffness deltas for the original space to ~1e-20 absolute. C(kh) = worst |δ|/kh¹⁰ over 14 directions; score = n·√λ_max·Cmax^(2/5) over kh 0.5–1.25, as in F23.
+
+| Space | λ_max | C(0.5) | C(1.25) | C(2) | C(3) | Rate score |
+|---|---:|---:|---:|---:|---:|---:|
+| ML5n156a, original | 237,984 | 9.3e-12 | ~8e-12 | 5.9e-12 | 4.1e-12 | 10.6 |
+| face, kmax 6, λ objective | **32,768** | **4.4e-12** | 1.0e-11 | 1.9e-11 | 3.5e-11 | **4.05** |
+| face, kmax 7, λ objective | 28,794 | 4.1e-11 | 4.7e-11 | 5.4e-11 | 6.0e-11 | 6.99 |
+| A (kmax 6, score objective) | 83,229 | 3.8e-12 | 3.3e-12 | 2.5e-12 | 4.0e-12 | 4.34 |
+| B (kmax 6, score objective) | 59,199 | 6.9e-12 | 4.9e-12 | 3.2e-12 | 7.1e-12 | 4.66 |
+| C (kmax 7, score objective) | 66,470 | 7.2e-12 | 4.6e-12 | 2.0e-12 | 4.1e-12 | 5.03 |
+| *ML5n129q exact / A91 / q122 (F23)* | 54,418 / 37,286 / 40,934 | | | | | *6.06 / 8.20 / 4.43* |
+
+- The λ objective at kmax 6 lowers λ_max 7.3× and also halves the small-kh constant. Its constant grows with kh (local rate 10.7–11.4), so it is the best space below kh ≈ 1 and a poor one at kh ≥ 2.
+- The kh 2–2.5 score objective gives flat constants (A) or constants that grow toward small kh (B, C: local rate 7.9–9.7). C is F23's trap again: good at kh 2.5 by a sign change, worse below.
+
+**Verified spaces** (`verify_space.py`, `results/verify_spaceopt_n156_*.log`):
+
+| Space | P5 ⊂ U | Exactness on U·P3 | Nodal cond | Face trace | λ1 error N = 1, 2, 3 |
+|---|---:|---:|---:|---|---|
+| kmax 6, λ objective | 2.7e-13 | 1.9e-14 | 49 | 36 on 36 face nodes, rank 36 | 4.7e-5, 2.0e-7, 1.9e-9 (rates 7.9, 11.4) |
+| A | 2.6e-13 | 2.5e-14 | 63 | 36 on 36, rank 36 | 1.4e-4, 1.5e-8 (rate 13.2) |
+
+**Mesh test** (`cost_compare.py --space`, Lanczos, 11 Dirichlet modes, exact stiffness; points marked with a double value were refined by `mesh_hp.py --space`). (error, cost = cells·nodes²·√λ_max):
+
+| N | ML5n156a original (F20) | kmax 6, λ objective | A | ML5n129q + q122 (F23) |
+|---|---|---|---|---|
+| 3 | 3.60e-7, 5.7e9 | 4.68e-6, 2.14e9 | 6.12e-7, 3.41e9 | |
+| 4 | 2.16e-8, 1.80e10 | 1.85e-7, 6.78e9 | 1.13e-8, 1.08e10 | |
+| 5 | 2.97e-9, 4.42e10 | 1.44e-8, 1.66e10 | 1.36e-9, 2.63e10 | 2.64e-8, 1.26e10 |
+| 6 | | 1.76e-9, 3.44e10 | 2.51e-10 (double 2.69e-10), 5.46e10 | 3.39e-9, 2.62e10 |
+| 7 | | 3.02e-10 (double 3.04e-10), 6.37e10 | **5.81e-11** (double 7.3e-11 and 1.08e-10 in two runs), 1.01e11 | 5.86e-10, 4.85e10 |
+| 8 | | | | 1.27e-10, 8.29e10 |
+
+- Rates between successive meshes: the λ-objective space gives 11.2, 11.4, 11.5, 11.5; A gives 13.9, 9.5, 9.3, 9.5.
+- With the λ objective, the error at N = 3–5 is 5–13× larger than the original's, because the 11 modes sit at kh ≈ 2–3.6 there. A keeps the original's error and cuts λ_max 2.9×.
+- At N = 7 a double Lanczos error for A came out at 1.08e-10, about twice the refined value. As in F23, double cannot be trusted below about 1e-10 at degree 5.
+
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F24.json`; refined values used where shown above; * = extrapolated). Degree 4 is the cheaper of ML4n88 and ML4n88c + CH59. "ML5n129q best" is the cheaper of A91 and q122.
+
+| Error | ML5n156a original | kmax 6, λ objective | **A** | ML5n129q best | Degree 4 | A / ML5n129q best | A / degree 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1e-6 | 4.3e9 | 3.7e9 | 3.0e9* | 3.0e9 | **1.5e9** | 0.98 | 1.98 |
+| 1e-7 | 9.6e9 | 8.4e9 | 5.8e9 | 6.8e9 | **3.6e9** | 0.84 | 1.61 |
+| 1e-8 | 2.6e10 | 1.9e10 | 1.14e10 | 1.49e10 | **9.3e9** | 0.76 | 1.22 |
+| 1e-9 | 7.2e10* | 4.2e10 | 3.01e10 | 3.45e10 | **2.90e10** | 0.87 | 1.04 |
+| 3e-10 | 1.2e11* | 6.4e10* | 5.06e10 | 5.97e10 | **4.92e10** | 0.85 | 1.03 |
+| 1e-10 | 2.0e11* | 9.4e10* | **8.05e10** | 9.0e10 | 8.05e10* | 0.89 | 1.00 |
+| 5e-11 | 2.8e11* | 1.2e11* | **1.08e11*** | 1.15e11 | 1.10e11* | 0.94 | 0.98 |
+
+**Consequence.**
+- The F20 lead holds in part. Space optimization lowers ML5n156a's λ_max 3–7× without losing the error constant, which on the asymptotic band even improves. It gets there only by changing the face trace (face moves). Bubbles alone are capped at λ_max ≈ 8.15e4 by the trace energy of the vertex and edge nodes.
+- Space A (score objective at kh 2–2.5) makes ML5n156a the cheapest degree-5 element from 1e-7 to 1e-10. It costs 0.76–0.89× ML5n129q with its best rule there, and 0.42–0.60× its own original space. This is with exact stiffness, while ML5n129q has the benefit of A91/q122.
+- Degree 4 stays cheaper above about 1e-9 (1.2–2× at 1e-6 to 1e-8). From 1e-9 to 1e-10 the two are within ±4%, which is below this comparison's resolution of about 10%. F23 put the crossover near 3e-11; with ML5n156a-A it moves up to between about 1e-9 and 1e-10.
+- A is not the asymptotic winner. Its mesh rate is about 9.5, against the λ-objective space's 11.5. In the band rate score (F23's measure for errors below ~1e-10) the λ-objective space scores 4.05 against A's 4.34. The two cost curves meet only beyond 5e-11 (extrapolated). As in F22, the right space depends on the error band.
+- The objective decides the outcome. Pure λ_max buys a small asymptotic constant at a large constant at kh ≥ 2. The kh 2–2.5 score keeps the constant flat over the band the meshes sample.
+
+Caveats:
+- The spaces are floating-point rows (`space_rows_homog_D`, degree 10), as in F9/F10. ML5n156a's nodes and weights are themselves numerical (F20, not certified). Nothing here is proven.
+- Costs use exact stiffness, which for a degree-10 space needs a degree-18 rule (the atlas stops at 16). A stiffness rule (F17, F23) would also change λ_max and the constant; that was not tried.
+- `fem_test.reference_matrices` (float) has row sums of ~5e-7 for ML5n156a. That is harmless for λ_max (`cfl_rank.py`, `family_scan.py`) but swamps e(kh), so `spaceopt_score.py` uses the 40-digit stiffness for an element's own space.
+
+**Positivity certificates for U(5,7,7,8) and U(5,7,8,9) (not attempted).** U(5,7,7,8) has 25 invariant equations in 27 unknowns (`p5_pm_scan.jsonl`), so its real solution set is 2-dimensional, cut out by polynomials of degree up to 12. None of the three global routes is feasible:
+- A Lasserre/SOS bound on the maximum margin needs moment matrices of order 6 in 27 variables, with C(33, 6) ≈ 1.1e6 rows.
+- A certified homotopy or Gröbner basis would have to enumerate every real component at a Bézout number far beyond reach.
+- Interval branch-and-bound at the resolution that the −0.014 margin needs means about 100²⁷ boxes.
+
+U(5,7,8,9) is larger (31 equations, gap 4). Both stay "not found", per the PLAN stop rule.
+
+Files:
+- Code: `src/spaceopt.py` (edge lifts, face moves for edge lifts, `--objective score`, `--kref`, space rows in checkpoints), `src/bubble_bound.py`, `src/spaceopt_score.py`, `src/space_hp.py`, `src/cost_compare.py --space`, `src/mesh_hp.py --space`.
+- Runs: `results/spaceopt_bloch_n156_k{6,7}_face.{json,log}`, `results/spaceopt_bloch_n156_k5_face.log`, `results/spaceopt_bloch_n156_k{6,7}.log` (bubble-only, stopped), `results/spaceopt_score_n156_k{6,7}_face{,_b}.{json,log}`, `results/spaceopt_n156_original_D9.json`.
+- Scores and bounds: `results/space_hp_n156_round{1,2,3}.json`, `results/bubble_bound_n{156,115}.{json,log}`, `results/verify_spaceopt_n156_{k6_face,scoreA}.log`.
+- Meshes: `results/cost_ML5n156a_k6face_N{3..7}.*`, `results/cost_ML5n156a_k6scoreA_N{3..7}.*`, `results/meshhp_ML5n156a_scoreA_N{6,7}.*`, `results/meshhp_ML5n156a_k6face_N7.*`, `results/cost_table_F24.json`.
+
 ## Open
 
-- F20: U(5,7,7,8) stops at margin −0.0141 from every family, and U(5,7,8,9) at −0.0027. A positivity certificate (an LP or SOS bound on the maximum margin over the solution variety) would turn these into nonexistence claims; random starts cannot. U(5,7,7,9)'s small error constant (e(kh=3) 7–20× below ML5n129) is wasted on λ_max. A space-optimization pass (F9) that redesigns its interior bubbles at fixed nodes could lower λ_max without losing the error.
+- F24: the optimized ML5n156a spaces have only been tested with exact stiffness. A degree-18 stiffness rule, or F23's rate objective over the rule family, could lower λ_max further, as A91 and q122 did for ML5n129q. The rate objective could also go into the space optimization itself via `space_hp.py`, at about 20–40 s per evaluation. The same face-move pass has not been applied to ML5n129q or ML4n88.
 - F22/F23: with ML5n129q + q122 the degree-4/5 crossover is near 3e-11. Degree 5 is measured there (N = 9–10, refined by `mesh_hp.py`); degree 4 is extrapolated from N = 12. Pinning it needs degree-4 meshes at N ≥ 14–16, read through `mesh_hp.py` because double Lanczos is unreliable below about 1e-10. The rate objective of F23 has not been applied at degree 4 or 6. A degree-9 rule for ML4n88 with a flat error constant might recover part of degree 4's rate loss from 9 to 8. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
 - F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.

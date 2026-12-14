@@ -1,0 +1,8 @@
+ML5n156a with optimized space spaceopt_score_n156_k6_face.json: dim 156, nodes 156, degree 10
+P_5 in U: max residual 2.60e-13
+exactness on U x P_3: max relative error 2.53e-14
+unisolvence (orthonormal basis): sigma_min/sigma_max 1.597e-02, cond 6.262e+01
+face trace: dim 36, face nodes 36, rank of trace values at face nodes 36
+Bloch lambda_max*h^2 (periodic N=1, theta in {0,pi}^3): 83229
+N=1: dofs 728, lambda1 rel error 1.387e-04, lambda_max*h^2 79253
+N=2: dofs 5103, lambda1 rel error 1.512e-08 rate 13.16, lambda_max*h^2 82553

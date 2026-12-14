@@ -1,0 +1,47 @@
+setup 142s: n=156, interior=56, orbits [('I4', 4), ('I4', 4), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12)]; rank(P_p + lifts) 120; irreps interior {'triv': 6, 'sign': 0, 'two': 4, 'std': 10, 'stdsign': 4}, forced {'triv': 3, 'sign': 0, 'two': 1, 'std': 4, 'stdsign': 1}; face trace dim 36; lift params 464 -> 310 after 104 relations; slots [('lift', '(3, 2, 2, 0)', 60), ('lift', '(3, 3, 1, 0)', 60), ('lift', '(4, 2, 1, 0)', 104), ('lift', '(4, 3, 0, 0)', 60), ('lift', '(5, 1, 1, 0)', 60), ('lift', '(5, 2, 0, 0)', 60), ('lift', '(6, 1, 0, 0)', 60), ('irrep', 'triv#0', 9), ('irrep', 'triv#1', 9), ('irrep', 'triv#2', 9), ('irrep', 'two#0', 8), ('irrep', 'two#1', 8), ('irrep', 'two#2', 8), ('irrep', 'std#0', 17), ('irrep', 'std#1', 17), ('irrep', 'std#2', 17), ('irrep', 'std#3', 17), ('irrep', 'std#4', 17), ('irrep', 'std#5', 17), ('irrep', 'stdsign#0', 9), ('irrep', 'stdsign#1', 9), ('irrep', 'stdsign#2', 9)]; parameters 490
+random admissible spaces: 60/60 valid; lambda_max*h^2 min 2.139e+05, median 1.571e+06
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+    source_process = _winapi.OpenProcess(
+                     ^^^^^^^^^^^^^^^^^^^^
+OSError: [WinError 87] The parameter is incorrect
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+    source_process = _winapi.OpenProcess(
+                     ^^^^^^^^^^^^^^^^^^^^
+OSError: [WinError 87] The parameter is incorrect
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\timja\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+    source_process = _winapi.OpenProcess(
+                     ^^^^^^^^^^^^^^^^^^^^
+OSError: [WinError 87] The parameter is incorrect

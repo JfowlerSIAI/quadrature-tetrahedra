@@ -89,13 +89,23 @@ def main():
     ap.add_argument("--solver", choices=["si", "lanczos"], default="si",
                     help="lanczos: no factorization, for N >= 7")
     ap.add_argument("--rule", type=str, default="", help="stiffness quadrature rule JSON (default: exact)")
+    ap.add_argument("--space", type=str, default="",
+                    help="spaceopt.py output: use its space (exact stiffness, float monomial basis) instead")
     a = ap.parse_args()
+    if a.rule and a.space:
+        ap.error("--rule builds the stiffness from the element's own space; it cannot be combined with --space")
     mode = [int(x) for x in a.mode.split(",")]
     target = np.pi ** 2 * sum(m * m for m in mode)
     rows = []
     for path in a.elements:
         e, space, X, W = load_element(path)
-        Sl, _ = reference_matrices_hp(space, X, W)
+        if a.space:
+            from spaceopt_score import space_stiffness
+            sp = json.load(open(a.space))
+            Sl = space_stiffness(X, np.array(sp["space_rows_homog_D"]), [tuple(m) for m in sp["monomials"]])
+            e = dict(e, name=e["name"] + "+" + os.path.basename(a.space).replace(".json", ""))
+        else:
+            Sl, _ = reference_matrices_hp(space, X, W)
         if a.rule:
             from stiffness_verify import load_rule, quad_stiffness, lagrange_gradients_hp
             _, Xq, Wq = load_rule(a.rule)
