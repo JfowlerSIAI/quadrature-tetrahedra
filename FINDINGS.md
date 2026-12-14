@@ -1292,9 +1292,10 @@ Degree-10 face functions are what make the difference.
 | 5 | 2.97e-9, 4.42e10 | 1.44e-8, 1.66e10 | 1.36e-9, 2.63e10 | 2.64e-8, 1.26e10 |
 | 6 | | 1.76e-9, 3.44e10 | 2.51e-10 (double 2.69e-10), 5.46e10 | 3.39e-9, 2.62e10 |
 | 7 | | 3.02e-10 (double 3.04e-10), 6.37e10 | **5.81e-11** (double 7.3e-11 and 1.08e-10 in two runs), 1.01e11 | 5.86e-10, 4.85e10 |
-| 8 | | | | 1.27e-10, 8.29e10 |
+| 8 | | 6.58e-11 (double 6.85e-11), 1.09e11 | **1.61e-11** (double 8.29e-11), 1.73e11 | 1.27e-10, 8.29e10 |
 
-- Rates between successive meshes: the λ-objective space gives 11.2, 11.4, 11.5, 11.5; A gives 13.9, 9.5, 9.3, 9.5.
+- Rates between successive meshes: the λ-objective space gives 11.2, 11.4, 11.5, 11.5, 11.4; A gives 13.9, 9.5, 9.3, 9.5, 9.6.
+- At N = 8 the double Lanczos error for A (8.3e-11) is 5× the refined one; the double floor ε·λ_max/λ₁ is 4.0e-11 there.
 - With the λ objective, the error at N = 3–5 is 5–13× larger than the original's, because the 11 modes sit at kh ≈ 2–3.6 there. A keeps the original's error and cuts λ_max 2.9×.
 - At N = 7 a double Lanczos error for A came out at 1.08e-10, about twice the refined value. As in F23, double cannot be trusted below about 1e-10 at degree 5.
 
@@ -1307,8 +1308,8 @@ Degree-10 face functions are what make the difference.
 | 1e-8 | 2.6e10 | 1.9e10 | 1.14e10 | 1.49e10 | **9.3e9** | 0.76 | 1.22 |
 | 1e-9 | 7.2e10* | 4.2e10 | 3.01e10 | 3.45e10 | **2.90e10** | 0.87 | 1.04 |
 | 3e-10 | 1.2e11* | 6.4e10* | 5.06e10 | 5.97e10 | **4.92e10** | 0.85 | 1.03 |
-| 1e-10 | 2.0e11* | 9.4e10* | **8.05e10** | 9.0e10 | 8.05e10* | 0.89 | 1.00 |
-| 5e-11 | 2.8e11* | 1.2e11* | **1.08e11*** | 1.15e11 | 1.10e11* | 0.94 | 0.98 |
+| 1e-10 | 2.0e11* | 9.4e10 | **8.05e10** | 9.0e10 | 8.05e10* | 0.89 | 1.00 |
+| 5e-11 | 2.8e11* | 1.2e11* | **1.08e11** | 1.15e11 | 1.10e11* | 0.94 | 0.98 |
 
 **Consequence.**
 - The F20 lead holds in part. Space optimization lowers ML5n156a's λ_max 3–7× without losing the error constant, which on the asymptotic band even improves. It gets there only by changing the face trace (face moves). Bubbles alone are capped at λ_max ≈ 8.15e4 by the trace energy of the vertex and edge nodes.
@@ -1333,7 +1334,7 @@ Files:
 - Code: `src/spaceopt.py` (edge lifts, face moves for edge lifts, `--objective score`, `--kref`, space rows in checkpoints), `src/bubble_bound.py`, `src/spaceopt_score.py`, `src/space_hp.py`, `src/cost_compare.py --space`, `src/mesh_hp.py --space`.
 - Runs: `results/spaceopt_bloch_n156_k{6,7}_face.{json,log}`, `results/spaceopt_bloch_n156_k5_face.log`, `results/spaceopt_bloch_n156_k{6,7}.log` (bubble-only, stopped), `results/spaceopt_score_n156_k{6,7}_face{,_b}.{json,log}`, `results/spaceopt_n156_original_D9.json`.
 - Scores and bounds: `results/space_hp_n156_round{1,2,3}.json`, `results/bubble_bound_n{156,115}.{json,log}`, `results/verify_spaceopt_n156_{k6_face,scoreA}.log`.
-- Meshes: `results/cost_ML5n156a_k6face_N{3..7}.*`, `results/cost_ML5n156a_k6scoreA_N{3..7}.*`, `results/meshhp_ML5n156a_scoreA_N{6,7}.*`, `results/meshhp_ML5n156a_k6face_N7.*`, `results/cost_table_F24.json`.
+- Meshes: `results/cost_ML5n156a_k6face_N{3..7}.*`, `results/cost_ML5n156a_k6scoreA_N{3..7}.*`, `results/meshhp_ML5n156a_scoreA_N{6,7,8}.*`, `results/meshhp_ML5n156a_k6face_N{7,8}.*`, `results/cost_table_F24.json`.
 
 ## Open
 
