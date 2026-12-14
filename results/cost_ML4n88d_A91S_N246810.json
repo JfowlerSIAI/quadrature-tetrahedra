@@ -1,0 +1,57 @@
+[
+ {
+  "element": "ML4n88d+spaceopt_rule_n88d_k5_a91_S",
+  "rule": "CA-T3-11-91-PI-MPC.json",
+  "N": 2,
+  "dofs": 2579,
+  "rel_error": 0.0026556545688683317,
+  "modes": 11,
+  "lambda_max": 10051.882709041849,
+  "work_per_step": 371712,
+  "cost": 37267502.378608294
+ },
+ {
+  "element": "ML4n88d+spaceopt_rule_n88d_k5_a91_S",
+  "rule": "CA-T3-11-91-PI-MPC.json",
+  "N": 4,
+  "dofs": 18861,
+  "rel_error": 4.405785334555715e-07,
+  "modes": 11,
+  "lambda_max": 41330.53481758125,
+  "work_per_step": 2973696,
+  "cost": 604549799.1443013
+ },
+ {
+  "element": "ML4n88d+spaceopt_rule_n88d_k5_a91_S",
+  "rule": "CA-T3-11-91-PI-MPC.json",
+  "N": 6,
+  "dofs": 61759,
+  "rel_error": 3.030353243325989e-08,
+  "modes": 11,
+  "lambda_max": 93326.92360770205,
+  "work_per_step": 10036224,
+  "cost": 3066011792.5307956
+ },
+ {
+  "element": "ML4n88d+spaceopt_rule_n88d_k5_a91_S",
+  "rule": "CA-T3-11-91-PI-MPC.json",
+  "N": 8,
+  "dofs": 144185,
+  "rel_error": 4.137792138334618e-09,
+  "modes": 11,
+  "lambda_max": 166110.77129537528,
+  "work_per_step": 23789568,
+  "cost": 9695840287.137465
+ },
+ {
+  "element": "ML4n88d+spaceopt_rule_n88d_k5_a91_S",
+  "rule": "CA-T3-11-91-PI-MPC.json",
+  "N": 10,
+  "dofs": 279051,
+  "rel_error": 8.101824536754266e-10,
+  "modes": 11,
+  "lambda_max": 259681.72808398696,
+  "work_per_step": 46464000,
+  "cost": 23677578817.765453
+ }
+]

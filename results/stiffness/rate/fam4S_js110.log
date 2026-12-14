@@ -1,0 +1,31 @@
+computing 40-digit Lagrange coefficients of the space ...
+ML4n88: 27 equations, rule CA-T3-11-110-PI-JS.json K=(0, 2, 3, 5, 1) 29 params, slack 2
+start score 1.268 lmax 3589.4
+it 0: 4/4 trials, score 1.257 lmax 3590.1 e 6.08e-09 sigma 0.0045
+it 1: 4/4 trials, score 1.237 lmax 3595.2 e 5.88e-09 sigma 0.00675
+it 2: 4/4 trials, score 1.211 lmax 3617.1 e 5.6e-09 sigma 0.0101
+it 3: 4/4 trials, score 1.15 lmax 3638.1 e 5.02e-09 sigma 0.0152
+it 4: 4/4 trials, score 1.048 lmax 3675.6 e 4.13e-09 sigma 0.0228
+it 5: 4/4 trials, score 0.8109 lmax 3709.8 e 2.45e-09 sigma 0.0342
+it 6: 2/4 trials, score 0.8109 lmax 3709.8 e 2.45e-09 sigma 0.0171
+it 7: 2/4 trials, score 0.8109 lmax 3709.8 e 2.45e-09 sigma 0.00854
+it 8: 3/4 trials, score 0.8064 lmax 3703.9 e 2.43e-09 sigma 0.0128
+it 9: 2/4 trials, score 0.8064 lmax 3703.9 e 2.43e-09 sigma 0.00641
+it 10: 4/4 trials, score 0.7806 lmax 3712.1 e 2.27e-09 sigma 0.00961
+it 11: 2/4 trials, score 0.7591 lmax 3702 e 2.15e-09 sigma 0.0144
+it 12: 2/4 trials, score 0.7591 lmax 3702 e 2.15e-09 sigma 0.00721
+it 13: 4/4 trials, score 0.7591 lmax 3702 e 2.15e-09 sigma 0.0036
+it 14: 4/4 trials, score 0.7591 lmax 3702 e 2.15e-09 sigma 0.0018
+it 15: 4/4 trials, score 0.7591 lmax 3702 e 2.15e-09 sigma 0.000901
+it 16: 4/4 trials, score 0.7578 lmax 3701.6 e 2.14e-09 sigma 0.00135
+it 17: 4/4 trials, score 0.7578 lmax 3701.6 e 2.14e-09 sigma 0.000676
+it 18: 4/4 trials, score 0.7578 lmax 3701.6 e 2.14e-09 sigma 0.000338
+it 19: 4/4 trials, score 0.7557 lmax 3702.3 e 2.13e-09 sigma 0.000507
+it 20: 4/4 trials, score 0.7557 lmax 3702 e 2.13e-09 sigma 0.00076
+it 21: 4/4 trials, score 0.7557 lmax 3702 e 2.13e-09 sigma 0.00038
+it 22: 4/4 trials, score 0.7557 lmax 3702 e 2.13e-09 sigma 0.00019
+it 23: 4/4 trials, score 0.7546 lmax 3701.7 e 2.13e-09 sigma 0.000285
+it 24: 4/4 trials, score 0.7546 lmax 3701.7 e 2.13e-09 sigma 0.000143
+it 25: 4/4 trials, score 0.754 lmax 3701.5 e 2.12e-09 sigma 0.000214
+it 26: 4/4 trials, score 0.754 lmax 3701.5 e 2.12e-09 sigma 0.000107
+it 27: 4/4 trials, score 0.754 lmax 3701.5 e 2.12e-09 sigma 5.35e-05

@@ -1,0 +1,13 @@
+computing 40-digit Lagrange coefficients of the space ...
+ML4n88: 27 equations, rule CA-T3-11-98-PI-CH.json K=(0, 5, 1, 4, 1) 28 params, slack 1
+start score 1.334 lmax 3032.2
+it 0: 0/2 trials, score 1.334 lmax 3032.2 e 8.11e-09 sigma 0.0015
+it 1: 1/2 trials, score 1.334 lmax 3032.2 e 8.11e-09 sigma 0.00075
+it 2: 2/2 trials, score 1.33 lmax 3032 e 8.06e-09 sigma 0.00113
+it 3: 1/2 trials, score 1.33 lmax 3032 e 8.06e-09 sigma 0.000563
+it 4: 1/2 trials, score 1.33 lmax 3032 e 8.06e-09 sigma 0.000281
+it 5: 2/2 trials, score 1.328 lmax 3031.9 e 8.04e-09 sigma 0.000422
+it 6: 1/2 trials, score 1.328 lmax 3031.9 e 8.04e-09 sigma 0.000211
+it 7: 2/2 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.000316
+it 8: 1/2 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.000158
+it 9: 1/2 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 7.91e-05

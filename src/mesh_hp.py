@@ -101,19 +101,24 @@ def main():
     ap.add_argument("--mode", type=str, default="2,2,2")
     ap.add_argument("--out", type=str)
     ap.add_argument("--space", type=str, default="",
-                    help="spaceopt.py output: its space, exact stiffness from space_hp (40-digit Lagrange, dd)")
+                    help="spaceopt.py output: its space, exact stiffness from space_hp (40-digit Lagrange, dd), or --rule applied to it")
     a = ap.parse_args()
-    if a.rule and a.space:
-        ap.error("--rule uses the element's own space; it cannot be combined with --space")
     t0 = time.time()
     e, space, X, W = load_element(a.element)
-    if a.space:
+    if a.space and a.rule:  # F26: the rule applied to the spaceopt space (dd Lagrange gradients)
+        from stiffness_family import Scorer
+        from stiffness_verify import load_rule
+        _, Xq, Wq = load_rule(a.rule)
+        Sl = Scorer(a.element, (2.0, 3.0), (2.0,), None, None, a.space).stiffness(Xq, Wq)
+        Sl = 0.5 * (Sl + Sl.transpose(0, 1, 3, 2))
+        e = dict(e, name=e["name"] + "+" + os.path.basename(a.space).replace(".json", ""))
+    elif a.space:
         from space_hp import reference_sl
         Sl = reference_sl(X, a.space)
         e = dict(e, name=e["name"] + "+" + os.path.basename(a.space).replace(".json", ""))
     else:
         Sl, _ = reference_matrices_hp(space, X, W)
-    if a.rule:
+    if a.rule and not a.space:
         from stiffness_verify import load_rule, quad_stiffness, lagrange_gradients_hp
         _, Xq, Wq = load_rule(a.rule)
         Sl = quad_stiffness(lagrange_gradients_hp(space, X, Xq), Wq)

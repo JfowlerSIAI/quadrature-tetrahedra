@@ -104,17 +104,23 @@ def _dd_of(x):
 # ---------------------------------------------------------------- the operator
 
 class BlochHP:
-    def __init__(self, element_path, cache=None):
+    def __init__(self, element_path, cache=None, space_path=None):
         self.e, self.space, self.X, self.W = load_element(element_path)
         self.p = self.e["degree"]
-        if cache is None:
-            h = hashlib.sha1(open(element_path, "rb").read()).hexdigest()[:10]
-            cache = os.path.join(ROOT, "scratch", "lagC_" + os.path.basename(element_path).replace(".json", f"_{h}.pkl"))
-        if os.path.exists(cache):
-            self.Chi, self.Clo = pickle.load(open(cache, "rb"))
+        if space_path:  # F26: a spaceopt space; rule stiffness from its 40-digit monomial Lagrange coefficients
+            from stiffness_space import FloatSpace, lagrange_coeffs
+            self.space = FloatSpace(space_path)
+            self.Chi, self.Clo = lagrange_coeffs(self.space, self.X)
         else:
-            self.Chi, self.Clo = lagrange_coeffs_hp(self.space, self.X)
-            pickle.dump((self.Chi, self.Clo), open(cache, "wb"))
+            if cache is None:
+                h = hashlib.sha1(open(element_path, "rb").read()).hexdigest()[:10]
+                cache = os.path.join(ROOT, "scratch",
+                                     "lagC_" + os.path.basename(element_path).replace(".json", f"_{h}.pkl"))
+            if os.path.exists(cache):
+                self.Chi, self.Clo = pickle.load(open(cache, "rb"))
+            else:
+                self.Chi, self.Clo = lagrange_coeffs_hp(self.space, self.X)
+                pickle.dump((self.Chi, self.Clo), open(cache, "wb"))
         # the lattice: same dof numbering as p6_dispersion.bloch_ops
         tets = kuhn_mesh(1)
         keys, self.dofs, self.shifts, self.C = {}, [], [], []
@@ -255,8 +261,8 @@ def rate_summary(delta, ks, p, n, lm, band):
 class RateScorer:
     """stiffness_family-compatible scorer for the rate objective."""
 
-    def __init__(self, element_path, ks, band, cache=None):
-        self.hp = BlochHP(element_path, cache)
+    def __init__(self, element_path, ks, band, cache=None, space_path=None):
+        self.hp = BlochHP(element_path, None if space_path else cache, space_path)
         self.space, self.p = self.hp.space, self.hp.p
         self.ks, self.band = tuple(ks), tuple(band)
 
@@ -278,11 +284,12 @@ def main():
     ap.add_argument("--ks", default="0.5,0.75,1,1.25,1.5,2,3")
     ap.add_argument("--band", default="0.75,1,1.25", help="ks whose worst constant enters the rate objective")
     ap.add_argument("--check", action="store_true", help="also report the plain double eigh delta")
+    ap.add_argument("--space", default="", help="F26: spaceopt.py output; rules are applied to this space")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ks = tuple(float(x) for x in a.ks.split(","))
     band = tuple(float(x) for x in a.band.split(","))
-    hp = BlochHP(a.element_json)
+    hp = BlochHP(a.element_json, space_path=a.space or None)
     res = []
     for rp in a.rules:
         t0 = time.time()

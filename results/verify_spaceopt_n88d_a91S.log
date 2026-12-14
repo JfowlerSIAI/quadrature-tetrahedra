@@ -1,0 +1,8 @@
+ML4n88d with optimized space spaceopt_rule_n88d_k5_a91_S.json: dim 88, nodes 88, degree 9
+P_4 in U: max residual 8.65e-15
+exactness on U x P_2: max relative error 8.13e-16
+unisolvence (orthonormal basis): sigma_min/sigma_max 4.181e-02, cond 2.392e+01
+face trace: dim 25, face nodes 25, rank of trace values at face nodes 25
+Bloch lambda_max*h^2 (periodic N=1, theta in {0,pi}^3): 3066.5
+N=1: dofs 384, lambda1 rel error 3.143e-03, lambda_max*h^2 2817.5
+N=2: dofs 2579, lambda1 rel error 1.328e-05 rate 7.89, lambda_max*h^2 2947.1

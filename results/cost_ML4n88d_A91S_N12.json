@@ -1,0 +1,13 @@
+[
+ {
+  "element": "ML4n88d+spaceopt_rule_n88d_k5_a91_S",
+  "rule": "CA-T3-11-91-PI-MPC.json",
+  "N": 12,
+  "dofs": 479269,
+  "rel_error": 2.066387172030605e-10,
+  "modes": 11,
+  "lambda_max": 374041.44300545484,
+  "work_per_step": 80289792,
+  "cost": 49104375791.453865
+ }
+]

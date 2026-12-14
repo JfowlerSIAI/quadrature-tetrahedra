@@ -1,0 +1,20 @@
+computing 40-digit Lagrange coefficients of the space ...
+ML4n88: 27 equations, rule CA-T3-11-98-PI-CH.json K=(0, 5, 1, 4, 2) 32 params, slack 5
+start score 1.334 lmax 3032.1
+it 0: 3/10 trials, score 1.329 lmax 3030.6 e 8.06e-09 sigma 0.0045
+it 1: 3/10 trials, score 1.329 lmax 3030.6 e 8.06e-09 sigma 0.00225
+it 2: 4/10 trials, score 1.329 lmax 3030.6 e 8.06e-09 sigma 0.00113
+it 3: 5/10 trials, score 1.329 lmax 3031.4 e 8.05e-09 sigma 0.00169
+it 4: 4/10 trials, score 1.329 lmax 3031.4 e 8.05e-09 sigma 0.000844
+it 5: 6/10 trials, score 1.328 lmax 3031.4 e 8.04e-09 sigma 0.00127
+it 6: 3/10 trials, score 1.328 lmax 3031.4 e 8.04e-09 sigma 0.000633
+it 7: 4/10 trials, score 1.328 lmax 3031.7 e 8.04e-09 sigma 0.000949
+it 8: 3/10 trials, score 1.328 lmax 3031.7 e 8.04e-09 sigma 0.000475
+it 9: 3/10 trials, score 1.328 lmax 3031.7 e 8.04e-09 sigma 0.000237
+it 10: 7/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.000356
+it 11: 2/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.000178
+it 12: 3/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.000267
+it 13: 2/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.000133
+it 14: 4/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.0002
+it 15: 2/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 0.0001
+it 16: 4/10 trials, score 1.327 lmax 3031.8 e 8.03e-09 sigma 5.01e-05

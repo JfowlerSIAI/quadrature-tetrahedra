@@ -1447,8 +1447,130 @@ Files:
 - Scores: `results/space_hp_n88d_round{1,2}.{json,log}`, `results/space_hp_n129q_round1.json`, `results/stiffness/rate/ML4n88d_rules.{json,log}`, `results/verify_spaceopt_{n88d_k5scoreA,n129q_k6scoreA}.log`.
 - Meshes: `results/cost_ML4n88d_k5scoreA{,_odd,_N12}.{json,log}`, `results/cost_ML5n129q_k6scoreA_N345.{json,log}`, `results/meshhp_ML5n129q_k6scoreA_N{6,7,8,9}.{json,log}`, `results/cost_table_F25.json`.
 
+## F26. Stiffness rules for the F25 spaces: ML4n88d-SR (ML4n88d-S re-optimized with A91 in the loop) is 0.63–0.75× ML4n88d-S from 1e-4 to 1e-9; at degree 5 a rule gains under 5% (verified rules; numerical costs)
+
+This follows up the F25 open item: stiffness rules for ML4n88d-S and ML5n129q-S, which F25 tested with exact stiffness only.
+
+**Tools.**
+- `src/stiffness_space.py` wraps a spaceopt space for the rule tools. Its basis is the degree-D monomials, with 40-digit Lagrange coefficients C' = Uᵀ V⁻¹ over them (`space_hp.lagrange_monomial_coeffs`). It builds the C8 system numerically (symmetrized DU × P_{p−1} vectors, SVD rank), checks C7 on the space's rows, and `verify` checks C6–C8 of a rule for a space.
+- `stiffness_family.py`, `stiffness_search.py`, `bloch_hp.py`, `cost_compare.py` and `mesh_hp.py` take `--space`, also together with `--rule`. `lagrange_gradients_dd` now returns as many columns as C has.
+- `spaceopt.py --rule` evaluates every candidate space with that rule's stiffness instead of exact integration, and rejects a candidate that fails C7 at the rule's points. The rule must satisfy C8 for every candidate, which holds for a full-degree rule of high enough degree.
+- Check: `bloch_hp.py --space S --rules exact` reproduces `space_hp.py` for ML4n88d-S (λ_max 2870.85, rate score 0.66749), and `spaceopt.py --rule` reproduces `bloch_hp`'s λ_max for exact, the degree-16 rule, A91 and JS110 (2870.85, 2870.85, 2536.61, 3589.36).
+
+**C8 is full-degree for both spaces.** The C8 system has full rank: 27 equations = full degree 11 for ML4n88d-S (degree-9 space, p = 4), 39 = full degree 13 for ML5n129q-S (degree 10, p = 5). So every degree-11 (13) rule qualifies, and nothing smaller than a full-degree rule exists in the C8 sense. The degree-11 atlas rules and F23's q122 and q146 all qualify for ML4n88d-S. For ML5n129q-S only the degree-15/16 atlas rules (203–304 points) do.
+
+**Rules on the fixed spaces** (`results/stiffness/rate/ML4n88dS_{atlas,q122}.json`, `ML5n129qS_atlas.json`; rate score as in F25, kh band 0.75–1.25):
+
+| Space | Rule | λ_max | C(0.75) | C(2) | Rate score |
+|---|---|---:|---:|---:|---:|
+| ML4n88d-S | exact | 2,871 | 2.1e-9 | 1.4e-9 | **0.667** |
+| ML4n88d-S | A91 / CH98 / JS110 | 2,537 / 3,032 / 3,589 | 1.8e-8 / 8.1e-9 / 6.2e-9 | | 1.80 / 1.33 / 1.27 |
+| ML4n88d-S | q122 / q146 | 2,543 / 2,409 | 1.3e-8 / 1.2e-8 | | 1.57 / 1.47 |
+| ML5n129q-S | exact | 23,326 | 2.3e-11 | 1.5e-11 | 3.61 |
+| ML5n129q-S | degree-15/16 atlas (6 rules) | 23,267–23,323 | 2.3–2.5e-11 | | 3.61–3.71 |
+
+The F25 spaces were tuned for exact stiffness, and an under-integrating rule multiplies the degree-4 constant by 3–8×.
+
+**Rule families on the fixed spaces** (`results/rate_F26.sh`, `stiffness_family.py opt --space`, 60 compass iterations, objective: worst constant over kh 0.75–2.5 at degree 4 and 0.75–2 at degree 5):
+- Degree 4: CH98 1.327, CH98 + I24 1.327, CH98 + 2 I24 1.247, JS110 0.754. None reaches exact stiffness (0.667 on this objective).
+- Degree 5: CH209 (slack 15) goes from 3.71 to 3.22 (λ_max 24,201, C(0.75) 1.65e-11), but the minimum weight × n falls to 0.0025 and a barycentric coordinate to 1e-5 on the way. Compass step 8 of 25 keeps margins of 0.029 and 5.6e-3 at a score of 3.39. That is **q209** (`results/stiffness/ML5n129qS-stiffness-q209.json`).
+- A91 and MPC203 could not be decomposed into orbits by `stiffness_tables.orbit_decomposition` (not investigated).
+
+**Space optimization with the rule in the loop** (`spaceopt.py --rule`, score objective, 600 generations):
+
+| Run | Start | Objective at start | Final |
+|---|---|---:|---:|
+| ML4n88d, kmax 5, A91 | ML4n88d-S | 66.6 | **5.82** |
+| ML4n88d, kmax 5, A91 | λ_max optimum (F25 pass 1) | 169 | 11.1 |
+| ML4n88d, kmax 5, JS110 | ML4n88d-S | 41.9 | 15.9 |
+| ML4n88d, kmax 5, A91, continued | the 5.82 point | 5.82 | 5.28 |
+| ML5n129q, kmax 6, CH209 | ML5n129q-S | 115 | 107.5 |
+| ML5n129q, kmax 6, CH209 family end point | ML5n129q-S | 145 | 115 |
+
+For comparison, ML4n88d-S with exact stiffness scores 17.5 on this objective (kref 1.5, 2.5).
+
+Double-double rate scores (`results/stiffness/rate/ML4n88dR_*.json`, `ML5n129qR_*.json`):
+
+| Space + rule | λ_max | C(0.5) | C(1.25) | C(2) | C(3) | Local rate | Rate score |
+|---|---:|---:|---:|---:|---:|---|---:|
+| ML4n88d-S + exact (F25) | 2,871 | 2.4e-9 | 1.5e-9 | 1.4e-9 | 1.8e-9 | 7.2–7.8 | 0.667 |
+| **ML4n88d-SR** (A91 loop from ML4n88d-S) + A91 | **2,599** | 7.9e-10 | 7.9e-10 | 8.0e-10 | 8.3e-10 | **8.00–8.12** | **0.385** |
+| A91 loop, continued + A91 | 2,552 | 7.5e-10 | 7.5e-10 | 7.6e-10 | 8.0e-10 | 8.00–8.16 | 0.372 |
+| A91 loop from the λ_max optimum + A91 | 2,802 | 9.3e-10 | 9.1e-10 | 8.8e-10 | 8.3e-10 | 7.85–7.99 | 0.433 |
+| JS110 loop + JS110 | 3,862 | 1.4e-9 | 8.7e-10 | 8.0e-10 | 1.1e-9 | 7.0–10.2 | 0.599 |
+| ML5n129q-S + exact (F25) | 23,326 | 2.4e-11 | 1.9e-11 | 1.5e-11 | 2.3e-11 | 9.3–9.9 | 3.61 |
+| ML5n129q-S + q209 | 23,812 | 2.0e-11 | 1.6e-11 | 1.2e-11 | 2.9e-11 | 9.4–12.4 | 3.39 |
+| ML5n129q-S + CH209 family end point | 24,201 | 1.8e-11 | 1.4e-11 | 1.3e-11 | 3.4e-11 | | 3.22 |
+| CH209 loop + CH209 | 22,976 | 2.3e-11 | 1.7e-11 | 1.2e-11 | 2.1e-11 | | 3.47 |
+| CH209 family-rule loop + that rule | 24,452 | 2.6e-11 | 1.8e-11 | 1.2e-11 | 2.1e-11 | | 3.69 |
+
+- With A91 in the loop the degree-4 constant becomes flat to within 5% over kh 0.5–3 at 7.9e-10: 2.7× below ML4n88d-S's and 3.7× below ML4n88d + q59b's (F25). Its local rate is the nominal 8.00 down to kh 0.5. The rate score of 0.385 is 0.58× ML4n88d-S and 0.45× ML4n88d + q59b.
+- The continued run is 3% better, below the resolution of the mesh comparison; ML4n88d-SR is the 5.82 point, which was mesh-tested.
+- At degree 5 the loop does not help. Its float objective at kh 2–2.5 does not see the small-kh band (the dd scores above are worse than the fixed-space q209). The best degree-5 rule result is ML5n129q-S + q209.
+
+**Verification** (`results/stiffness/verify_F26.jsonl`, `stiffness_space.py verify`; `results/verify_spaceopt_n88d_a91S.log`):
+
+| Pair | Points | C6 min weight × n | C6 min barycentric | C8 (full degree) max residual | C7 |
+|---|---:|---:|---:|---:|---|
+| ML4n88d-SR + A91 | 91 | 0.150 | 1.0e-2 | 1.6e-15 (degree 11) | spurious-free (σ_{n−1}/σ₁ 1.2e-4, σ_n/σ₁ 1.1e-14) |
+| ML5n129q-S + q209 | 209 | 0.029 | 5.6e-3 | 1.7e-15 (degree 13) | spurious-free (3.3e-5, 2.2e-15) |
+| ML5n129q-S + CH209 family end point | 209 | 0.0025 | 1.1e-5 | 2.2e-15 | spurious-free (not used: too close to the family's edge) |
+
+The ML4n88d-SR space passes `verify_space.py`: P4 ⊂ U, exactness on U·P2 8.1e-16, nodal condition 24, face trace 25 on 25.
+
+**Mesh test** (`cost_compare.py --space --rule`, Lanczos, 11 modes; ML5n129q-S + q209 at N ≥ 6 by `mesh_hp.py --space --rule`, refined, double in parentheses). (error, cost):
+
+| N | ML4n88d-SR + A91 | ML4n88d-S (F25) | ML5n129q-S + q209 | ML5n129q-S (F25) |
+|---|---|---|---|---|
+| 2 | 2.66e-3, 3.73e7 | 2.91e-3, 3.93e7 | | |
+| 3 | 1.02e-5, 1.91e8 | 2.54e-5, 2.01e8 | 4.28e-6, 1.25e9 | 3.73e-6, 1.24e9 |
+| 4 | 4.41e-7, 6.05e8 | 1.17e-6, 6.36e8 | 1.42e-7, 3.95e9 | 1.06e-7, 3.91e9 |
+| 5 | 9.75e-8, 1.48e9 | 2.21e-7, 1.55e9 | 8.10e-9, 9.65e9 | 7.18e-9, 9.56e9 |
+| 6 | 3.03e-8, 3.07e9 | 5.48e-8, 3.22e9 | 1.09e-9 (1.09e-9), 2.00e10 | 1.29e-9, 1.98e10 |
+| 7 | 1.06e-8, 5.68e9 | 1.66e-8, 5.97e9 | 2.52e-10 (2.55e-10), 3.71e10 | 2.93e-10, 3.68e10 |
+| 8 | 4.14e-9, 9.70e9 | 6.27e-9, 1.02e10 | 6.96e-11 (7.06e-11), 6.33e10 | 8.04e-11, 6.27e10 |
+| 9 | 1.76e-9, 1.55e10 | 2.80e-9, 1.63e10 | | 2.55e-11, 1.00e11 |
+| 10 | 8.10e-10, 2.37e10 | 1.32e-9, 2.49e10 | | |
+| 12 | 2.07e-10, 4.91e10 | 3.44e-10, 5.16e10 | | |
+
+- ML4n88d-SR has 0.38–0.66× ML4n88d-S's error at every N from 3 on, at 0.95× the cost. Its mesh rate rises from 6.4–6.8 (N = 4–7) to 7.3, 7.4 and 7.5 (N = 8–12), toward the Bloch rate of 8.0. The worst of the 11 modes is still pre-asymptotic there.
+- q209 on ML5n129q-S raises the error 1.13–1.34× at N = 3–5, where the modes sit at kh ≈ 2–3.6 and q209's constant is larger than exact stiffness's. It lowers the error to 0.85–0.87× at N = 6–8, at 1.01× the cost.
+
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F26.json`; * = extrapolated):
+
+| Error | **ML4n88d-SR + A91** | ML4n88d-S | ML5n129q-S | ML5n129q-S + q209 | ML4n88d + q59b | SR / S | SR / best other |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1e-4 | **9.8e7** | 1.3e8 | 4.3e8* | 4.3e8* | 2.0e8 | 0.75 | 0.75 |
+| 1e-5 | **1.9e8** | 2.8e8 | 9.0e8* | 9.4e8* | 5.3e8 | 0.68 | 0.68 |
+| 1e-6 | **4.5e8** | 6.9e8 | 1.9e9 | 2.0e9 | 1.3e9 | 0.65 | 0.65 |
+| 1e-7 | **1.5e9** | 2.4e9 | 4.0e9 | 4.4e9 | 3.2e9 | 0.63 | 0.63 |
+| 1e-8 | **5.9e9** | 7.9e9 | 8.6e9 | 9.0e9 | 1.0e10 | 0.75 | 0.75 |
+| 3e-9 | **1.2e10** | 1.6e10 | 1.4e10 | 1.4e10 | 1.9e10 | 0.75 | 0.86 |
+| 1e-9 | 2.1e10 | 2.9e10 | 2.2e10 | 2.1e10 | 3.3e10* | 0.72 | 0.98 |
+| 3e-10 | 4.0e10 | 5.6e10* | 3.6e10 | **3.4e10** | 6.0e10* | | 1.11 |
+| 1e-10 | 7.2e10* | 1.0e11* | 5.7e10 | **5.4e10** | 1.0e11* | | 1.26 |
+| 5e-11 | 1.0e11* | 1.5e11* | 7.6e10 | **7.3e10*** | 1.5e11* | | 1.37 |
+
+**Consequence.**
+- ML4n88d-SR + A91 is the cheapest element from 1e-4 to about 1e-9. It is 0.63–0.75× ML4n88d-S (F25) and 0.35–0.64× ML4n88d + q59b (F22). Against the cheapest earlier element at each error (F25: ML4n88d-S above 3e-9, ML5n129q-S below) it is 0.63–0.86× from 1e-4 to 3e-9.
+- The degree-4/5 crossover moves back down, from about 5e-9 (F25) to about 1e-9: at 1e-9 the two are level within 2%, and degree 5 is cheaper by 11% at 3e-10.
+- A rule only pays when the space is optimized with the rule in the loop. On the fixed F25 spaces no degree-4 rule beat exact stiffness, and at degree 5 the best rule with safe margins (q209) gains about 5% below 1e-9 and loses at 1e-8 and above. ML5n129q-S + exact stiffness or + q209 are the same within this comparison's resolution.
+- ML4n88d-SR's Bloch constant is flat at the nominal rate 8. The mesh rate of 7.3–7.5 at N = 8–12 is therefore pre-asymptotic, unlike ML4n88d-S's (whose Bloch constant grows toward small kh).
+
+Caveats:
+- As in F25, the spaces are floating-point rows (degree 9 and 10) and not certified. The rules are verified in double (C6–C8), not certified.
+- Below 3e-10, ML4n88d-SR is extrapolated from N = 12 (mesh rate 7.5).
+- Rule-in-loop optimization at degree 5 used a float objective at kh 2–2.5. The band-matched rate objective (`space_hp.py` speed, about 5 s per evaluation) was not tried inside spaceopt.
+
+Files:
+- Code: `src/stiffness_space.py`; `--space` in `src/stiffness_family.py`, `src/stiffness_search.py`, `src/bloch_hp.py`; `--space` with `--rule` in `src/cost_compare.py`, `src/mesh_hp.py`; `--rule` in `src/spaceopt.py`.
+- Rules: `results/stiffness/ML5n129qS-stiffness-q209.json` (A91 is `results/stiffness/atlas/CA-T3-11-91-PI-MPC.json`); families `results/rate_F26.sh`, `results/stiffness/rate/fam{4S,5S}_*.{json,log}`; verification `results/stiffness/verify_F26.jsonl`.
+- Spaces: ML4n88d-SR is `results/spaceopt_rule_n88d_k5_a91_S.json` (to be used with A91); also `results/spaceopt_rule_n88d_k5_{a91_S2,a91_L,js110_S}.*`, `results/spaceopt_rule_n129q_k6_{ch209,ch209f}.*`; `results/verify_spaceopt_n88d_a91S.log`.
+- Scores: `results/stiffness/rate/{ML4n88dS_atlas,ML4n88dS_q122,ML5n129qS_atlas,ML5n129qS_q209,ML5n129qS_ch209f,ML4n88dR_*,ML5n129qR_*}.json`.
+- Meshes: `results/cost_ML4n88d_A91S_N{246810,3579,12}.*`, `results/cost_ML5n129qS_q209_N345.*`, `results/meshhp_ML5n129qS_q209_N{6,7,8}.*`, `results/cost_table_F26.json`.
+
 ## Open
 
-- F24/F25: the optimized spaces (ML5n156a-A, ML4n88d-S, ML5n129q-S) have only been tested with exact stiffness. A degree-16/18 stiffness rule, or F23's rate objective over a rule family, could lower λ_max further, as A91 and q122 did for ML5n129q. The rate objective could also go into the space optimization itself via `space_hp.py` (seconds per evaluation at n = 88–129), which might lift ML4n88d-S's mesh rate (about 7.4) back toward 8. The spaces could be certified with rational rows near the floats, since the nodes and weights of ML4n88d and ML5n129q are already proven. ML5n129q at kmax 5 could not be seeded with its own space (`spaceopt_seed.py`).
+- F26: ML4n88d-SR + A91 (degree 4, cheapest to about 1e-9) and ML5n129q-S (degree 5, below) are the current best pair. At degree 5 the rule-in-the-loop space optimization used a float objective at kh 2–2.5; the band rate objective inside `spaceopt.py` (dd, about 5 s per evaluation) has not been tried, and a smaller degree-13 rule than CH209's family would under-integrate more. ML5n156a-A has not been given a rule. The spaces could be certified with rational rows near the floats, since the nodes and weights of ML4n88d and ML5n129q are already proven. `stiffness_tables.orbit_decomposition` fails on A91 and MPC203, so their families were not explored; ML5n129q at kmax 5 could not be seeded with its own space (`spaceopt_seed.py`).
 - F22/F23: with ML5n129q + q122 the degree-4/5 crossover is near 3e-11. Degree 5 is measured there (N = 9–10, refined by `mesh_hp.py`); degree 4 is extrapolated from N = 12. Pinning it needs degree-4 meshes at N ≥ 14–16, read through `mesh_hp.py` because double Lanczos is unreliable below about 1e-10. The rate objective of F23 has not been applied at degree 4 or 6. A degree-9 rule for ML4n88 with a flat error constant might recover part of degree 4's rate loss from 9 to 8. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
 - F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.

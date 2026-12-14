@@ -1,0 +1,4 @@
+C6: 91 points, min weight x n 0.150, min barycentric 1.038e-02
+C8 system for the space: degree 11, rank 27 of 27 (= full degree-11 exactness)
+C8: rule on all monomials of degree <= 11: max relative error 1.02e-15
+C7: spurious-free True, sigma_(n-1)/sigma_1 1.16e-04, sigma_n/sigma_1 1.06e-14

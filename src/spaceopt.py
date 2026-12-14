@@ -225,9 +225,10 @@ def intersect(A, B):
 
 
 class Setup:
-    def __init__(self, element, kmax, cache_dir, face_moves=False, objective="bloch", kref=(2.0, 3.0)):
+    def __init__(self, element, kmax, cache_dir, face_moves=False, objective="bloch", kref=(2.0, 3.0), rule=None):
         self.objective = objective
         self.kref = tuple(kref)
+        self.rule = rule
         e, space, X, W = load_element(element)
         self.e, self.X, self.W = e, X, W
         p = e["degree"]
@@ -405,6 +406,15 @@ class Setup:
         self.nparams = self.Nlift.shape[1] + (off - self.nlift)
         self.r0 = r0
         self.S = stiffness_monomials(self.mons, os.path.join(cache_dir, f"stiff_mon_D{self.D}.npy"))
+        self.Gq = None
+        if rule:  # F26: stiffness by this quadrature rule instead of exact integration (it must satisfy C8 for U)
+            from stiffness_verify import load_rule
+            from stiffness_search import gradient_matrix
+
+            class _B:
+                basis = self.mons
+            _, Xq, Wq = load_rule(rule)
+            self.Gq, self.Wq, self.nq = gradient_matrix(_B, Xq), np.asarray(Wq, float), len(Wq)
 
     def expand(self, y):
         k = self.Nlift.shape[1]
@@ -438,7 +448,17 @@ class Setup:
             return np.inf, "unisolvence"
         Cl = np.linalg.solve(V, np.eye(self.n))  # Lagrange: phi_j = sum_k Cl[k,j] u_k
         Phi = Cl.T @ U  # (n, nm) Lagrange basis coefficients
-        Sl = np.einsum("ik,abkl,jl->abij", Phi, self.S, Phi, optimize=True)
+        if self.Gq is None:
+            Sl = np.einsum("ik,abkl,jl->abij", Phi, self.S, Phi, optimize=True)
+        else:
+            G = self.Gq @ Phi.T  # (3 nq, n): Lagrange gradients at the rule points
+            sg = np.linalg.svd(G / np.maximum(np.linalg.norm(G, axis=0), 1e-300), compute_uv=False)
+            if not sg[-2] > 1e3 * max(sg[-1], 1e-14 * sg[0]):
+                return np.inf, "C7"
+            nq = self.nq
+            Gs = [G[a * nq:(a + 1) * nq] for a in range(3)]
+            Sl = np.array([[(Gs[a] * self.Wq[:, None]).T @ Gs[b] / 6.0 for b in range(3)] for a in range(3)])
+            Sl = 0.5 * (Sl + Sl.transpose(0, 1, 3, 2))
         if self.objective == "score":
             # n_cell * sqrt(lambda_max) * e^(2/p), e guarded as in p6_anneal.score: the worst asymptotic
             # constant over kref, so a sign change of the error near one kh cannot fake a small score
@@ -549,8 +569,8 @@ _ST = {}
 
 
 def _winit(args):
-    element, kmax, cache, face, objective, kref = args
-    _ST["st"] = Setup(element, kmax, cache, face_moves=face, objective=objective, kref=kref)
+    element, kmax, cache, face, objective, kref, rule = args
+    _ST["st"] = Setup(element, kmax, cache, face_moves=face, objective=objective, kref=kref, rule=rule)
 
 
 def _wobj(c):
@@ -578,18 +598,20 @@ def main():
     ap.add_argument("--kref", default="2,3", help="kh values of the score objective")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--lam", type=int, default=12, help="evolution-strategy population")
+    ap.add_argument("--rule", type=str, default="",
+                    help="F26: stiffness quadrature rule JSON (must be exact on P_{p-1} x DU for every candidate)")
     ap.add_argument("--out", type=str)
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     t0 = time.time()
     cache = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "scratch")
     kref = tuple(float(k) for k in a.kref.split(","))
-    st = Setup(a.element, a.kmax, cache, face_moves=a.face_moves, objective=a.objective, kref=kref)
+    st = Setup(a.element, a.kmax, cache, face_moves=a.face_moves, objective=a.objective, kref=kref, rule=a.rule or None)
     pool = None
     pmap = None
     if a.workers > 1:
         from multiprocessing import Pool
-        pool = Pool(a.workers, initializer=_winit, initargs=((a.element, a.kmax, cache, a.face_moves, a.objective, kref),))
+        pool = Pool(a.workers, initializer=_winit, initargs=((a.element, a.kmax, cache, a.face_moves, a.objective, kref, a.rule or None),))
         pmap = lambda fn, xs: pool.map(_wobj, [list(x) for x in xs])
     print(f"setup {time.time() - t0:.0f}s: n={st.n}, interior={st.nint}, orbits "
           f"{[(n_, s) for n_, s, _ in st.int_orbits]}; rank(P_p + lifts) {st.r0}; irreps interior {st.m_int}, "
@@ -650,7 +672,7 @@ def main():
     print(f"best lambda_max*h^2 (N=1) {v:.5g}")
     if a.out:
         U = st.space_rows(x)
-        json.dump({"element": a.element, "kmax": a.kmax, "D": st.D, "objective": a.objective, "kref": kref, "lambda_max_h2_N1": v, "params": list(map(float, x)),
+        json.dump({"element": a.element, "kmax": a.kmax, "D": st.D, "objective": a.objective, "kref": kref, "rule": a.rule, "lambda_max_h2_N1": v, "params": list(map(float, x)),
                    "space_rows_homog_D": U.tolist(), "monomials": st.mons}, open(a.out, "w"))
 
 

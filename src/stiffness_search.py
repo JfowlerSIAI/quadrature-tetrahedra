@@ -137,7 +137,11 @@ def gradient_matrix(space, X):
 def spurious_free(space, X):
     """C7: the gradient matrix has a one-dimensional null space (the constants).
     Returns (ok, sigma_{n-1}/sigma_1, sigma_n/sigma_1) of a column-scaled matrix."""
-    G = gradient_matrix(space, X)
+    if hasattr(space, "U"):  # stiffness_space.FloatSpace: gradients of its rows
+        from stiffness_space import gradient_matrix as gm_space
+        G = gm_space(space, X)
+    else:
+        G = gradient_matrix(space, X)
     G = G / np.maximum(np.linalg.norm(G, axis=0), 1e-300)
     s = np.linalg.svd(G, compute_uv=False)
     if len(s) < space.dim:
@@ -178,12 +182,19 @@ def main():
     ap.add_argument("--stop-after", type=int, default=1,
                     help="stop after this many point counts with an accepted rule")
     ap.add_argument("--only", default="", help="comma list of configs 'a.b.c.d.e' to run")
+    ap.add_argument("--space", default="", help="F26: spaceopt.py output (element is then an element JSON)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
-    D, rows = equations(a.element, a.full)
+    if a.space:  # F26: element is an element JSON, the rule is for the spaceopt space (its C8)
+        from stiffness_space import FloatSpace, equations as space_equations
+        from fem_test import load_element
+        space = FloatSpace(a.space)
+        D, rows = space_equations(space, load_element(a.element)[0]["degree"])
+    else:
+        D, rows = equations(a.element, a.full)
+        _, space = sr.element_space(a.element)
     neq = len(rows)
-    _, space = sr.element_space(a.element)
     cfgs = configurations(neq, a.min_points, a.max_points, a.extra)
     if a.only:
         want = {tuple(int(x) for x in s.split(".")) for s in a.only.split(",")}

@@ -156,8 +156,8 @@ def lagrange_gradients_dd(space, Xq, Chi, Clo, split=False):
                 mh, ml = _dd_mul(mh, ml, np.full(nq, s * c), np.zeros(nq))
                 Gh[rows, k], Gl[rows, k] = _dd_add(Gh[rows, k], Gl[rows, k], mh, ml)
     # G @ C in dd, accumulating over k
-    Rh = np.zeros((3 * nq, n))
-    Rl = np.zeros((3 * nq, n))
+    Rh = np.zeros((3 * nq, Chi.shape[1]))
+    Rl = np.zeros((3 * nq, Chi.shape[1]))
     for k in range(n):
         ph, pl = _dd_mul(Gh[:, k:k + 1], Gl[:, k:k + 1], Chi[k:k + 1, :], Clo[k:k + 1, :])
         Rh, Rl = _dd_add(Rh, Rl, ph, pl)
@@ -165,12 +165,16 @@ def lagrange_gradients_dd(space, Xq, Chi, Clo, split=False):
 
 
 class Scorer:
-    def __init__(self, element_path, kref, ks, cache=None, refs=None):
+    def __init__(self, element_path, kref, ks, cache=None, refs=None, space_path=None):
         self.e, self.space, self.X, self.W = load_element(element_path)
         self.refs = tuple(refs) if refs else None
         self.p = self.e["degree"]
         self.kref, self.ks = tuple(kref), tuple(ks)
-        if cache and os.path.exists(cache):
+        if space_path:  # F26: a spaceopt space (stiffness_space.FloatSpace), Lagrange coefficients over its monomials
+            from stiffness_space import FloatSpace, lagrange_coeffs
+            self.space = FloatSpace(space_path)
+            self.Chi, self.Clo = lagrange_coeffs(self.space, self.X)
+        elif cache and os.path.exists(cache):
             self.Chi, self.Clo = pickle.load(open(cache, "rb"))
         else:
             self.Chi, self.Clo = lagrange_coeffs_hp(self.space, self.X)
@@ -293,12 +297,12 @@ def trace(prob, z0, space, h0=0.01, hmax=0.03, max_steps=2000):
 _W = {}
 
 
-def _init(element, kref, ks, cache, D, rows, orbit_names, refs=None, rate=None):
+def _init(element, kref, ks, cache, D, rows, orbit_names, refs=None, rate=None, space_path=None):
     if rate:  # F23 rate objective: worst high-precision error constant over a small-kh band (bloch_hp.py)
         from bloch_hp import RateScorer
-        _W["sc"] = RateScorer(element, rate[0], rate[1], cache)
+        _W["sc"] = RateScorer(element, rate[0], rate[1], cache, space_path)
     else:
-        _W["sc"] = Scorer(element, kref, ks, cache, refs)
+        _W["sc"] = Scorer(element, kref, ks, cache, refs, space_path)
     _W["D_rows"] = (D, rows)
 
 
@@ -345,7 +349,11 @@ def add_orbits(eqs, orbits, types, wfrac, seed, tries=200):
 
 
 def setup(a):
-    D, rows = equations(a.element)
+    if getattr(a, "space", ""):
+        from stiffness_space import FloatSpace, equations as space_equations
+        D, rows = space_equations(FloatSpace(a.space), load_element(a.element_json)[0]["degree"])
+    else:
+        D, rows = equations(a.element)
     eqs = EquationSystem(3, D, rows)
     from stiffness_tables import orbit_decomposition
     _, Xr, Wr = load_rule(a.rule)
@@ -356,7 +364,10 @@ def setup(a):
     import hashlib  # key the cache on the element's contents: a rewritten element file must not reuse old coefficients
     h = hashlib.sha1(open(a.element_json, "rb").read()).hexdigest()[:10]
     cache = os.path.join(ROOT, "scratch", "lagC_" + os.path.basename(a.element_json).replace(".json", f"_{h}.pkl"))
-    if not os.path.exists(cache):
+    if getattr(a, "space", ""):
+        print("computing 40-digit Lagrange coefficients of the space ...", flush=True)
+        Scorer(a.element_json, a.kref, a.ks, None, None, a.space)
+    elif not os.path.exists(cache):
         print("computing 40-digit Lagrange coefficients ...", flush=True)
         Scorer(a.element_json, a.kref, a.ks, cache)
     return D, rows, prob, z, K, cache
@@ -383,6 +394,7 @@ def main():
     ap.add_argument("--add-seed", type=int, default=0)
     ap.add_argument("--rate-ks", default="", help="rate objective (bloch_hp.py): kh list, e.g. 0.75,1,1.25,1.5")
     ap.add_argument("--rate-band", default="", help="rate objective: the ks whose worst constant is scored")
+    ap.add_argument("--space", default="", help="F26: spaceopt.py output; the rule is for this space (C8 of the space)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     a.refs = tuple(float(x) for x in a.refs.split(",")) if a.refs else None
@@ -390,6 +402,9 @@ def main():
     a.ks = tuple(float(x) for x in a.ks.split(","))
     D, rows, prob, z0, K, cache = setup(a)
     space = load_element(a.element_json)[1]
+    if a.space:
+        from stiffness_space import FloatSpace
+        space = FloatSpace(a.space)
     npar = prob.nunk
     print(f"{a.element}: {len(rows)} equations, rule {os.path.basename(a.rule)} K={K} {npar} params, "
           f"slack {npar - len(rows)}", flush=True)
@@ -398,7 +413,7 @@ def main():
         rk = tuple(float(x) for x in a.rate_ks.split(","))
         rate = (rk, tuple(float(x) for x in a.rate_band.split(",")) if a.rate_band else rk)
     pool = Pool(a.workers, initializer=_init, initargs=(a.element_json, a.kref, a.ks, cache, D, rows, None, a.refs,
-                                                        rate))
+                                                        rate, a.space))
     log = {"element_json": a.element_json, "element": a.element, "rule": a.rule, "K": K, "neq": len(rows),
            "params": npar, "kref": a.kref, "rate": rate}
 

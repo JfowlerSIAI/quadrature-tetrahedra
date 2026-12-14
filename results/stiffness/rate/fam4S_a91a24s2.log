@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\timja\code\quadrature-tetrahedra\src\stiffness_family.py", line 530, in <module>
+    main()
+  File "C:\Users\timja\code\quadrature-tetrahedra\src\stiffness_family.py", line 403, in main
+    D, rows, prob, z0, K, cache = setup(a)
+                                  ^^^^^^^^
+  File "C:\Users\timja\code\quadrature-tetrahedra\src\stiffness_family.py", line 360, in setup
+    orbits = orbit_decomposition(Xr, Wr)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\timja\code\quadrature-tetrahedra\src\stiffness_tables.py", line 83, in orbit_decomposition
+    a = vals[cnt == 2][0]
+        ~~~~~~~~~~~~~~^^^
+IndexError: index 0 is out of bounds for axis 0 with size 0
