@@ -1,0 +1,5 @@
+{"element": "ML4n88d+spaceopt_score_n88d_k5_face", "rule": "exact", "N": 2, "dofs": 2579, "rel_error": 0.0029070651161946745, "modes": 11, "lambda_max": 11187.473714607519, "work_per_step": 371712, "cost": 39316295.96094081}
+{"element": "ML4n88d+spaceopt_score_n88d_k5_face", "rule": "exact", "N": 4, "dofs": 18861, "rel_error": 1.1651747963806705e-06, "modes": 11, "lambda_max": 45683.43201317419, "work_per_step": 2973696, "cost": 635588353.0478944}
+{"element": "ML4n88d+spaceopt_score_n88d_k5_face", "rule": "exact", "N": 6, "dofs": 61759, "rel_error": 5.479862087410645e-08, "modes": 11, "lambda_max": 103107.74048304025, "work_per_step": 10036224, "cost": 3222671072.240544}
+{"element": "ML4n88d+spaceopt_score_n88d_k5_face", "rule": "exact", "N": 8, "dofs": 144185, "rel_error": 6.265621762685553e-09, "modes": 11, "lambda_max": 183495.63459712494, "work_per_step": 23789568, "cost": 10190592232.58905}
+{"element": "ML4n88d+spaceopt_score_n88d_k5_face", "rule": "exact", "N": 10, "dofs": 279051, "rel_error": 1.3214979579161526e-09, "modes": 11, "lambda_max": 286849.0840460578, "work_per_step": 46464000, "cost": 24885325655.92854}

@@ -1336,8 +1336,119 @@ Files:
 - Scores and bounds: `results/space_hp_n156_round{1,2,3}.json`, `results/bubble_bound_n{156,115}.{json,log}`, `results/verify_spaceopt_n156_{k6_face,scoreA}.log`.
 - Meshes: `results/cost_ML5n156a_k6face_N{3..7}.*`, `results/cost_ML5n156a_k6scoreA_N{3..7}.*`, `results/meshhp_ML5n156a_scoreA_N{6,7,8}.*`, `results/meshhp_ML5n156a_k6face_N{7,8}.*`, `results/cost_table_F24.json`.
 
+## F25. Face moves on ML4n88d and ML5n129q: the cheapest element at every error from 1e-4 to 2e-11; the degree-4/5 crossover moves up to about 5e-9 (verified spaces; numerical costs)
+
+This follows up the F24 open item: the same face-move space optimization (F9 tool, `--face-moves`), applied to ML4n88d (U(4,5,6,7), the F22 element) and ML5n129q (U(5,6,7,8), the F23 element). Nodes and weights are kept fixed. Every run used 1 BLAS thread, ES with λ = 16.
+
+**New tool.** `src/spaceopt_seed.py` gives the spaceopt parameters of an element's own space, for a warm start (`--init`). The lift corrections are 0, and each irrep slot gets the admissible bubble that lies in the own space. The own space comes from a bubble-only Setup at kmax = p3 − 4, where exactness pins the bubbles. The seed reproduces the own space exactly (λ_max 6,468.3 for ML4n88d and 54,418.5 for ML5n129q). It fails for ML5n129q at kmax 5 (the triv slot finds no admissible bubble of the own space, not investigated).
+
+**Pass 1, λ_max objective** (`results/spaceopt_bloch_{n88d_k4,n88d_k5,n129q_k5,n129q_k6}_face.*`, 800 generations from the best of 40 random admissible spaces):
+
+| Element | Own space (exact stiffness) | With its rule | kmax p3−3 | kmax p3−2 |
+|---|---:|---:|---:|---:|
+| ML4n88d | 6,468 | 3,415 (q59b) | 3,763 | **2,567** |
+| ML5n129q | 54,418 | 40,934 (q122) | 29,775 | **21,946** |
+
+As at ML5n156a, degree p3 + 2 face functions give the most. But at degree 4 this pure λ_max objective ruins the error. The small-kh constant C grows from 2.0e-9 to 2.0e-8 (kmax 4) and 1.3e-7 (kmax 5), and the rate score goes from 0.97 to 2.3 and 4.9. At ML5n129q kmax 6 the constant grows 7×, to 1.9e-10 (rate score 8.2 against 6.06).
+
+**Pass 2, dispersion score objective** (`--objective score`; 600 generations; ML4n88d kref 1.5, 2.5, ML5n129q kref 2, 2.5). Each run starts either from the pass-1 end point or from the seed (own space, "s"). The values below are the objective n·√λ_max·e^(2/p) (float, lower is better):
+
+| Run | Start | Objective at start | Final |
+|---|---|---:|---:|
+| ML4n88d kmax 4 | pass 1 | 90 | 30.5 |
+| ML4n88d kmax 5 | pass 1 | 180 | **17.5** |
+| ML4n88d kmax 4 s | own space | 75.9 | 33.4 |
+| ML4n88d kmax 5 s | own space | 75.9 | 31.3 |
+| ML5n129q kmax 6 | pass 1 | 317 | **111** |
+| ML5n129q kmax 6 s | own space | 305 | 151 |
+| ML5n129q kmax 5 | pass 1 | | 153 |
+
+Starting from the λ_max optimum beats starting from the own space at both degrees. This is the route that gave F24's space A too.
+
+**Rate score in double-double** (`space_hp.py`, `bloch_hp.py` for the own spaces and rules; `results/space_hp_n88d_round{1,2}.json`, `results/space_hp_n129q_round1.json`, `results/stiffness/rate/ML4n88d_rules.json`). C(kh) = worst |δ|/kh^(2p) over 14 directions; score = n·√λ_max·Cmax^(2/p) over kh 0.75–1.25.
+
+| Space | λ_max | C(0.5) | C(1.25) | C(2) | C(3) | Rate score |
+|---|---:|---:|---:|---:|---:|---:|
+| ML4n88d, exact | 6,468 | 1.3e-9 | 2.0e-9 | 5.3e-9 | 1.0e-8 | 0.966 |
+| ML4n88d + q59b | 3,415 | 2.9e-9 | 2.9e-9 | 2.5e-9 | 8.6e-9 | 0.854 |
+| ML4n88d, kmax 4, λ objective | 3,763 | 2.0e-8 | 2.0e-8 | 2.1e-8 | 2.2e-8 | 2.32 |
+| ML4n88d, kmax 5, λ objective | 2,567 | 1.3e-7 | 1.2e-7 | 1.0e-7 | 8.4e-8 | 4.86 |
+| ML4n88d, kmax 4, score | 4,184 | 3.5e-9 | 2.4e-9 | 1.5e-9 | 3.9e-9 | 0.995 |
+| **ML4n88d, kmax 5, score (ML4n88d-S)** | **2,871** | 2.4e-9 | 1.5e-9 | 1.4e-9 | 1.8e-9 | **0.667** |
+| ML4n88d, kmax 4 s, score | 5,017 | 2.4e-9 | 2.3e-9 | 1.9e-9 | 4.6e-9 | 0.931 |
+| ML4n88d, kmax 5 s, score | 3,316 | 4.4e-9 | 3.1e-9 | 2.1e-9 | 4.7e-9 | 0.977 |
+| ML5n129q, exact | 54,418 | 1.6e-11 | 2.9e-11 | 4.5e-11 | 6.4e-11 | 6.06 |
+| ML5n129q + q122 (F23) | 40,934 | | | | | 4.43 |
+| ML5n129q, kmax 6, λ objective | 21,946 | 1.9e-10 | 1.9e-10 | 1.9e-10 | 1.7e-10 | 8.20 |
+| **ML5n129q, kmax 6, score (ML5n129q-S)** | **23,326** | 2.4e-11 | 1.9e-11 | 1.5e-11 | 2.3e-11 | **3.61** |
+| ML5n129q, kmax 6 s, score | 37,053 | 3.0e-11 | 2.3e-11 | 1.9e-11 | 2.7e-11 | 4.92 |
+| ML5n129q, kmax 5, score | 34,956 | 2.9e-11 | 2.2e-11 | 1.7e-11 | 2.9e-11 | 4.73 |
+| *ML5n156a, F24 best (λ objective / A)* | 32,768 / 83,229 | | | | | *4.05 / 4.34* |
+
+- ML4n88d-S has 2.25× less λ_max than ML4n88d's own space and 1.19× less than with q59b, at a constant that is flat to within 2× over kh 0.5–3 and below q59b's everywhere. Its rate score is 22% below q59b's.
+- ML5n129q-S has 2.33× less λ_max than its own space (1.75× less than with q122). Its constant rises gently toward small kh (local rate 9.5–9.9). Its rate score of 3.61 is the best at degree 5: 0.81× q122 and 0.89× the best ML5n156a space.
+
+**Verified spaces** (`verify_space.py`, `results/verify_spaceopt_{n88d_k5scoreA,n129q_k6scoreA}.log`):
+
+| Space | Degree | P_p ⊂ U | Exactness on U·P_{p−2} | Nodal cond | Face trace | λ1 error N = 1, 2 |
+|---|---:|---:|---:|---:|---|---|
+| ML4n88d-S | 9 | 8.8e-15 | 9.2e-16 | 24 | 25 on 25 face nodes, rank 25 | 3.1e-3, 1.4e-6 |
+| ML5n129q-S | 10 | 5.3e-13 | 4.2e-15 | 47 | 33 on 33, rank 33 | 5.7e-4, 1.2e-7 |
+
+**Mesh test** (`cost_compare.py --space --solver lanczos`, 11 Dirichlet modes, exact stiffness of the optimized space; ML5n129q-S at N ≥ 6 by `mesh_hp.py --space`, refined values, with double values in parentheses). (error, cost = cells·nodes²·√λ_max):
+
+| N | ML4n88d-S | ML4n88d + q59b (F22) | ML5n129q-S | ML5n129q + q122 (F23) |
+|---|---|---|---|---|
+| 2 | 2.91e-3, 3.9e7 | 2.7e-3, 4.3e7 | | |
+| 3 | 2.54e-5, 2.0e8 | 8.3e-5, 2.2e8 | 3.73e-6, 1.24e9 | |
+| 4 | 1.17e-6, 6.4e8 | 5.3e-6, 6.9e8 | 1.06e-7, 3.91e9 | |
+| 5 | 2.21e-7, 1.55e9 | 4.8e-7, 1.69e9 | 7.18e-9, 9.56e9 | 2.64e-8, 1.26e10 |
+| 6 | 5.48e-8, 3.22e9 | 7.7e-8, 3.51e9 | 1.29e-9 (1.29e-9), 1.98e10 | 3.39e-9, 2.62e10 |
+| 7 | 1.66e-8, 5.97e9 | 2.4e-8, 6.51e9 | 2.93e-10 (2.94e-10), 3.68e10 | 5.86e-10, 4.85e10 |
+| 8 | 6.27e-9, 1.02e10 | 8.4e-9, 1.11e10 | 8.04e-11 (8.18e-11), 6.27e10 | 1.27e-10, 8.29e10 |
+| 9 | 2.80e-9, 1.63e10 | 3.3e-9, 1.78e10 | 2.55e-11 (2.66e-11), 1.00e11 | |
+| 10 | 1.32e-9, 2.49e10 | 1.44e-9, 2.71e10 | | |
+| 12 | 3.44e-10, 5.16e10 | | | |
+
+- Mesh rates: ML4n88d-S 7.5, 7.7, 7.8, 7.3, 6.9, 7.1, 7.4 from N = 4 on, below the nominal 8 because its constant grows toward small kh. ML5n129q-S 12.4, 12.1, 9.4, 9.6, 9.7, 9.8.
+- Each optimized space has lower error than the element with its best rule at every N from 3 on, at 8–24% lower cost per mesh.
+
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F25.json`; * = extrapolated). "Previous best" is the cheapest element of F22–F24 at that error: ML4n94 at 1e-4 and 1e-5, ML4n88d + q59b at 1e-6 and 1e-7, ML4n88c + CH59 at 1e-8 and 3e-9, ML4n88 + CH59 at 1e-9 and 3e-10, ML5n156a-A (level with ML5n129q + q122 at 5e-11 and 2e-11) at 1e-10 to 2e-11.
+
+| Error | ML4n88d-S | ML5n129q-S | ML4n88d + q59b | ML5n129q + q122 | ML5n156a-A (F24) | Previous best | New best / previous |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1e-4 | **1.3e8** | 4.3e8* | 2.0e8 | 6.7e8* | 7.8e8* | 1.7e8 | 0.76 |
+| 1e-5 | **2.8e8** | 9.0e8* | 5.3e8 | 1.5e9* | 1.5e9* | 3.8e8 | 0.74 |
+| 1e-6 | **6.9e8** | 1.9e9 | 1.3e9 | 3.5e9* | 3.0e9* | 1.3e9 | 0.53 |
+| 1e-7 | **2.4e9** | 4.0e9 | 3.2e9 | 7.8e9* | 5.8e9 | 3.2e9 | 0.75 |
+| 1e-8 | **7.9e9** | 8.6e9 | 1.0e10 | 1.8e10 | 1.1e10 | 9.3e9 | 0.85 |
+| 3e-9 | 1.6e10 | **1.4e10** | 1.9e10 | 2.7e10 | 1.9e10 | 1.7e10 | 0.82 |
+| 1e-9 | 2.9e10 | **2.2e10** | 3.3e10* | 4.0e10 | 3.0e10 | 2.9e10 | 0.76 |
+| 3e-10 | 5.6e10* | **3.6e10** | 6.0e10* | 6.1e10 | 5.1e10 | 4.9e10 | 0.73 |
+| 1e-10 | 1.0e11* | **5.7e10** | 1.0e11* | 9.0e10 | 8.0e10 | 8.0e10 | 0.71 |
+| 5e-11 | 1.5e11* | **7.6e10** | 1.5e11* | 1.1e11 | 1.1e11 | 1.1e11 | 0.69 |
+| 2e-11 | 2.4e11* | **1.1e11*** | 2.4e11* | 1.6e11 | 1.6e11 | 1.6e11 | 0.69 |
+
+**Consequence.**
+- Two spaces now cover the whole range. ML4n88d-S is the cheapest element from 1e-4 to 1e-8, 0.53–0.85× the previous best, and it also beats ML4n94 in ML4n94's own pre-asymptotic band. ML5n129q-S is the cheapest from about 5e-9 down to 2e-11, 0.69–0.82× the previous best.
+- The degree-4/5 crossover moves from between 1e-9 and 1e-10 (F24) up to about 5e-9 (1e-8: degree 4 cheaper by 8%; 3e-9: degree 5 cheaper by 12%).
+- The gain at degree 4 is largest at 1e-6 (1.9×), where the 11 modes sit at kh ≈ 2–3 and ML4n88d-S's flat constant matters most. Its mesh rate of about 7.4 makes it lose to ML4n88 + CH59 below about 1e-9, but ML5n129q-S is cheaper there anyway.
+- At both degrees the pure λ_max objective is a trap: λ_max falls 2.5× but the constant grows 7–60×. The useful spaces come from the score objective started at the λ_max optimum.
+- With exact stiffness the optimized spaces are dearer per matvec than a rule would be in a matrix-free implementation; in the stored-matrix cost model used here they cost the same (n² per cell).
+
+Caveats:
+- The spaces are floating-point rows over degree 9 (ML4n88d-S) and 10 (ML5n129q-S) homogeneous monomials. ML4n88d's and ML5n129q's nodes and weights are proven (F22, F23 certificates), but the spaces are not certified, so the new elements are verified numerically only.
+- Exact stiffness of a degree-9/10 space needs a degree-16/18 rule. No stiffness rule was searched for them; F17–F23 suggest a rule could lower λ_max further.
+- ML4n88d-S below 3e-10 and ML5n129q-S at 2e-11 are extrapolated.
+
+Files:
+- Code: `src/spaceopt_seed.py`.
+- Runs: `results/spaceopt_bloch_{n88d_k4,n88d_k5,n129q_k5,n129q_k6}_face.{json,log}`, `results/spaceopt_score_{n88d_k4,n88d_k5,n129q_k5,n129q_k6}_face.{json,log}`, `results/spaceopt_score_{n88d_k4,n88d_k5,n129q_k6}_face_s.{json,log}`, `results/spaceopt_seed_{n88d_k4,n88d_k5,n129q_k6}_face.json`. ML4n88d-S is `results/spaceopt_score_n88d_k5_face.json`, ML5n129q-S is `results/spaceopt_score_n129q_k6_face.json`.
+- Scores: `results/space_hp_n88d_round{1,2}.{json,log}`, `results/space_hp_n129q_round1.json`, `results/stiffness/rate/ML4n88d_rules.{json,log}`, `results/verify_spaceopt_{n88d_k5scoreA,n129q_k6scoreA}.log`.
+- Meshes: `results/cost_ML4n88d_k5scoreA{,_odd,_N12}.{json,log}`, `results/cost_ML5n129q_k6scoreA_N345.{json,log}`, `results/meshhp_ML5n129q_k6scoreA_N{6,7,8,9}.{json,log}`, `results/cost_table_F25.json`.
+
 ## Open
 
-- F24: the optimized ML5n156a spaces have only been tested with exact stiffness. A degree-18 stiffness rule, or F23's rate objective over the rule family, could lower λ_max further, as A91 and q122 did for ML5n129q. The rate objective could also go into the space optimization itself via `space_hp.py`, at about 20–40 s per evaluation. The same face-move pass has not been applied to ML5n129q or ML4n88.
+- F24/F25: the optimized spaces (ML5n156a-A, ML4n88d-S, ML5n129q-S) have only been tested with exact stiffness. A degree-16/18 stiffness rule, or F23's rate objective over a rule family, could lower λ_max further, as A91 and q122 did for ML5n129q. The rate objective could also go into the space optimization itself via `space_hp.py` (seconds per evaluation at n = 88–129), which might lift ML4n88d-S's mesh rate (about 7.4) back toward 8. The spaces could be certified with rational rows near the floats, since the nodes and weights of ML4n88d and ML5n129q are already proven. ML5n129q at kmax 5 could not be seeded with its own space (`spaceopt_seed.py`).
 - F22/F23: with ML5n129q + q122 the degree-4/5 crossover is near 3e-11. Degree 5 is measured there (N = 9–10, refined by `mesh_hp.py`); degree 4 is extrapolated from N = 12. Pinning it needs degree-4 meshes at N ≥ 14–16, read through `mesh_hp.py` because double Lanczos is unreliable below about 1e-10. The rate objective of F23 has not been applied at degree 4 or 6. A degree-9 rule for ML4n88 with a flat error constant might recover part of degree 4's rate loss from 9 to 8. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
 - F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.

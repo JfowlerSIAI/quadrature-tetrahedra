@@ -1,0 +1,35 @@
+[
+ {
+  "element": "ML5n129q+spaceopt_score_n129q_k6_face",
+  "rule": "exact",
+  "N": 3,
+  "dofs": 12799,
+  "rel_error": 3.7277288139600154e-06,
+  "modes": 11,
+  "lambda_max": 209981.98362919694,
+  "work_per_step": 2695842,
+  "cost": 1235337008.0884724
+ },
+ {
+  "element": "ML5n129q+spaceopt_score_n129q_k6_face",
+  "rule": "exact",
+  "N": 4,
+  "dofs": 29545,
+  "rel_error": 1.0594983396936185e-07,
+  "modes": 11,
+  "lambda_max": 374803.0803168841,
+  "work_per_step": 6390144,
+  "cost": 3912120476.312524
+ },
+ {
+  "element": "ML5n129q+spaceopt_score_n129q_k6_face",
+  "rule": "exact",
+  "N": 5,
+  "dofs": 56791,
+  "rel_error": 7.180288302215959e-09,
+  "modes": 11,
+  "lambda_max": 586847.9826377544,
+  "work_per_step": 12480750,
+  "cost": 9561003825.925407
+ }
+]
