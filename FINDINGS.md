@@ -1618,8 +1618,45 @@ Files:
 - Code: `src/stiffness_homotopy.py` (tracker, `orthonormal_transform`, `--seed-rule`), `src/stiffness_basin.py` (LM in both bases), `src/stiffness_condition.py`, `src/stiffness_condition_random.py`.
 - Results: `results/stiffness/hom/hom_{random_ML4n72,random_ML6n298,seed_ML4n72_q54,seed_ML6n298_CH209,seed_ML6n298_CH209_g}.json`, `cond_{CH209,random_298,random_72}.log`, `lm_basis_CH209.log`.
 
+## F28. Refined degree-4 meshes to N = 16: ML4n88d-SR + A91 reaches 2.3e-11, F26's extrapolation holds, and degree 5 stays 1.2–1.4× cheaper below 3e-10 (numerical)
+
+This follows up the F22/F23 open item: pin the degree-4/5 crossover with degree-4 meshes at N ≥ 14, read through `mesh_hp.py` (refined Rayleigh–Ritz in double-double), since double Lanczos is unreliable below about 1e-10. Since F26 the elements to compare are ML4n88d-SR + A91 (degree 4) and ML5n129q-S, with or without q209 (degree 5). The other parts of that item were done in F26: the rate objective at degree 4 gives ML4n88d-SR a constant flat to 5% at the nominal rate 8, using A91 instead of a new degree-9 rule.
+
+**Runs** (`results/meshhp_F28.sh`, `results/meshhp_F28_N16.sh`, times in `results/meshhp_F28.times`; `mesh_hp.py --space --rule`, 11 Dirichlet modes):
+
+| N | Unknowns | Refined error | Double Lanczos | ε·λ_max floor | Cost | Rate from previous N | Lanczos + refine (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 259,249 | 8.10e-10 | 8.10e-10 | 1.9e-12 | 2.37e10 | | 417 + 64 |
+| 12 | 450,755 | 2.06e-10 | 2.06e-10 | 2.8e-12 | 4.91e10 | 7.52 | 754 + 155 |
+| 14 | 718,941 | 6.34e-11 | 6.35e-11 | 3.8e-12 | 9.10e10 | 7.64 | 1125 + 323 |
+| 16 | 1,076,719 | 2.26e-11 | 2.28e-11 | 5.0e-12 | 1.55e11 | 7.73 | 1575 + 710 |
+
+- Refined and double agree to 1% down to N = 16. At these errors the floor is 4–5× below the error, so the double values of F26 at N ≤ 12 stand.
+- The mesh rate keeps rising toward the Bloch rate of 8.0 (F26: 7.3–7.5 at N = 8–12).
+- Memory: N = 16 passed 9.8 GB within 30 s of starting (8 threads) and then ran at about 6 GB. Running it beside N = 10–14 took free RAM to 0.4 GB, so it was stopped and rerun alone.
+
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F28.json`; degree 5 as in F26; * = extrapolated):
+
+| Error | ML4n88d-SR + A91 | ML5n129q-S + q209 | ML5n129q-S | Degree 4 / best degree 5 |
+|---|---:|---:|---:|---:|
+| 1e-9 | 2.1e10 | 2.1e10 | 2.2e10 | 1.00 |
+| 3e-10 | 4.0e10 | **3.4e10** | 3.6e10 | 1.18 |
+| 1e-10 | 7.2e10 | **5.4e10** | 5.7e10 | 1.33 |
+| 5e-11 | 1.0e11 | 7.3e10* | **7.6e10** | 1.32 |
+| 3e-11 | 1.3e11 | 9.0e10* | **9.4e10** | 1.38 |
+| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | ~1.5 |
+
+**Consequence.**
+- The degree-4/5 crossover is at about 1e-9, now with degree 4 measured down to 2.3e-11. F26's extrapolation from N = 12 (7.2e10 at 1e-10, 1.0e11 at 5e-11) is confirmed to two digits.
+- Below 3e-10 degree 5 is 1.2–1.4× cheaper, and the gap widens. With cost ∝ N⁴, degree 4 at rate 7.7–8 costs 3.2–3.3× more per decade of error, against 2.6× for ML5n129q-S at its measured rate of 9.75 (N = 8→9). Degree 4 does not come back below 1e-9.
+- The crossover near 3e-11 in the F22/F23 open item was between ML5n129q + q122 and the F22 degree-4 elements. F25/F26 replaced both sides, which moved it to about 1e-9.
+
+Lesson: once the Bloch constant is flat (F26), a mesh rate extrapolated from N = 12 was accurate to a few percent out to N = 16. The rate jumps of F22 came from rules whose constant varies over the band.
+
+Files: `results/meshhp_ML4n88dSR_a91_N{10,12,14,16}.{json,log}`, `results/meshhp_F28{,_N16}.sh`, `results/meshhp_F28.times`, `results/cost_table_F28.json`.
+
 ## Open
 
 - F26: ML4n88d-SR + A91 (degree 4, cheapest to about 1e-9) and ML5n129q-S (degree 5, below) are the current best pair. At degree 5 the rule-in-the-loop space optimization used a float objective at kh 2–2.5; the band rate objective inside `spaceopt.py` (dd, about 5 s per evaluation) has not been tried, and a smaller degree-13 rule than CH209's family would under-integrate more. ML5n156a-A has not been given a rule. The spaces could be certified with rational rows near the floats, since the nodes and weights of ML4n88d and ML5n129q are already proven. `stiffness_tables.orbit_decomposition` fails on A91 and MPC203, so their families were not explored; ML5n129q at kmax 5 could not be seeded with its own space (`spaceopt_seed.py`).
-- F22/F23: with ML5n129q + q122 the degree-4/5 crossover is near 3e-11. Degree 5 is measured there (N = 9–10, refined by `mesh_hp.py`); degree 4 is extrapolated from N = 12. Pinning it needs degree-4 meshes at N ≥ 14–16, read through `mesh_hp.py` because double Lanczos is unreliable below about 1e-10. The rate objective of F23 has not been applied at degree 4 or 6. A degree-9 rule for ML4n88 with a flat error constant might recover part of degree 4's rate loss from 9 to 8. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
+- F22/F23/F28: the degree-4/5 crossover is pinned near 1e-9 (F28, degree 4 measured to 2.3e-11). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.
