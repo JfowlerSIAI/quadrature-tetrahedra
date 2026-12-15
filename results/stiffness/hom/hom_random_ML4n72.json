@@ -1,0 +1,54 @@
+{
+ "element": "ML4n72",
+ "neq": 17,
+ "summary": {
+  "0.3.1.3.0|0.05": {
+   "paths": 400,
+   "reached": 287,
+   "real": 30,
+   "valid": 0,
+   "why": {
+    "weight": 26,
+    "position": 4
+   },
+   "status": {
+    "0": 287,
+    "11": 108,
+    "1": 5
+   },
+   "time": 259.39016127586365
+  },
+  "0.3.1.3.0|0.3": {
+   "paths": 400,
+   "reached": 301,
+   "real": 43,
+   "valid": 0,
+   "why": {
+    "weight": 39,
+    "position": 4
+   },
+   "status": {
+    "0": 301,
+    "11": 94,
+    "1": 5
+   },
+   "time": 211.2986204624176
+  }
+ },
+ "rules": [],
+ "time": 85.6071937084198,
+ "args": {
+  "element": "ML4n72",
+  "space": "",
+  "only": "0.3.1.3.0",
+  "min_points": 1,
+  "max_points": 0,
+  "extra": 0,
+  "paths": 400,
+  "batch": 25,
+  "gammas": "0.05,0.3",
+  "workers": 6,
+  "seed": 0,
+  "out": "results/scratch/hom_test.json"
+ }
+}

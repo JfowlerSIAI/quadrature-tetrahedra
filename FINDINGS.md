@@ -1569,8 +1569,57 @@ Files:
 - Scores: `results/stiffness/rate/{ML4n88dS_atlas,ML4n88dS_q122,ML5n129qS_atlas,ML5n129qS_q209,ML5n129qS_ch209f,ML4n88dR_*,ML5n129qR_*}.json`.
 - Meshes: `results/cost_ML4n88d_A91S_N{246810,3579,12}.*`, `results/cost_ML5n129qS_q209_N345.*`, `results/meshhp_ML5n129qS_q209_N{6,7,8}.*`, `results/cost_table_F26.json`.
 
+## F27. Homotopy search for degree-15/16 stiffness rules: double-precision path tracking does not reach further than LM (numerical, negative)
+
+This follows up the F21 open item: F21 suggested a globally convergent solver, such as a homotopy over one configuration's polynomial system, to search for symmetric rules smaller than CH209/q208/q244.
+
+**Tool** (`src/stiffness_homotopy.py`). This is a parameter homotopy on the right-hand side for a square configuration (params = equations). Draw a start z0, set b0 = F(z0), and track F(z) = b along b0 → (b0 + b*)/2 + iγ|b* − b0|v → b* in complex arithmetic: batched RK4 predictor, three Newton corrections, adaptive step. Real endpoints are polished by LM and checked as in `stiffness_search.py` (C6 and C7). Starts are either random (`generic_params`) or a seed rule with every orbit parameter perturbed by N(0, σ²) (`--seed-rule`). The C8 equations are first rewritten in an L2(simplex)-orthonormal basis of their own span, using an exact rational LDLᵀ of the Gram matrix (`orthonormal_transform`). This lowers the Jacobian condition at CH209 from 1.4e7 to 5.9e4.
+
+**Why it cannot search from random starts: conditioning.** The C8 Jacobian at a random start is nearly rank-deficient:
+
+| System | Configuration | cond J at 6 random starts, monomial basis | orthonormal basis |
+|---|---|---|---|
+| ML4n72 (degree 9, 17 eq.) | (0,3,1,3,0) | 3e7–7e10 | 1e7–8e9 |
+| ML6n298 (degree 15, 54 eq.) | (1,4,2,11,2), CH209's | 2e13–2e19 | 3e11–2e17 |
+
+Near CH209 (orthonormal basis; 5 draws per σ): 3e4–2e6 at σ = 0.003, 3e5–2e7 at σ = 0.01, 1e8–9e10 at σ = 0.03, 2e11–3e22 at σ = 0.1. Good rules are islands of good conditioning, and between them the moment map is numerically singular (the Vandermonde-like decay of an ill-spread point set). This, not a small basin as such, is why F21's starts failed. In double precision, all 48 random-start paths at degree 15 stalled on the first segment.
+
+**Runs** (`results/stiffness/hom/`; paths, reached the target, real, valid rules):
+
+| Element / configuration | Start | γ | Paths | Reached | Real | Valid | Rule found |
+|---|---|---:|---:|---:|---:|---:|---|
+| ML4n72 (0,3,1,3,0) | random | 0.05 | 400 | 287 | 30 | 0 | – |
+| ML4n72 (0,3,1,3,0) | random | 0.3 | 400 | 301 | 43 | 0 | – |
+| ML4n72 (0,3,1,3,0) | q54, σ = 0.03 | 0.1 | 96 | 96 | 67 | 16 | q54 |
+| ML4n72 (0,3,1,3,0) | q54, σ = 0.1 | 0.1 | 96 | 91 | 14 | 2 | q54 |
+| ML6n298 (1,4,2,11,2) | random | 0.1 | 48 | 0 | 0 | 0 | – |
+| ML6n298 (1,4,2,11,2) | CH209, σ = 0.01 | 0.002 / 0.01 / 0.1 | 3 × 48 | 35 / 45 / 46 | 9 / 15 / 11 | 5 / 9 / 5 | CH209 |
+| ML6n298 (1,4,2,11,2) | CH209, σ = 0.03 | 0.002 / 0.01 / 0.1 | 3 × 48 | 23 / 22 / 28 | 0 | 0 | – |
+| ML6n298 (1,4,2,11,2) | CH209, σ = 0.05 | 0.1 | 48 | 15 | 0 | 0 | – |
+
+- At degree 9 the tracker works from random starts (72–75% of paths reach b*), but endpoints spread over many complex solutions. About 10% are real, and those mostly have a negative weight. In 800 paths none was q54. Plain random LM found q54 in F17, and F21's seeded LM refinds it within 400 starts. Each rule appears 576 times among the solutions (orbit order and parametrization symmetries), so the solution count is large even at 17 unknowns.
+- Seeded at degree 15, the homotopy returns to CH209 from σ = 0.01 in 10–20% of paths. LM in the monomial basis does so in 5 of 10 trials (`src/stiffness_basin.py`, `lm_basis_CH209.log`; σ here is on the orbit parameters). From σ = 0.03, every converged path ends at a complex solution, for γ from 0.002 to 0.1, and LM fails too. So path tracking does not widen the reach around a rule.
+- The other real endpoints in CH209's configuration (σ = 0.01) all have a negative weight.
+- LM in the orthonormal basis does worse than in the monomial basis (0 of 10 against 5 of 10 at σ = 0.01): the transform helps the tracker's linear solves, not the least-squares landscape.
+
+**Consequence.** Double-precision homotopy is not the globally convergent search F21 asked for:
+- From random starts the Jacobian condition (1e11–1e19) is past double precision before the path starts.
+- Near a rule, it reaches no further than LM.
+- The total-degree or polyhedral start systems of a certified solve would have astronomically many paths (each of the 54 equations has degree up to 16 in the unknowns).
+- Even at degree 9, path endpoints are dominated by complex and negative-weight solutions.
+
+A search for smaller degree-15/16 rules would need multiprecision tracking (at least quad-double from random starts), or a structured start system, such as a configuration whose solutions are known in closed form. Neither is available here. The F21 conclusion stands: no rule smaller than CH209/q208/q244 is known, and none is excluded.
+
+Lessons:
+1. Before choosing a solver for a moment system, measure its Jacobian condition at the starts it will use. Here it explains both the narrow LM basins and the homotopy's failure.
+2. An orthonormal basis of the equations conditions the linear algebra at good point sets (1.4e7 → 5.9e4 at CH209), but it does not change the geometry, and it makes LM worse.
+
+Files:
+- Code: `src/stiffness_homotopy.py` (tracker, `orthonormal_transform`, `--seed-rule`), `src/stiffness_basin.py` (LM in both bases), `src/stiffness_condition.py`, `src/stiffness_condition_random.py`.
+- Results: `results/stiffness/hom/hom_{random_ML4n72,random_ML6n298,seed_ML4n72_q54,seed_ML6n298_CH209,seed_ML6n298_CH209_g}.json`, `cond_{CH209,random_298,random_72}.log`, `lm_basis_CH209.log`.
+
 ## Open
 
 - F26: ML4n88d-SR + A91 (degree 4, cheapest to about 1e-9) and ML5n129q-S (degree 5, below) are the current best pair. At degree 5 the rule-in-the-loop space optimization used a float objective at kh 2–2.5; the band rate objective inside `spaceopt.py` (dd, about 5 s per evaluation) has not been tried, and a smaller degree-13 rule than CH209's family would under-integrate more. ML5n156a-A has not been given a rule. The spaces could be certified with rational rows near the floats, since the nodes and weights of ML4n88d and ML5n129q are already proven. `stiffness_tables.orbit_decomposition` fails on A91 and MPC203, so their families were not explored; ML5n129q at kmax 5 could not be seeded with its own space (`spaceopt_seed.py`).
 - F22/F23: with ML5n129q + q122 the degree-4/5 crossover is near 3e-11. Degree 5 is measured there (N = 9–10, refined by `mesh_hp.py`); degree 4 is extrapolated from N = 12. Pinning it needs degree-4 meshes at N ≥ 14–16, read through `mesh_hp.py` because double Lanczos is unreliable below about 1e-10. The rate objective of F23 has not been applied at degree 4 or 6. A degree-9 rule for ML4n88 with a flat error constant might recover part of degree 4's rate loss from 9 to 8. Below 1e-8, one element per error band is still about 10% cheaper than ML4n88d + q59b.
-- F21: the degree-15/16 stiffness configurations cannot be searched with random or locally seeded starts (basins about 0.003 wide, Jacobian condition about 1e7). Smaller symmetric rules than CH209/q208/q244 would need a globally convergent solver, such as a certified homotopy over one configuration's polynomial system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10, and the gap narrows only about 3% per decade.
+- F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.

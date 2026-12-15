@@ -1,0 +1,33 @@
+{
+ "element": "ML6n298",
+ "neq": 54,
+ "summary": {
+  "1.4.2.11.2|0.1": {
+   "paths": 48,
+   "reached": 0,
+   "real": 0,
+   "valid": 0,
+   "why": {},
+   "status": {
+    "11": 48
+   },
+   "time": 108.54444456100464
+  }
+ },
+ "rules": [],
+ "time": 19.081770658493042,
+ "args": {
+  "element": "ML6n298",
+  "space": "",
+  "only": "1.4.2.11.2",
+  "min_points": 1,
+  "max_points": 0,
+  "extra": 0,
+  "paths": 48,
+  "batch": 8,
+  "gammas": "0.1",
+  "workers": 6,
+  "seed": 0,
+  "out": "results/scratch/hom_test298.json"
+ }
+}
