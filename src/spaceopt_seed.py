@@ -60,7 +60,9 @@ def main():
         r = name.split("#")[0]
         R = A.T - Q @ (Q.T @ A.T)  # residual of each admissible row outside U0
         u, sv, vt = np.linalg.svd(R, full_matrices=True)
-        rk = int((sv > 1e-8 * max(sv[0], 1e-300)).sum())
+        # A's rows are orthonormal, so the threshold is absolute: relative to sv[0] it failed when every admissible
+        # row lies in U0 (sv all ~1e-14, ML5n129q at kmax 5, F25)
+        rk = int((sv > 1e-8).sum())
         N = vt[rk:]
         i = seen.get(r, 0)
         seen[r] = i + 1

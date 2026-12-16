@@ -1655,8 +1655,61 @@ Lesson: once the Bloch constant is flat (F26), a mesh rate extrapolated from N =
 
 Files: `results/meshhp_ML4n88dSR_a91_N{10,12,14,16}.{json,log}`, `results/meshhp_F28{,_N16}.sh`, `results/meshhp_F28.times`, `results/cost_table_F28.json`.
 
+## F29. Proven face-move spaces: ML4n88d-SR, ML4n88d-S and ML5n129q-S are certified elements; A91 and MPC203 decomposed (chiral orbits); a first rule for ML5n156a-A (proven spaces; verified rules; runs in progress)
+
+This follows up the F26 open item.
+
+**Space certificates (proven)** (`src/certify_space.py`, python-flint exact rationals and arb balls; `results/certify_space_{ML4n88dSR,ML4n88dS,ML5n129qS}.{json,log}`). The nodes and weights of ML4n88d and ML5n129q were proven in F22/F23 (Krawczyk box, radius 1e-30). The optimized spaces were only float rows. The tool proves that a space U* within a computed distance of the float rows makes a valid element with those nodes and weights:
+- Structure, exact: U* = P_p + the 24 images of each lift v_o + f_o + the 24 images of each irrep bubble h_s. Here f_o lies in a rational basis of (bubbles + face functions)^{H_o}, h_s in the r-isotypic, K_r-fixed bubbles, and the lift coefficients in an exact null space of all lift relations (left null space of [P_p; g·v_o], and of its face-trace columns). The null space is found from random combinations of the relations and then checked exactly against every relation. Then P_p ⊂ U*, S4-invariance, dim U* ≤ n and face-trace dimension ≤ (number of face nodes) hold by construction. P_p and the v_o lie in the own space U0 (checked exactly), so they are exact by the node certificate.
+- Exactness at the true nodes: E(f q) depends on the nodes only through the moment errors e_λ = E(m_λ) of degree D + p − 2. These vanish exactly on Sym(U0·P_{p−2}) (the node certificate), so e = Ψε with ε free (12 of 27 at degree 4, 15 of 39 at degree 5). Each exactness row is then ε·C_r with C_r exact rational. Rows that are rational combinations of others are dropped (49 → 22 at degree 4, 133 → 51 at degree 5). The float solution is projected onto the rest with a verified (Rump residual) linear solve over the whole node box.
+- Lower bounds: the nodal matrix of n chosen generators and the face-trace matrix at the face nodes are nonsingular over the box (arb). So dim U* = n, the nodes are unisolvent, and the face trace is unisolvent on its nodes (conformity).
+
+| Space | n | Exact relations | Lift coefficient shift | Exactness rows (independent) | Nodal / face check | Time |
+|---|---:|---:|---:|---|---|---:|
+| ML4n88d-SR (F26) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 face nodes | 53 s |
+| ML4n88d-S (F25) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 | 91 s |
+| ML5n129q-S (F25) | 129 | 182 + 263 | 2.0e-7 | 133 (51) | nonsingular / 33 | 255 s |
+
+With these, the cheapest elements of F26/F28 (ML4n88d-SR at degree 4, ML5n129q-S at degree 5) are proven elements, not just verified ones. The stiffness rules (A91, q209) remain verified in double (C6–C8), as before. ML5n156a has no node certificate, so its spaces cannot be certified this way.
+
+**A91 and MPC203 decomposed** (`src/stiffness_chiral.py`). These atlas rules are only rotation-invariant (group A4): besides S4 orbits they have 12-point orbits with four distinct coordinates (A91: 6, MPC203: 14), whose mirror images are not in the rule. `orbit_decomposition` now returns these as orbit type R12. An A4 rule must also be exact on the alternating polynomials Δ·Sym, whose integrals are 0. `ChiralProblem` adds these rows, Σ over R12 orbits of 12·w·alt_λ(rep) = 0 for λ with 4 distinct parts (6 at degree 11, 10 at degree 13). The Jacobian was checked by central differences (2e-10 relative). The S4 tools (`stiffness_elim.to_problem`, `rule_points`, `add_orbits`) accept R12.
+- At full degree 11, A91 is isolated: 33 equations (27 symmetric + 6 alternating), 33 unknowns. So on ML4n88d-SR (C8 = full degree 11) A91 has no family of its own.
+- MPC203 has a 1-parameter family at degree 15 and a 23-parameter family at degree 13 (= C8 of ML5n129q-S and ML5n156a-A).
+
+**A91 grown by one orbit on ML4n88d-SR** (`results/rate_F29.sh 4`, compass search, rate objective over kh 0.5–2.5; the start scores 0.390 on this objective):
+
+| Added orbit | Points | Final | λ_max | Worst constant |
+|---|---:|---:|---:|---:|
+| R12 | 103 | **0.3772** | 2,668 | 7.4e-10 |
+| I4 | 95 | 0.3871 | 2,608 | 7.9e-10 |
+| I24 | 115 | 0.3899 (no move) | 2,599 | 8.1e-10 |
+
+The A91 + R12 rule passes C6–C8 for ML4n88d-SR (min weight × n 0.167, min barycentric 0.010, full degree 11 to 1.3e-15, spurious-free). Its 3% gain is below the resolution of the mesh comparison. On the fixed space, A91 is close to the best rule of its size class.
+
+**Rules for ML5n156a-A** (`results/stiffness/rate/ML5n156aA_{rules,exact}.{json,log}`; ks 0.5–3, rate score over kh 0.75–1.25). C8 has full degree 13 (39 equations), so every degree-13 rule qualifies, q209 included.
+
+| Rule | Points | λ_max | Rate score |
+|---|---:|---:|---:|
+| exact | | 83,229 | **4.30** |
+| CH248 | 248 | 84,185 | 4.30 |
+| JS264 | 264 | 82,581 | 4.55 |
+| JS304 / MPC245 | 304 / 245 | 83,200 / 83,731 | 4.61 / 4.64 |
+| q209 (F26) | 209 | 84,986 | 4.72 |
+| MPC203 | 203 | 83,720 | 4.87 |
+| CH209 | 209 | 82,719 | 5.53 |
+
+No fixed rule beats exact stiffness: λ_max barely moves, and under-integration raises the constant. Along CH209's degree-13 family (slack 15; `rate_F29.sh 6`, objective over kh 0.75–2), the score falls from 5.53 to 3.59 by iteration 22 (λ_max 86,467, worst constant 2.2e-12). That is below exact stiffness (4.30) and level with ML5n129q-S (3.61). The run continues.
+
+**Other F26 items.**
+- `spaceopt.py --objective rate` (dd rate objective, about 7 s per candidate with 5 ks × 14 directions) reproduces `space_hp.py`/`bloch_hp.py`: 3.6147 for ML5n129q-S with exact stiffness and 3.3899 with q209 (band 0.75–1.25). Two degree-5 runs from ML5n129q-S (kmax 6, kref 0.5,0.75,1,1.25,2; 10 workers, λ = 20) are in progress: exact stiffness 3.70 → 3.00 at generation 60, q209 in the loop 3.48 → 2.99 at generation 60 (`results/spaceopt_rate_n129q_k6{,_q209}.log`). Their end points have not yet been rescored or mesh-tested.
+- `spaceopt_seed.py` failed for ML5n129q at kmax 5 because its rank threshold was relative to the largest singular value of a residual that was pure noise (every admissible triv bubble at kmax 5 already lies in the own space). With an absolute threshold, the seed reproduces the own space at kmax 5 (λ_max 54,418.5, `results/spaceopt_seed_n129q_k5_face.json`), and kmax 6 is unchanged.
+
+Files:
+- Code: `src/certify_space.py`, `src/stiffness_chiral.py`; R12 in `src/stiffness_tables.py`, `src/stiffness_search.py`, `src/stiffness_elim.py`, `src/stiffness_family.py`; `--objective rate` in `src/spaceopt.py` (uncached candidates in `src/space_hp.py`); threshold fix in `src/spaceopt_seed.py`.
+- Results: `results/certify_space_*.{json,log}`, `results/rate_F29.sh`, `results/stiffness/rate/fam4R_*`, `results/stiffness/rate/ML5n156aA_*`, `results/spaceopt_seed_n129q_k5_face.json`.
+
 ## Open
 
-- F26: ML4n88d-SR + A91 (degree 4, cheapest to about 1e-9) and ML5n129q-S (degree 5, below) are the current best pair. At degree 5 the rule-in-the-loop space optimization used a float objective at kh 2–2.5; the band rate objective inside `spaceopt.py` (dd, about 5 s per evaluation) has not been tried, and a smaller degree-13 rule than CH209's family would under-integrate more. ML5n156a-A has not been given a rule. The spaces could be certified with rational rows near the floats, since the nodes and weights of ML4n88d and ML5n129q are already proven. `stiffness_tables.orbit_decomposition` fails on A91 and MPC203, so their families were not explored; ML5n129q at kmax 5 could not be seeded with its own space (`spaceopt_seed.py`).
+- F26/F29: ML4n88d-SR + A91 (degree 4, cheapest to about 1e-9) and ML5n129q-S (degree 5, below) are the current best pair, and both spaces are now proven (F29). The degree-5 dd rate-objective runs (F29) and the CH209-family rule for ML5n156a-A need finishing, rescoring and mesh tests. The MPC203 degree-13 family (23 parameters) has not been searched on ML5n129q-S or ML5n156a-A. A91's only family on ML4n88d-SR needs an added orbit (A91 + R12: 3%). ML5n129q at kmax 5 can now be seeded with its own space.
 - F22/F23/F28: the degree-4/5 crossover is pinned near 1e-9 (F28, degree 4 measured to 2.3e-11). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.

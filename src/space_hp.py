@@ -128,12 +128,19 @@ def space_tag(path, U):
     return os.path.basename(path).replace(".json", "") + "_" + hashlib.sha1(U.tobytes()).hexdigest()[:10]
 
 
+_SMEM = {}
+
+
 def reference_sl6_dd(X, U, mons, cache_tag):
     """{(a, b): (hi, lo)}: the reference stiffness x 6 of the space's Lagrange basis in double-double."""
     D = sum(mons[0])
-    S = monomial_stiffness_dd(mons, os.path.join(ROOT, "scratch", f"stiff_mon_dd_D{D}.pkl"))
-    cpath = os.path.join(ROOT, "scratch", f"lagCm_{cache_tag}.pkl")
-    if os.path.exists(cpath):
+    if D not in _SMEM:
+        _SMEM[D] = monomial_stiffness_dd(mons, os.path.join(ROOT, "scratch", f"stiff_mon_dd_D{D}.pkl"))
+    S = _SMEM[D]
+    cpath = os.path.join(ROOT, "scratch", f"lagCm_{cache_tag}.pkl") if cache_tag else None
+    if cache_tag is None:  # spaceopt --objective rate: one-off candidate, no cache
+        Ch, Cl = lagrange_monomial_coeffs(X, U, mons)
+    elif os.path.exists(cpath):
         Ch, Cl = pickle.load(open(cpath, "rb"))
     else:
         Ch, Cl = lagrange_monomial_coeffs(X, U, mons)

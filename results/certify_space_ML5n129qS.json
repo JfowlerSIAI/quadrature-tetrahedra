@@ -1,0 +1,88 @@
+{
+ "space": "../results/spaceopt_score_n129q_k6_face.json",
+ "element": "../results/elements/ML5n129q.json",
+ "hiprec": "../results/elements/ML5n129q-hiprec.json",
+ "element_certificate": "../results/elements/ML5n129q-certificate.json",
+ "prec": 256,
+ "P_p_and_lifts_in_U0": true,
+ "exactness_rows_total_independent": {
+  "lifts": [
+   133,
+   51
+  ],
+  "triv#0": [
+   3,
+   2
+  ],
+  "triv#1": [
+   3,
+   2
+  ],
+  "two#0": [
+   1,
+   1
+  ],
+  "two#1": [
+   1,
+   1
+  ],
+  "std#0": [
+   4,
+   3
+  ],
+  "std#1": [
+   4,
+   3
+  ],
+  "stdsign#0": [
+   1,
+   1
+  ]
+ },
+ "free_moment_errors": 15,
+ "max_coefficient_shift": {
+  "lifts": 2.0441193325504425e-07,
+  "triv#0": 4.2269475598466143e-13,
+  "triv#1": 1.2699676269749607e-12,
+  "two#0": 2.4197000507545465e-13,
+  "two#1": 1.7441092380379706e-12,
+  "std#0": 5.912985535306618e-13,
+  "std#1": 3.714933769637931e-11,
+  "stdsign#0": 1.6928314953640976e-13
+ },
+ "n": 129,
+ "p": 5,
+ "D": 10,
+ "rank_B": 114,
+ "relations": 182,
+ "face_relations": 263,
+ "dim_upper_bound": 129,
+ "face_trace_upper_bound": 33,
+ "face_nodes": 33,
+ "raw_slot_dims": [
+  31,
+  120,
+  70,
+  50,
+  70,
+  70,
+  86,
+  120,
+  86,
+  70,
+  9,
+  9,
+  7,
+  7,
+  14,
+  14,
+  6
+ ],
+ "null_space_dim": 313,
+ "relations_verified_exactly": true,
+ "certified_span_matches_float_rows": true,
+ "unisolvent": true,
+ "face_unisolvent": true,
+ "proven": true,
+ "seconds": 255.5
+}

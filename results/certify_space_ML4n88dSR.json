@@ -1,0 +1,67 @@
+{
+ "space": "../results/spaceopt_rule_n88d_k5_a91_S.json",
+ "element": "../results/elements/ML4n88d.json",
+ "hiprec": "../results/elements/ML4n88d-hiprec.json",
+ "element_certificate": "../results/elements/ML4n88d-certificate.json",
+ "prec": 256,
+ "P_p_and_lifts_in_U0": true,
+ "exactness_rows_total_independent": {
+  "lifts": [
+   49,
+   22
+  ],
+  "triv#0": [
+   2,
+   1
+  ],
+  "std#0": [
+   2,
+   2
+  ],
+  "std#1": [
+   2,
+   2
+  ],
+  "stdsign#0": [
+   0,
+   0
+  ]
+ },
+ "free_moment_errors": 12,
+ "max_coefficient_shift": {
+  "lifts": 1.621167872361888e-12,
+  "triv#0": 9.381393766102535e-15,
+  "std#0": 2.7561728723577076e-14,
+  "std#1": 2.356565311740824e-14,
+  "stdsign#0": 0.0
+ },
+ "n": 88,
+ "p": 4,
+ "D": 9,
+ "rank_B": 78,
+ "relations": 125,
+ "face_relations": 178,
+ "dim_upper_bound": 88,
+ "face_trace_upper_bound": 25,
+ "face_nodes": 25,
+ "raw_slot_dims": [
+  50,
+  23,
+  50,
+  62,
+  84,
+  62,
+  50,
+  6,
+  10,
+  10,
+  4
+ ],
+ "null_space_dim": 163,
+ "relations_verified_exactly": true,
+ "certified_span_matches_float_rows": true,
+ "unisolvent": true,
+ "face_unisolvent": true,
+ "proven": true,
+ "seconds": 56.2
+}

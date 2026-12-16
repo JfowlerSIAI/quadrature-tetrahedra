@@ -415,6 +415,13 @@ class Setup:
                 basis = self.mons
             _, Xq, Wq = load_rule(rule)
             self.Gq, self.Wq, self.nq = gradient_matrix(_B, Xq), np.asarray(Wq, float), len(Wq)
+            self.Xq_rule, self.Wq_rule = Xq, Wq
+        self.hp = None
+        if objective == "rate":
+            # dd rate objective (bloch_hp/space_hp): n * sqrt(lambda_max) * Cmax^(2/p), Cmax the worst
+            # |delta|/kh^(2p) over kref and the 14 rate directions, delta from dd Rayleigh quotients
+            from bloch_hp import BlochHP
+            self.hp = BlochHP(element)
 
     def expand(self, y):
         k = self.Nlift.shape[1]
@@ -459,6 +466,8 @@ class Setup:
             Gs = [G[a * nq:(a + 1) * nq] for a in range(3)]
             Sl = np.array([[(Gs[a] * self.Wq[:, None]).T @ Gs[b] / 6.0 for b in range(3)] for a in range(3)])
             Sl = 0.5 * (Sl + Sl.transpose(0, 1, 3, 2))
+        if self.objective == "rate":
+            return self._rate(U)
         if self.objective == "score":
             # n_cell * sqrt(lambda_max) * e^(2/p), e guarded as in p6_anneal.score: the worst asymptotic
             # constant over kref, so a sign change of the error near one kh cannot fake a small score
@@ -481,6 +490,27 @@ class Setup:
         self.last = {"lambda1_rel_err": abs(ev[0] - 3 * np.pi ** 2) / (3 * np.pi ** 2), "uni": sv[-1] / sv[0],
                      "Phi": Phi}
         return ev[-1] / N ** 2, ""
+
+
+def _rate_eval(st, U):
+    from space_hp import lagrange_monomial_coeffs, space_stiffness_dd
+    from bloch_hp import rate_summary
+    hp = st.hp
+    if st.rule is None:
+        Ks, Sl = space_stiffness_dd(hp, st.X, U, st.mons, None)
+    else:
+        class _Sp:
+            basis = st.mons
+        hp.space = _Sp
+        hp.Chi, hp.Clo = lagrange_monomial_coeffs(st.X, U, st.mons)
+        Ks, Sl = hp.stiffness(st.Xq_rule, st.Wq_rule)
+    delta, lm = hp.dispersion(Ks, Sl, st.kref)
+    r = rate_summary(delta, st.kref, st.p, hp.n, lm, st.kref)
+    st.last = {"lambda1_rel_err": float("nan"), "uni": np.nan, "lambda_max": lm, "e": r["Cmax"], "C": r["C"]}
+    return r["score"], ""
+
+
+Setup._rate = lambda self, U: _rate_eval(self, U)
 
 
 def _qr_pivot(A):
@@ -594,7 +624,7 @@ def main():
                     help="let lift corrections include face functions (changes the face trace space)")
     ap.add_argument("--sigma", type=float, default=0.3)
     ap.add_argument("--init", type=str, help="warm start from the params of an earlier --out file")
-    ap.add_argument("--objective", choices=["bloch", "dirichlet", "score"], default="bloch")
+    ap.add_argument("--objective", choices=["bloch", "dirichlet", "score", "rate"], default="bloch")
     ap.add_argument("--kref", default="2,3", help="kh values of the score objective")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--lam", type=int, default=12, help="evolution-strategy population")

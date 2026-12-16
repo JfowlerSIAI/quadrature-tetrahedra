@@ -24,12 +24,15 @@ from stiffness_tables import load_rule, orbit_decomposition
 
 
 def to_problem(eqs, orbits):
-    ot = {o.name: o for o in orbit_types(3)}
+    from stiffness_chiral import rule_orbit_types, make_problem
+    ot = rule_orbit_types()
     orbits = sorted(orbits, key=lambda o: INTERIOR.index(o[0]))
-    prob = Problem(eqs, [ot[o[0]] for o in orbits])
+    prob = make_problem(eqs, [ot[o[0]] for o in orbits])
     z = np.concatenate([np.concatenate([np.array(o[1], dtype=float) for o in orbits]),
                         np.array([o[2] for o in orbits])])
     K = tuple(sum(1 for o in orbits if o[0] == n) for n in INTERIOR)
+    if K[-1] == 0:  # S4 rules keep their 5-tuple K
+        K = K[:-1]
     return prob, z, K
 
 

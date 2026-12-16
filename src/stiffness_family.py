@@ -334,8 +334,9 @@ def add_orbits(eqs, orbits, types, wfrac, seed, tries=200):
     A new orbit of weight 0 is an exact solution, so a small weight starts close to the variety; the
     family through the result has slack increased by the new orbits' parameter counts."""
     from mlsearch import Problem
-    from mlcore import orbit_types, generic_params
-    ot = {o.name: o for o in orbit_types(3)}
+    from mlcore import generic_params
+    from stiffness_chiral import rule_orbit_types
+    ot = rule_orbit_types()
     rng = np.random.default_rng(seed)
     npts = sum(ot[o[0]].size for o in orbits) + sum(ot[t].size for t in types)
     for _ in range(tries):
@@ -406,8 +407,9 @@ def main():
         from stiffness_space import FloatSpace
         space = FloatSpace(a.space)
     npar = prob.nunk
-    print(f"{a.element}: {len(rows)} equations, rule {os.path.basename(a.rule)} K={K} {npar} params, "
-          f"slack {npar - len(rows)}", flush=True)
+    neq = prob.neq  # includes the alternating rows of a rotation-only rule (stiffness_chiral.py)
+    print(f"{a.element}: {neq} equations ({len(rows)} symmetric), rule {os.path.basename(a.rule)} K={K} {npar} params, "
+          f"slack {npar - neq}", flush=True)
     rate = None
     if a.rate_ks:
         rk = tuple(float(x) for x in a.rate_ks.split(","))

@@ -62,10 +62,11 @@ def orbit_decomposition(X, W, tol=1e-9):
     """Group a fully symmetric rule into orbits. Returns a list of (type, params, weight)
     in the stiffness_search parametrization, or raises if the rule is not fully symmetric."""
     from stiffness_search import INTERIOR, SIZE
-    reps = {}
+    reps, first = {}, {}
     for x, w in zip(X, W):
         key = tuple(np.round(sorted(x), 9))
         reps.setdefault(key, []).append(w)
+        first.setdefault(key, x)
     out = []
     for key, ws in reps.items():
         s = np.array(key)  # ascending
@@ -78,6 +79,10 @@ def orbit_decomposition(X, W, tol=1e-9):
             out.append(("I4", [float(a)], ws[0]))
         elif n == 6:  # (a,a,1/2-a,1/2-a): rep A[[1],[1],[-1],[-1]] + [0,0,.5,.5] -> (t,t,.5-t,.5-t)
             out.append(("I6", [float(s[0])], ws[0]))
+        elif n == 12 and len(np.unique(np.round(s, 7))) == 4:
+            # chiral orbit (F29): the 12 rotations of a point with 4 distinct coordinates (A91, MPC203)
+            x = first[key]
+            out.append(("R12", [float(x[0]), float(x[1]), float(x[2])], ws[0]))
         elif n == 12:  # (a,a,b,1-2a-b): rep (t0,t0,t1,1-2t0-t1)
             vals, cnt = np.unique(np.round(s, 7), return_counts=True)
             a = vals[cnt == 2][0]

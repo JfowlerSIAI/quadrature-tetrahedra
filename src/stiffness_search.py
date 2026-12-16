@@ -24,9 +24,10 @@ from mlcore import EquationSystem, orbit_types, monomials, partition_of, Fractio
 from mlsearch import Problem, FastProblem, lm, VarPro, full_from_varpro, POLISH_GATE
 import stiffness_rule as sr
 
-INTERIOR = ["C", "I4", "I6", "I12", "I24"]  # Geevers types [4], [3,1], [2,2], [2,1,1], [1,1,1,1]
-NPAR = {"C": 1, "I4": 2, "I6": 2, "I12": 3, "I24": 4}
-SIZE = {"C": 1, "I4": 4, "I6": 6, "I12": 12, "I24": 24}
+INTERIOR = ["C", "I4", "I6", "I12", "I24", "R12"]  # Geevers types [4], [3,1], [2,2], [2,1,1], [1,1,1,1];
+# R12 (F29): chiral 12-point orbit of a rotation-only rule (stiffness_chiral.py). Configurations (5-tuples) never use it.
+NPAR = {"C": 1, "I4": 2, "I6": 2, "I12": 3, "I24": 4, "R12": 4}
+SIZE = {"C": 1, "I4": 4, "I6": 6, "I12": 12, "I24": 24, "R12": 12}
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "scratch")
 
 
@@ -109,7 +110,8 @@ def _run(task):
 # ---------------------------------------------------------------- C7
 
 def rule_points(K, params, weights):
-    ot = {o.name: o for o in orbit_types(3)}
+    from stiffness_chiral import rule_orbit_types
+    ot = rule_orbit_types()
     X, W = [], []
     for o, t, w in zip([ot[n] for k, n in zip(K, INTERIOR) for _ in range(k)], params, weights):
         pts = o.points(np.array(t))

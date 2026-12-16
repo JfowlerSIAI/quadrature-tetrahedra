@@ -1,0 +1,19 @@
+spaceopt_score_n129q_k6_face.json: element ML5n129q, p 5, D 10, n 129; params reproduce the rows: True
+exact: rank B = 114, 182 relations; face trace rank 33 (263 relations); dim bound 129 (n = 129); face nodes 33
+raw slot dims [((2, 2, 2, 0), 31), ((3, 2, 1, 0), 120), ((3, 2, 2, 0), 70), ((3, 3, 0, 0), 50), ((3, 3, 1, 0), 70), ((4, 1, 1, 0), 70), ((4, 2, 0, 0), 86), ((4, 2, 1, 0), 120), ((5, 1, 0, 0), 86), ((5, 1, 1, 0), 70), ('triv#0', 9), ('triv#1', 9), ('two#0', 7), ('two#1', 7), ('std#0', 14), ('std#1', 14), ('stdsign#0', 6)] [26s]
+Setup corrections in the raw bases: max rel residual 4.2e-13
+stacked relation sample 4224 x 773 [36s]
+relation null space candidate: 313 of 773 (Setup: 262) [37s]
+every relation holds exactly on the null space: True [248s]
+float lift corrections in the null space: residual 6.7e-12
+moment errors e_lam (degree 13, 39 partitions): max |mid| 7.6e-07, max radius 1.1e-29 [248s]
+P_p and canonical lifts in the own space U0 (dim 129): True
+exact on Z (rank 24 of 39): max |Z e| 1.4e-29; 15 free moment errors eps, |e - Psi eps| 6.6e-26
+lift exactness rows: 133, structurally independent 51; singular values 7.85e-07 .. 5.00e-12; float residual 3.6e-19 [251s]
+lift correction certified: |z* - z_f| <= 2.04e-07 (|z_f| 5.79e+00) [251s]
+irrep corrections certified: triv#0 4.2e-13, triv#1 1.3e-12, two#0 2.4e-13, two#1 1.7e-12, std#0 5.9e-13, std#1 3.7e-11, stdsign#0 1.7e-13
+certified generators span the float space: True
+float nodal matrix on the picked rows: cond 1.80e+06
+nodal matrix nonsingular over the box: True (inverse radius 2.3e+00) [255s]
+face trace at the 33 face nodes nonsingular over the box: True (inverse radius 9.5e-03)
+PROVEN: True  [255s]
