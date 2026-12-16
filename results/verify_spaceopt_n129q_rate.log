@@ -1,0 +1,8 @@
+ML5n129q with optimized space spaceopt_rate_n129q_k6.json: dim 129, nodes 129, degree 10
+P_5 in U: max residual 5.12e-13
+exactness on U x P_3: max relative error 4.01e-15
+unisolvence (orthonormal basis): sigma_min/sigma_max 2.158e-02, cond 4.634e+01
+face trace: dim 33, face nodes 33, rank of trace values at face nodes 33
+Bloch lambda_max*h^2 (periodic N=1, theta in {0,pi}^3): 22978
+N=1: dofs 583, lambda1 rel error 5.838e-04, lambda_max*h^2 21029
+N=2: dofs 3997, lambda1 rel error 1.624e-07 rate 11.81, lambda_max*h^2 22713

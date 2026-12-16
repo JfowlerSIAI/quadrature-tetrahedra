@@ -1,0 +1,1 @@
+{"rule": "ML5n156aA-stiffness-q209n.json", "space": "spaceopt_score_n156_k6_face.json", "points": 209, "C6_min_weight_x_n": 0.11291017015236285, "C6_min_bary": 0.0001664199392696242, "C8_degree": 13, "C8_rank": 39, "C8_full": true, "C8_max_residual": 1.7763568394002505e-15, "C7": true, "C7_sigma": [5.8343155708086155e-06, 5.561725860715259e-16]}

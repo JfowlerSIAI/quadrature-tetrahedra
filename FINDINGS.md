@@ -1655,7 +1655,7 @@ Lesson: once the Bloch constant is flat (F26), a mesh rate extrapolated from N =
 
 Files: `results/meshhp_ML4n88dSR_a91_N{10,12,14,16}.{json,log}`, `results/meshhp_F28{,_N16}.sh`, `results/meshhp_F28.times`, `results/cost_table_F28.json`.
 
-## F29. Proven face-move spaces: ML4n88d-SR, ML4n88d-S and ML5n129q-S are certified elements; A91 and MPC203 decomposed (chiral orbits); a first rule for ML5n156a-A (proven spaces; verified rules; runs in progress)
+## F29. Proven face-move spaces and ML5n129q-R: the dd rate objective gives the cheapest element below about 1.5e-9 (0.80–0.90× the previous best); A91 and MPC203 decomposed (chiral orbits); a rule for ML5n156a-A (proven spaces; verified rules; numerical costs)
 
 This follows up the F26 open item.
 
@@ -1670,7 +1670,7 @@ This follows up the F26 open item.
 | ML4n88d-S (F25) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 | 91 s |
 | ML5n129q-S (F25) | 129 | 182 + 263 | 2.0e-7 | 133 (51) | nonsingular / 33 | 255 s |
 
-With these, the cheapest elements of F26/F28 (ML4n88d-SR at degree 4, ML5n129q-S at degree 5) are proven elements, not just verified ones. The stiffness rules (A91, q209) remain verified in double (C6–C8), as before. ML5n156a has no node certificate, so its spaces cannot be certified this way.
+With these and ML5n129q-R (below), the cheapest elements at every measured error are proven elements, not just verified ones. The stiffness rules (A91, q209) remain verified in double (C6–C8), as before. ML5n156a has no node certificate, so its spaces cannot be certified this way.
 
 **A91 and MPC203 decomposed** (`src/stiffness_chiral.py`). These atlas rules are only rotation-invariant (group A4): besides S4 orbits they have 12-point orbits with four distinct coordinates (A91: 6, MPC203: 14), whose mirror images are not in the rule. `orbit_decomposition` now returns these as orbit type R12. An A4 rule must also be exact on the alternating polynomials Δ·Sym, whose integrals are 0. `ChiralProblem` adds these rows, Σ over R12 orbits of 12·w·alt_λ(rep) = 0 for λ with 4 distinct parts (6 at degree 11, 10 at degree 13). The Jacobian was checked by central differences (2e-10 relative). The S4 tools (`stiffness_elim.to_problem`, `rule_points`, `add_orbits`) accept R12.
 - At full degree 11, A91 is isolated: 33 equations (27 symmetric + 6 alternating), 33 unknowns. So on ML4n88d-SR (C8 = full degree 11) A91 has no family of its own.
@@ -1698,18 +1698,67 @@ The A91 + R12 rule passes C6–C8 for ML4n88d-SR (min weight × n 0.167, min bar
 | MPC203 | 203 | 83,720 | 4.87 |
 | CH209 | 209 | 82,719 | 5.53 |
 
-No fixed rule beats exact stiffness: λ_max barely moves, and under-integration raises the constant. Along CH209's degree-13 family (slack 15; `rate_F29.sh 6`, objective over kh 0.75–2), the score falls from 5.53 to 3.59 by iteration 22 (λ_max 86,467, worst constant 2.2e-12). That is below exact stiffness (4.30) and level with ML5n129q-S (3.61). The run continues.
+No fixed rule beats exact stiffness: λ_max barely moves, and under-integration raises the constant. Along CH209's degree-13 family (slack 15; `rate_F29.sh 6`, compass search, objective over kh 0.75–2, 60 iterations), the score falls from 5.53 to 3.44. The end point is too close to the family's edge (min weight × n 0.0048, min barycentric 2.0e-5). CH209 itself has a point at 1.0e-3, so F26's barycentric margin of 5e-3 cannot be had in this family. **q209n** (step 29 of 36; `results/stiffness/ML5n156aA-stiffness-q209n.json`) keeps min weight × n 0.113 (CH209: 0.087) and min barycentric 1.7e-4. It passes C6–C8 for ML5n156a-A (full degree 13 to 1.8e-15, spurious-free; `results/stiffness/verify_F29.jsonl`) and scores **3.456** (λ_max 86,323, C(0.75) 2.0e-12): 0.80× exact stiffness. That makes ML5n156a-A + q209n level with ML5n129q-S, but well behind ML5n129q-R (2.68), so it was not mesh-tested.
 
-**Other F26 items.**
-- `spaceopt.py --objective rate` (dd rate objective, about 7 s per candidate with 5 ks × 14 directions) reproduces `space_hp.py`/`bloch_hp.py`: 3.6147 for ML5n129q-S with exact stiffness and 3.3899 with q209 (band 0.75–1.25). Two degree-5 runs from ML5n129q-S (kmax 6, kref 0.5,0.75,1,1.25,2; 10 workers, λ = 20) are in progress: exact stiffness 3.70 → 3.00 at generation 60, q209 in the loop 3.48 → 2.99 at generation 60 (`results/spaceopt_rate_n129q_k6{,_q209}.log`). Their end points have not yet been rescored or mesh-tested.
-- `spaceopt_seed.py` failed for ML5n129q at kmax 5 because its rank threshold was relative to the largest singular value of a residual that was pure noise (every admissible triv bubble at kmax 5 already lies in the own space). With an absolute threshold, the seed reproduces the own space at kmax 5 (λ_max 54,418.5, `results/spaceopt_seed_n129q_k5_face.json`), and kmax 6 is unchanged.
+**Degree-5 space optimization with the dd rate objective: ML5n129q-R (proven), the cheapest element below about 1.5e-9** (`spaceopt.py --objective rate`; `results/spaceopt_rate_n129q_k6.{json,log}`). The objective is F23's rate score n·√λ_max·Cmax^(2/p), with Cmax the worst |δ|/kh^(2p) over the 14 rate directions. δ comes from dd Rayleigh quotients (`space_hp`/`bloch_hp`, about 7 s per candidate with 5 ks). It reproduces `space_hp.py`/`bloch_hp.py` (3.6147 for ML5n129q-S, 3.3899 with q209). Runs: ML5n129q kmax 6 face moves from ML5n129q-S, kref 0.5, 0.75, 1, 1.25, 2, ES λ = 20 on 10 workers, about 35 s per generation.
+- Exact stiffness, 300 generations: 3.70 → 2.745 on its own objective, still falling by about 0.5% per 20 generations at the end. This is **ML5n129q-R**.
+- q209 in the loop: 3.48 → 2.974 at generation 80, level with the exact run at the same point (stopped; `results/spaceopt_rate_n129q_k6_q209{.log,_g80.json}`).
+
+Double-double rate scores (`results/space_hp_n129q_rate{,_g100}.json`, `results/stiffness/rate/ML5n129qR_q209_g80.json`; band 0.75–1.25):
+
+| Space | λ_max | C(0.5) | C(1) | C(2) | C(3) | Rate score |
+|---|---:|---:|---:|---:|---:|---:|
+| ML5n129q-S (F25) | 23,326 | 2.4e-11 | | 1.5e-11 | 2.3e-11 | 3.61 |
+| ML5n129q-S + q209 (F26) | 23,812 | 2.0e-11 | | 1.2e-11 | 2.9e-11 | 3.39 |
+| q209 loop, generation 80, + q209 | 23,407 | 1.4e-11 | 1.3e-11 | 1.4e-11 | 3.4e-11 | 2.94 |
+| exact, generation 100 | 22,876 | 1.4e-11 | 1.3e-11 | 1.4e-11 | 3.2e-11 | 2.90 |
+| **ML5n129q-R** (exact, generation 300) | **22,978** | 1.2e-11 | 1.05e-11 | 1.2e-11 | 3.1e-11 | **2.68** |
+
+The small-kh constant is 2.1× below ML5n129q-S's at the same λ_max. The objective stops at kh 2, and above it the constant rises to the old level (kh 3: 3.1e-11 against 2.3e-11).
+
+ML5n129q-R passes `verify_space.py` (P5 ⊂ U 5e-13, exactness 4.0e-15, nodal condition 46, face trace 33 on 33, λ1 error 1.6e-7 at N = 2) and is **proven** by `certify_space.py` (lift coefficient shift 2.1e-7, nodal and face matrices nonsingular over the box; `results/certify_space_ML5n129qR.{json,log}`, also the generation-100 point `_g100`).
+
+**Mesh test** (`results/mesh_F29.sh`: `cost_compare.py --space`, Lanczos, N = 3–5; `mesh_hp.py --space`, refined, N = 6–9, double in parentheses; 11 modes):
+
+| N | ML5n129q-R | Generation 100 | ML5n129q-S (F25) | R / S |
+|---|---|---|---|---:|
+| 3 | 4.26e-6, 1.22e9 | 4.38e-6 | 3.73e-6 | 1.14 |
+| 4 | 1.50e-7, 3.88e9 | 1.60e-7 | 1.06e-7 | 1.42 |
+| 5 | 9.58e-9, 9.47e9 | 1.08e-8 | 7.18e-9 | 1.33 |
+| 6 | 8.66e-10 (8.66e-10), 1.97e10 | 1.08e-9 | 1.29e-9 | 0.67 |
+| 7 | 1.65e-10 (1.68e-10), 3.64e10 | 2.01e-10 | 2.93e-10 | 0.56 |
+| 8 | 4.62e-11 (4.95e-11), 6.22e10 | 5.56e-11 | 8.04e-11 | 0.57 |
+| 9 | 1.48e-11 (1.62e-11), 9.96e10 | 1.78e-11 | 2.55e-11 | 0.58 |
+
+Mesh rates 12.0, 10.6, 9.9, 9.65 from N = 5 on. At N = 3–5 the 11 modes sit at kh ≈ 2–3.6, outside the objective's band, and R loses 14–42%. From N = 6 on it has 0.56–0.67× ML5n129q-S's error at the same cost (within 1%).
+
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F29.json`; degree 4 as in F28; * = extrapolated):
+
+| Error | ML4n88d-SR + A91 | ML5n129q-S | ML5n129q-S + q209 | **ML5n129q-R** | R / previous best |
+|---|---:|---:|---:|---:|---:|
+| 1e-8 | **5.9e9** | 8.6e9 | 9.0e9 | 9.3e9 | |
+| 3e-9 | **1.2e10** | 1.4e10 | 1.4e10 | 1.3e10 | |
+| 2e-9 | **1.4e10** | 1.6e10 | 1.6e10 | 1.5e10 | |
+| 1e-9 | 2.1e10 | 2.2e10 | 2.1e10 | **1.9e10** | 0.90 |
+| 3e-10 | 4.0e10 | 3.6e10 | 3.4e10 | **2.9e10** | 0.85 |
+| 1e-10 | 7.2e10 | 5.7e10 | 5.4e10 | **4.5e10** | 0.83 |
+| 5e-11 | 1.0e11 | 7.6e10 | 7.3e10* | **6.0e10** | 0.82 |
+| 3e-11 | 1.3e11 | 9.4e10 | 9.0e10* | **7.4e10** | 0.82 |
+| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | **8.8e10** | 0.80 |
+
+- ML5n129q-R is the cheapest element below about 1.5e-9. It is 0.80–0.90× the previous best (ML5n129q-S, with or without q209) from 1e-9 to 2e-11, and the 2e-11 value is now measured. The degree-4/5 crossover moves from about 1e-9 (F26/F28) to about 1.5e-9.
+- F26's conclusion that rule-in-the-loop optimization does not help at degree 5 came from the float objective at kh 2–2.5. With the band-matched dd objective, the space itself gains 26% in rate score, and q209 in the loop gives no more than exact stiffness.
+- As at degree 4 in F26, matching the objective's band to the small-kh range is what pays. The price is a larger constant above kh 2, which only matters above 1e-8, where degree 4 is cheaper anyway.
+
+**`spaceopt_seed.py` at kmax 5.** The seed failed for ML5n129q at kmax 5 because its rank threshold was relative to the largest singular value of a residual that was pure noise (every admissible triv bubble at kmax 5 already lies in the own space). With an absolute threshold, the seed reproduces the own space at kmax 5 (λ_max 54,418.5, `results/spaceopt_seed_n129q_k5_face.json`); kmax 6 is unchanged.
 
 Files:
 - Code: `src/certify_space.py`, `src/stiffness_chiral.py`; R12 in `src/stiffness_tables.py`, `src/stiffness_search.py`, `src/stiffness_elim.py`, `src/stiffness_family.py`; `--objective rate` in `src/spaceopt.py` (uncached candidates in `src/space_hp.py`); threshold fix in `src/spaceopt_seed.py`.
-- Results: `results/certify_space_*.{json,log}`, `results/rate_F29.sh`, `results/stiffness/rate/fam4R_*`, `results/stiffness/rate/ML5n156aA_*`, `results/spaceopt_seed_n129q_k5_face.json`.
+- Results: `results/certify_space_*.{json,log}`, `results/rate_F29.sh`, `results/stiffness/rate/fam4R_*`, `results/stiffness/rate/{ML5n156aA_*,fam156A_ch209*}`, `results/stiffness/ML5n156aA-stiffness-q209n.json`, `results/stiffness/verify_F29.jsonl`, `results/spaceopt_seed_n129q_k5_face.json`.
+- ML5n129q-R: `results/spaceopt_rate_n129q_k6.{json,log}` (generation 100: `_g100.json`; q209 loop: `results/spaceopt_rate_n129q_k6_q209{.log,_g80.json}`), `results/space_hp_n129q_rate{,_g100}.json`, `results/verify_spaceopt_n129q_rate{,_g100}.log`, `results/mesh_F29.{sh,times}`, `results/cost_ML5n129qR{,_g100}_N345.{json,log}`, `results/meshhp_ML5n129qR{,_g100}_N{6,7,8,9}.{json,log}`, `results/cost_table_F29{,_g100}.json`.
 
 ## Open
 
-- F26/F29: ML4n88d-SR + A91 (degree 4, cheapest to about 1e-9) and ML5n129q-S (degree 5, below) are the current best pair, and both spaces are now proven (F29). The degree-5 dd rate-objective runs (F29) and the CH209-family rule for ML5n156a-A need finishing, rescoring and mesh tests. The MPC203 degree-13 family (23 parameters) has not been searched on ML5n129q-S or ML5n156a-A. A91's only family on ML4n88d-SR needs an added orbit (A91 + R12: 3%). ML5n129q at kmax 5 can now be seeded with its own space.
-- F22/F23/F28: the degree-4/5 crossover is pinned near 1e-9 (F28, degree 4 measured to 2.3e-11). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
+- F29: ML4n88d-SR + A91 (degree 4, cheapest to about 1.5e-9) and ML5n129q-R (degree 5, below) are the current best pair, and both spaces are proven. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. A band reaching kh 3 might win back N = 3–5 without losing the small-kh gain. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
+- F22/F23/F28/F29: the degree-4/5 crossover is pinned near 1.5e-9 (F29, ML5n129q-R; degree 4 measured to 2.3e-11 in F28). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.
