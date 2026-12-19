@@ -179,6 +179,68 @@ def mono_values(X, mons):
     return arb_mat(len(rows), len(mons), [v for row in rows for v in row])
 
 
+# ---------------------------------------------------------------- C7 (F31)
+
+def c7_certificate(a, gens_a, Gf, pick, mons, n, t0):
+    """C7 for (U*, rule): u in U* with grad u = 0 at every rule point is constant.
+
+    The rule points are enclosed by certify_rule (Krawczyk), the n picked generators are a basis of U* (nodal matrix
+    nonsingular over the box). In barycentric coordinates the tangential derivatives of a homogeneous f are
+    D_i f = d_i f - d_0 f (i = 1, 2, 3), an invertible linear image of the Cartesian gradient. Constants are in U*
+    (P_p is), so the gradient matrix G (3 n_q x n) has rank <= n - 1. An (n-1) x (n-1) minor of G that is nonsingular
+    over every box gives rank = n - 1: the only u with grad u = 0 at the points are constants. With positive weights
+    (also from the rule certificate), the quadrature stiffness G^T diag(w) G has nullity exactly 1.
+    """
+    from certify_rule import certified_points
+    from scipy.linalg import qr
+    ok_rule, pts, wts = certified_points(a.rule, a.rule_degree)
+    print(f"C7: rule {os.path.basename(a.rule)} certified (Krawczyk, positive, interior): {ok_rule}, "
+          f"{len(pts)} points [{time.time() - t0:.0f}s]", flush=True)
+    maxe = max(max(m) for m in mons)
+    rows = []
+    for x in pts:
+        pw = [[arb(1)] for _ in range(4)]
+        for c in range(4):
+            for e in range(1, maxe + 1):
+                pw[c].append(pw[c][-1] * x[c])
+
+        def dmono(m, c):
+            if m[c] == 0:
+                return arb(0)
+            e = list(m)
+            e[c] -= 1
+            return m[c] * pw[0][e[0]] * pw[1][e[1]] * pw[2][e[2]] * pw[3][e[3]]
+        for i in (1, 2, 3):
+            rows.append([dmono(m, i) - dmono(m, 0) for m in mons])
+    DM = arb_mat(len(rows), len(mons), [v for r in rows for v in r])
+    Rows = arb_mat(len(mons), n, [gens_a[j][k] for k in range(len(mons)) for j in pick])
+    Ga = DM * Rows
+    Gm = np.array([[float(Ga[i, j].mid()) for j in range(n)] for i in range(Ga.nrows())])
+    sv = np.linalg.svd(Gm, compute_uv=False)
+    _, _, Vt = np.linalg.svd(Gm)
+    null = Vt[-1]
+    drop = int(np.argmax(np.abs(null)))  # dropping the column with the largest null-vector entry keeps rank n-1
+    cols = [j for j in range(n) if j != drop]
+    Gc = Gm[:, cols] / np.linalg.norm(Gm[:, cols], axis=0)
+    _, _, piv = qr(Gc.T, pivoting=True, mode="economic")
+    rsel = sorted(int(i) for i in piv[:n - 1])
+    sub = arb_mat(n - 1, n - 1, [Ga[i, j] * arb(1.0 / np.linalg.norm(Gm[:, j])) for i in rsel for j in cols])
+    subm = np.array([[float(sub[i, j].mid()) for j in range(n - 1)] for i in range(n - 1)])
+    ok_minor, rinv = nonsingular(sub)
+    radG = rad_max(Ga)
+    print(f"C7: gradient matrix {Ga.nrows()} x {n} (max radius {radG:.1e}); float singular values {sv[0]:.2e} .. "
+          f"{sv[-2]:.2e}, {sv[-1]:.1e}; minor cond {np.linalg.cond(subm):.2e}; nonsingular over the boxes: {ok_minor} "
+          f"(inverse radius {rinv:.1e}) [{time.time() - t0:.0f}s]", flush=True)
+    wmin = min(wts, key=lambda v: float(v.mid()))
+    proven = bool(ok_rule and ok_minor)
+    print(f"C7 PROVEN (nullity of the quadrature stiffness = 1): {proven}", flush=True)
+    return {"rule": a.rule, "rule_degree": a.rule_degree, "rule_certified": ok_rule, "points": len(pts),
+            "min_weight_lb": float(wmin.mid() - wmin.rad()), "gradient_rows": Ga.nrows(),
+            "max_radius_G": radG, "singular_values": [float(sv[0]), float(sv[-2]), float(sv[-1])],
+            "dropped_column": drop, "minor_cond": float(np.linalg.cond(subm)), "minor_nonsingular": ok_minor,
+            "minor_inverse_radius": rinv, "proven": proven}
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -188,6 +250,8 @@ def main():
     ap.add_argument("--cert", default="")
     ap.add_argument("--prec", type=int, default=256)
     ap.add_argument("--rho", type=int, default=4, help="random relation combinations for the null-space candidate")
+    ap.add_argument("--rule", default="", help="stiffness rule with a square orbit system: also prove C7 (F31)")
+    ap.add_argument("--rule-degree", type=int, default=0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     flint.ctx.prec = a.prec
@@ -569,7 +633,9 @@ def main():
                                         for i, j in enumerate(pickf) for jj in range(len(fn))])
     fok, rf = nonsingular(MXface * RowsF * scaleF)
     print(f"face trace at the {len(fn)} face nodes nonsingular over the box: {fok} (inverse radius {rf:.1e})", flush=True)
-    proven = bool(span_ok and same and uni and fok and ok_rel)
+    proven = bool(span_ok and same and uni and fok and ok_rel)  # the space; C7 is reported separately
+    if a.rule:
+        log["c7"] = c7_certificate(a, gens_a, Gf, pick, mons, n, t0)
     log.update({"n": n, "p": p, "D": D, "rank_B": r0, "relations": rel.nrows(), "face_relations": relf.nrows(),
                 "dim_upper_bound": n_bound, "face_trace_upper_bound": rkf, "face_nodes": len(fn),
                 "raw_slot_dims": dims, "null_space_dim": nz, "relations_verified_exactly": ok_rel,

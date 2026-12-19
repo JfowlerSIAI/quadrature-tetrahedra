@@ -178,6 +178,26 @@ def krawczyk(S, y, r):
     return ok, [K[i, 0] for i in range(n)], width, max(float(v.mid()) for v in [abs(f) for f in Fy])
 
 
+def certified_points(path, degree, radius=1e-40, verbose=False):
+    """Run Newton + Krawczyk at the current arb precision. Returns (proven, points, weights): points as lists of 4
+    arb barycentric coordinates and weights (volume 1) enclosing the true rule's, valid if proven."""
+    _, X, W = load_rule(path)
+    orbits = orbit_decomposition(X, W)
+    S = RuleSystem(orbits, degree)
+    assert S.neq == S.nunk, "not a square system"
+    z = newton(S, [arb(v) for v in S.z0(orbits)]) if verbose else _quiet_newton(S, orbits)
+    ok, K, _, _ = krawczyk(S, z, arb(radius))
+    pts, wts = S.points(K)
+    return bool(ok and all(w > 0 for w in wts) and all(c > 0 for p in pts for c in p)), pts, wts
+
+
+def _quiet_newton(S, orbits):
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return newton(S, [arb(v) for v in S.z0(orbits)])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rule")

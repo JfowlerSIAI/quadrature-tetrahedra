@@ -1,0 +1,86 @@
+{
+ "space": "../results/spaceopt_rule_n88d_k5_a91_S.json",
+ "element": "../results/elements/ML4n88d.json",
+ "hiprec": "../results/elements/ML4n88d-hiprec.json",
+ "element_certificate": "../results/elements/ML4n88d-certificate.json",
+ "prec": 256,
+ "P_p_and_lifts_in_U0": true,
+ "exactness_rows_total_independent": {
+  "lifts": [
+   49,
+   22
+  ],
+  "triv#0": [
+   2,
+   1
+  ],
+  "std#0": [
+   2,
+   2
+  ],
+  "std#1": [
+   2,
+   2
+  ],
+  "stdsign#0": [
+   0,
+   0
+  ]
+ },
+ "free_moment_errors": 12,
+ "max_coefficient_shift": {
+  "lifts": 1.621167872361888e-12,
+  "triv#0": 9.381393766102535e-15,
+  "std#0": 2.7561728723577076e-14,
+  "std#1": 2.356565311740824e-14,
+  "stdsign#0": 0.0
+ },
+ "c7": {
+  "rule": "../results/stiffness/atlas/CA-T3-11-91-PI-MPC.json",
+  "rule_degree": 11,
+  "rule_certified": true,
+  "points": 91,
+  "min_weight_lb": 0.0016526216271749163,
+  "gradient_rows": 273,
+  "max_radius_G": 1.5964399822440895e-15,
+  "singular_values": [
+   11.127101234538246,
+   0.00022150543094735548,
+   3.045832336523761e-17
+  ],
+  "dropped_column": 11,
+  "minor_cond": 4942.1632927663495,
+  "minor_nonsingular": true,
+  "minor_inverse_radius": 1.3965726397557887e-07,
+  "proven": true
+ },
+ "n": 88,
+ "p": 4,
+ "D": 9,
+ "rank_B": 78,
+ "relations": 125,
+ "face_relations": 178,
+ "dim_upper_bound": 88,
+ "face_trace_upper_bound": 25,
+ "face_nodes": 25,
+ "raw_slot_dims": [
+  50,
+  23,
+  50,
+  62,
+  84,
+  62,
+  50,
+  6,
+  10,
+  10,
+  4
+ ],
+ "null_space_dim": 163,
+ "relations_verified_exactly": true,
+ "certified_span_matches_float_rows": true,
+ "unisolvent": true,
+ "face_unisolvent": true,
+ "proven": true,
+ "seconds": 35.7
+}

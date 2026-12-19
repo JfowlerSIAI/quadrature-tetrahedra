@@ -1,0 +1,22 @@
+spaceopt_rule_n88d_k5_a91_S.json: element ML4n88d, p 4, D 9, n 88; params reproduce the rows: True
+exact: rank B = 78, 125 relations; face trace rank 25 (178 relations); dim bound 88 (n = 88); face nodes 25
+raw slot dims [((2, 2, 1, 0), 50), ((2, 2, 2, 0), 23), ((3, 1, 1, 0), 50), ((3, 2, 0, 0), 62), ((3, 2, 1, 0), 84), ((4, 1, 0, 0), 62), ((4, 1, 1, 0), 50), ('triv#0', 6), ('std#0', 10), ('std#1', 10), ('stdsign#0', 4)] [1s]
+Setup corrections in the raw bases: max rel residual 1.2e-14
+stacked relation sample 1100 x 381 [2s]
+relation null space candidate: 163 of 381 (Setup: 141) [2s]
+every relation holds exactly on the null space: True [34s]
+float lift corrections in the null space: residual 2.8e-13
+moment errors e_lam (degree 11, 27 partitions): max |mid| 1.0e-05, max radius 8.2e-30 [34s]
+P_p and canonical lifts in the own space U0 (dim 88): True
+exact on Z (rank 15 of 27): max |Z e| 1.3e-29; 12 free moment errors eps, |e - Psi eps| 8.8e-28
+lift exactness rows: 49, structurally independent 22; singular values 8.88e-07 .. 1.52e-09; float residual 7.2e-20 [35s]
+lift correction certified: |z* - z_f| <= 1.62e-12 (|z_f| 6.67e+00) [35s]
+irrep corrections certified: triv#0 9.4e-15, std#0 2.8e-14, std#1 2.4e-14, stdsign#0 0.0e+00
+certified generators span the float space: True
+float nodal matrix on the picked rows: cond 2.71e+05
+nodal matrix nonsingular over the box: True (inverse radius 3.9e-08) [35s]
+face trace at the 25 face nodes nonsingular over the box: True (inverse radius 1.3e-11)
+C7: rule CA-T3-11-91-PI-MPC.json certified (Krawczyk, positive, interior): True, 91 points [35s]
+C7: gradient matrix 273 x 88 (max radius 1.6e-15); float singular values 1.11e+01 .. 2.22e-04, 3.0e-17; minor cond 4.94e+03; nonsingular over the boxes: True (inverse radius 1.4e-07) [36s]
+C7 PROVEN (nullity of the quadrature stiffness = 1): True
+PROVEN: True  [36s]
