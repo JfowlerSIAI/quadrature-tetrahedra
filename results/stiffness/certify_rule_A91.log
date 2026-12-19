@@ -1,0 +1,12 @@
+CA-T3-11-91-PI-MPC: 91 points, orbits ['C', 'I4', 'I4', 'I4', 'I6', 'R12', 'R12', 'R12', 'R12', 'R12', 'R12']
+rows 33 (27 sym + 6 alt), unknowns 33
+  newton 0: |F| = 4.710e-09
+  newton 1: |F| = 1.430e-17
+  newton 2: |F| = 3.627e-31
+  newton 3: |F| = 4.203e-60
+  newton 4: |F| = 6.554e-96
+Krawczyk (radius 1e-40): PASS, |K - y| <= 3.006e-73, |F(y)| = 3.277e-96
+min weight >= 1.652622e-03 (x n = 0.1504), positive: True
+min barycentric >= 1.038395e-02, interior: True
+min squared point distance >= 1.203e-02, distinct: True; R12 coordinate gap >= 3.531e-03
+max |certified - stored| = 3.93e-10

@@ -1757,8 +1757,29 @@ Files:
 - Results: `results/certify_space_*.{json,log}`, `results/rate_F29.sh`, `results/stiffness/rate/fam4R_*`, `results/stiffness/rate/{ML5n156aA_*,fam156A_ch209*}`, `results/stiffness/ML5n156aA-stiffness-q209n.json`, `results/stiffness/verify_F29.jsonl`, `results/spaceopt_seed_n129q_k5_face.json`.
 - ML5n129q-R: `results/spaceopt_rate_n129q_k6.{json,log}` (generation 100: `_g100.json`; q209 loop: `results/spaceopt_rate_n129q_k6_q209{.log,_g80.json}`), `results/space_hp_n129q_rate{,_g100}.json`, `results/verify_spaceopt_n129q_rate{,_g100}.log`, `results/mesh_F29.{sh,times}`, `results/cost_ML5n129qR{,_g100}_N345.{json,log}`, `results/meshhp_ML5n129qR{,_g100}_N{6,7,8,9}.{json,log}`, `results/cost_table_F29{,_g100}.json`.
 
+## F30. A91 is proven; the degree-4/5 crossover is at 1.6–1.8e-9 (proven rule; numerical crossover)
+
+**A91 certificate (proven)** (`src/certify_rule.py`, python-flint arb balls at 320 bits; `results/stiffness/certify_rule_A91.{json,log}`). An A4-invariant rule integrates P_11 exactly iff it is exact on the A4-invariant homogeneous polynomials of degree 11: the 27 m_λ (λ ⊢ 11, at most 4 parts) and the 6 alt_λ (4 distinct parts). As F29 noted, A91's orbit system (C, 3 I4, I6, 6 R12) is then square: 33 rows, 33 unknowns. Newton from the stored rule converges quadratically (|F| 4.7e-9 → 6.6e-96; the start error is the 9-digit rounding of the I4/I6 parameters in `orbit_decomposition`). Krawczyk on the box of radius 1e-40 around that point passes, with |K − y| ≤ 3.0e-73. So the box holds exactly one solution, and over the box:
+- every weight is ≥ 1.6526e-3 (× n = 0.150) and every barycentric coordinate is ≥ 1.0384e-2, so all 91 points are strictly interior;
+- the 4 coordinates of each R12 representative differ by ≥ 3.5e-3, and every pair of the 91 points is at squared distance ≥ 1.2e-2, so the orbit types are as stated and the rule has 91 distinct points.
+
+The certified zero matches the stored atlas rule to 3.7e-16 in every point and 1.1e-16 in every weight, and its float exactness error on all monomials of degree ≤ 11 is 6.7e-16 (degree 12: 5.8e-4).
+
+For ML4n88d-SR, C8 is all of P_11 (F26/F29), so C6 (positive weights) and C8 now hold rigorously for ML4n88d-SR + A91. C7 (spurious-free: the quadrature stiffness has nullity 1) is still verified in 40-digit arithmetic, not proven. Proving it would need a rank-87 certificate for the 273 × 88 gradient matrix over F29's space box. So the degree-4 half of the current best pair is proven except for C7. The degree-5 half, ML5n129q-R, uses exact stiffness and needs no rule.
+
+**Crossover** (`src/crossover_F30.py`, `results/crossover_F30.log`). The input is the measured meshes of F28 (ML4n88d-SR + A91, N = 2–16) and F29 (ML5n129q-R, N = 3–9), the same curves as `cost_table_F29.json`. The two cost curves cross once between 5e-9 and 3e-10:
+
+| Interpolation (degree 4 / degree 5) | Crossover error |
+|---|---:|
+| piecewise linear / piecewise linear (as `cost_table.py`) | 1.63e-9 |
+| 3-point quadratic / 3-point quadratic | 1.77e-9 |
+| linear / quadratic | 1.77e-9 |
+| quadratic / linear | 1.63e-9 |
+
+The spread comes from the degree-5 curve, whose N = 5 and N = 6 meshes (9.6e-9 and 8.7e-10) bracket the crossover. The degree-4 meshes N = 8–10 sit closer together around it. The cost ratio (degree 4 / degree 5) is 0.86 at 3e-9 and 1.12 at 1e-9, so the two elements are within 15% of each other across that range. F29's "about 1.5e-9" becomes **1.6–1.8e-9**.
+
 ## Open
 
-- F29: ML4n88d-SR + A91 (degree 4, cheapest to about 1.5e-9) and ML5n129q-R (degree 5, below) are the current best pair, and both spaces are proven. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. A band reaching kh 3 might win back N = 3–5 without losing the small-kh gain. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
-- F22/F23/F28/F29: the degree-4/5 crossover is pinned near 1.5e-9 (F29, ML5n129q-R; degree 4 measured to 2.3e-11 in F28). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
+- F29/F30: ML4n88d-SR + A91 (degree 4, cheapest to 1.6–1.8e-9) and ML5n129q-R (degree 5, below) are the current best pair. Both spaces and A91 (F30) are proven; A91's C7 on ML4n88d-SR is verified, not proven. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. A band reaching kh 3 might win back N = 3–5 without losing the small-kh gain. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
+- F22/F23/F28/F29: the degree-4/5 crossover is pinned at 1.6–1.8e-9 (F29/F30, ML5n129q-R; degree 4 measured to 2.3e-11 in F28). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.
