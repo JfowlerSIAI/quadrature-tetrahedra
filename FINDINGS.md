@@ -1787,8 +1787,28 @@ For ML4n88d-SR, C8 is all of P_11 (F26/F29), so C6 (positive weights) and C8 hol
 
 The spread comes from the degree-5 curve, whose N = 5 and N = 6 meshes (9.6e-9 and 8.7e-10) bracket the crossover. The degree-4 meshes N = 8–10 sit closer together around it. The cost ratio (degree 4 / degree 5) is 0.86 at 3e-9 and 1.12 at 1e-9, so the two elements are within 15% of each other across that range. F29's "about 1.5e-9" becomes **1.6–1.8e-9**.
 
+## F31. Widening ML5n129q-R's objective to kh 3 does not pay: the space trades its small-kh constant for kh 3 and ends level with ML5n129q-S (numerical, negative)
+
+This tests the F29 open item: a band reaching kh 3 might win back N = 3–5 without losing the small-kh gain.
+
+**Run** (`spaceopt.py --objective rate --kref 0.5,0.75,1,1.25,2,3`, otherwise as F29: ML5n129q kmax 6 face moves, exact stiffness, ES λ = 20, σ 0.02, 10 workers; `results/spaceopt_rate_n129q_k6_kh3.{json,log}`). The warm start is ML5n129q-R. With F29's kref it reproduces R's 2.7454; on the new objective R scores 4.021. The objective falls to 3.80 at generation 20, 3.57 at 60, and 3.541 at 150. It is flat after generation 60, so the run has converged.
+
+**Double-double constants** (`space_hp.py`, `results/space_hp_n129q_rate_kh3.{json,log}`; band 0.75–1.25; ML5n129q-S from F29):
+
+| Space | λ_max | C(0.5) | C(1) | C(2) | C(2.5) | C(3) | Rate score |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ML5n129q-S (F25) | 23,326 | 2.4e-11 | | 1.5e-11 | | 2.3e-11 | 3.61 |
+| **ML5n129q-R** (F29) | 22,978 | **1.18e-11** | **1.05e-11** | **1.18e-11** | 2.12e-11 | 3.06e-11 | **2.68** |
+| kh-3 band, generation 150 | 23,046 | 2.22e-11 | 1.90e-11 | 1.31e-11 | **1.19e-11** | **2.21e-11** | 3.46 |
+
+- The kh-3 constant falls by 28% (3.06e-11 → 2.21e-11), but the constant from kh 0.5 to 1.25 rises by 1.8–1.9×. The worst constant moves from kh 3 to kh 0.5.
+- The result is almost ML5n129q-S again: it is 5–13% below S's constants at every listed kh, at the same λ_max. Within this space family, one space cannot have both R's small-kh constant and S's constant near kh 3.
+- Small kh (N ≥ 6, errors below about 1e-9) sets the cost table. There, error scales as C and cost at equal error as C^(2/p) = C^0.4, so this space would cost about 1.29× R. Where it would beat R (N = 3–5, errors above about 1e-8), ML4n88d-SR + A91 is already 0.6–0.7× ML5n129q-S (F29 table). So no mesh test was run: the space cannot change which element is cheapest at any error.
+
+ML5n129q-R stays the degree-5 element of the best pair. To improve on R near kh 3, the space family itself would have to change (kmax 7, or a different own space), not the objective's band.
+
 ## Open
 
-- F29/F30: ML4n88d-SR + A91 (degree 4, cheapest to 1.6–1.8e-9) and ML5n129q-R (degree 5, below) are the current best pair. Both are fully proven: the spaces (F29), A91, and C6–C8 for ML4n88d-SR + A91 (F30). The costs are numerical. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. A band reaching kh 3 might win back N = 3–5 without losing the small-kh gain. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
+- F29/F30: ML4n88d-SR + A91 (degree 4, cheapest to 1.6–1.8e-9) and ML5n129q-R (degree 5, below) are the current best pair. Both are fully proven: the spaces (F29), A91, and C6–C8 for ML4n88d-SR + A91 (F30). The costs are numerical. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. Widening it to kh 3 does not pay (F31): the space falls back to ML5n129q-S's constants. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
 - F22/F23/F28/F29: the degree-4/5 crossover is pinned at 1.6–1.8e-9 (F29/F30, ML5n129q-R; degree 4 measured to 2.3e-11 in F28). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.

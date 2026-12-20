@@ -1,0 +1,12 @@
+setup 7s: n=129, interior=35, orbits [('C', 1), ('I4', 4), ('I6', 6), ('I12', 12), ('I12', 12)]; rank(P_p + lifts) 114; irreps interior {'triv': 5, 'sign': 0, 'two': 3, 'std': 6, 'stdsign': 2}, forced {'triv': 3, 'sign': 0, 'two': 1, 'std': 4, 'stdsign': 1}; face trace dim 33; lift params 657 -> 262 after 182 relations; slots [('lift', '(2, 2, 2, 0)', 26), ('lift', '(3, 2, 1, 0)', 102), ('lift', '(3, 2, 2, 0)', 59), ('lift', '(3, 3, 0, 0)', 43), ('lift', '(3, 3, 1, 0)', 59), ('lift', '(4, 1, 1, 0)', 59), ('lift', '(4, 2, 0, 0)', 74), ('lift', '(4, 2, 1, 0)', 102), ('lift', '(5, 1, 0, 0)', 74), ('lift', '(5, 1, 1, 0)', 59), ('irrep', 'triv#0', 7), ('irrep', 'triv#1', 7), ('irrep', 'two#0', 6), ('irrep', 'two#1', 6), ('irrep', 'std#0', 11), ('irrep', 'std#1', 11), ('irrep', 'stdsign#0', 5)]; parameters 315
+no valid random choice
+warm start: lambda_max*h^2 4.0214
+  es it 0: best lambda_max*h^2 4.0074, sigma 0.0196, 80s
+  es it 20: best lambda_max*h^2 3.8002, sigma 0.0168, 785s
+  es it 40: best lambda_max*h^2 3.6327, sigma 0.0176, 1483s
+  es it 60: best lambda_max*h^2 3.5686, sigma 0.0198, 2146s
+  es it 80: best lambda_max*h^2 3.5617, sigma 0.021, 2819s
+  es it 100: best lambda_max*h^2 3.5488, sigma 0.0215, 3500s
+  es it 120: best lambda_max*h^2 3.5477, sigma 0.0221, 4196s
+  es it 140: best lambda_max*h^2 3.5444, sigma 0.0223, 4902s
+best lambda_max*h^2 (N=1) 3.5407
