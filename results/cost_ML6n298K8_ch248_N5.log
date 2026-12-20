@@ -1,0 +1,1 @@
+{"element": "ML6n298+spaceopt_score_n298_k8_face_ch248_g100", "rule": "CA-T3-16-248-PI-CH.json", "N": 5, "dofs": 155191, "rel_error": 4.871440240597897e-09, "modes": 11, "lambda_max": 901784.2090843229, "work_per_step": 66603000, "cost": 63247753537.43457}

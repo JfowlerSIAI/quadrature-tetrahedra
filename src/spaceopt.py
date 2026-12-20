@@ -266,6 +266,11 @@ class Setup:
         # pool: b * P_kmax, homogenized
         bub = [tuple(1 + v for v in beta) for d in range(kmax + 1) for beta in monomials(d, 4)]
         pool = np.array([homog_vec(a, self.D, self.col) for a in bub])
+        # the homogenized b * P_kmax rows are linearly dependent (lower degrees lie in the span of degree kmax);
+        # at D = 13 their SVD keeps noise rows (s ~ 1e-10 s_0) that leak ~1e-5 into the face trace. The exact span is
+        # that of the degree-D monomials with every exponent >= 1, so drop every other column (a no-op in exact
+        # arithmetic)
+        pool[:, [i for i, m in enumerate(self.mons) if min(m) == 0]] = 0.0
         u_, s_, vt_ = np.linalg.svd(pool, full_matrices=False)
         pool = vt_[s_ > 1e-10 * s_[0]]
         self.Ps = perm_matrices(self.mons, self.col)
@@ -356,7 +361,9 @@ class Setup:
             RK = sum(self.Ps[G.index(g)] for g in K) / len(K)
             V = Afull @ Pr.T @ RK.T
             u, sv, vt = np.linalg.svd(V, full_matrices=False)
-            A = vt[sv > 1e-9 * max(sv[0], 1e-300)] if V.size and sv[0] > 0 else np.zeros((0, len(self.mons)))
+            # rowspace(Afull) is S4-invariant and Pr RK is a projector, so the singular values of V are 0 or 1; at
+            # D = 13 noise values of ~4e-9 passed a 1e-9 cut and leaked ~1e-5 into the face trace
+            A = vt[sv > 1e-6 * max(sv[0], 1e-300)] if V.size and sv[0] > 0 else np.zeros((0, len(self.mons)))
             for copy in range(self.need[r]):
                 self.slots.append(("irrep", f"{r}#{copy}", None, A, off))
                 off += A.shape[0]
@@ -397,6 +404,7 @@ class Setup:
             # (nrows x nrows) U, which is ~21 GB at degree 6
             u, s_, vt = np.linalg.svd(Cm, full_matrices=Cm.shape[0] < Cm.shape[1])
             rk = int((s_ > 1e-9 * max(s_[0], 1e-300)).sum())
+            self.cm_sv = s_
             self.Nlift = vt[rk:].T  # (nl, nfree)
         else:
             self.Nlift = np.zeros((nl, 0))

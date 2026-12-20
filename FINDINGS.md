@@ -1807,8 +1807,101 @@ This tests the F29 open item: a band reaching kh 3 might win back N = 3–5 with
 
 ML5n129q-R stays the degree-5 element of the best pair. To improve on R near kh 3, the space family itself would have to change (kmax 7, or a different own space), not the objective's band.
 
+## F32. Degree 6 with the rate score and face moves: ML6n272-K (λ_max 6× lower, same constant) is 0.41× the previous best degree-6 pair, but still 2.7× ML5n129q-R at 2e-11; the degree-5/6 crossover is far below double-precision reach (verified spaces and conditions; numerical costs)
+
+This follows up the F22/F23/F28/F29 open item: the rate objective of F23 at degree 6, with refined meshes.
+
+**Rate scores of the F21 pairs** (`bloch_hp.py`, kh 0.5–3, band 0.75–1.25; `results/stiffness/rate6/`):
+
+| Pair | λ_max | C(0.5) | C(1) | C(3) | Local rate | Rate score |
+|---|---:|---:|---:|---:|---|---:|
+| ML6n298 + CH209 | 134,557 | 8.1e-13 | 6.8e-13 | 4.0e-13 | 11.5–11.8 | 39.5 |
+| ML6n272 + q208 | 470,238 | 2.4e-13 | 2.3e-13 | 1.8e-13 | 11.7–12.0 | 46.4 |
+| ML5n129q-R (F29) | 22,978 | 1.2e-11 | 1.05e-11 | 3.1e-11 | | **2.68** |
+
+- Unlike A91 at degree 5 (F23), the degree-6 rules have constants that are flat within 2× over the whole band, at the nominal rate 12. A degree-6 rule cannot gain much by flattening its constant.
+- Cost at equal error scales as score·e^(−2/p), and at p = 6 the constant enters only as C^(1/3). A 15× score gap therefore puts the crossover near (2.68/39.5)^15 ≈ 3e-18. The lever at degree 6 is λ_max (√λ), not C.
+- The dd rate objective costs about 240 s per candidate at degree 6, mostly in the 40-digit Gauss–Jordan of `space_hp.lagrange_monomial_coeffs` on a 298×298 system. The float score (kh 2, 3; resolvable at degree 6, F21) costs about 19 s. Optimization therefore used λ_max and the float score, and the dd rate score only rated the end points.
+
+**Face moves at degree 6** (F25's tool, never applied at degree 6; `spaceopt.py --face-moves`, ES λ = 16, 1 BLAS thread). Pass 1 is the λ_max objective with a full-degree rule in the loop: CH209 (degree 15) at kmax 7, CH248 (degree 16) at kmax 8, and exact stiffness at kmax 9 (no degree-17 rule).
+
+| Element | kmax | Parameters | Start (own space) | λ_max, end of pass 1 |
+|---|---:|---:|---:|---:|
+| ML6n298 | 7, CH209 | 1,348 | 134,557 | 105,540 (flat from generation 200) |
+| ML6n298 | 8, CH248 | 1,666 | 245,960 | 41,179 (generation 300; 35,744 at 400) |
+| ML6n298 | 9, exact | 2,135 | 221,258 | 33,490 (generation 260) |
+| ML6n272 | 8, CH248 | | 575,417 | **78,918** (flat from generation 300) |
+
+Pass 2 (`--objective score --kref 2,3`) ran from the ML6n298 pass-1 points. With σ = 0.3 it found nothing better in 20 generations; with σ ≈ 0.05 it fell slowly (about 1% per 20 generations). On the float score the own space + CH209 is 2,676. At generation 100: kmax 8 + CH248 2,109 (0.79×), kmax 9 exact 1,963 (0.73×).
+
+Double-double rate scores of the end points (`results/stiffness/rate6/ML6n298_k8score_g100_CH248.json`, `ML6n272_k8bloch_CH248.json`, `results/space_hp_n298_k9_score_g100.json`):
+
+| Space + rule | λ_max | C(0.75) | C(1) | C(3) | Rate score |
+|---|---:|---:|---:|---:|---:|
+| ML6n298, kmax 8, score g100 + CH248 | 35,958 | 2.1e-12 | 2.0e-12 | 1.4e-12 | 28.8 |
+| ML6n298, kmax 9, score g100, exact | 27,398 | 2.5e-12 | 2.3e-12 | 1.6e-12 | 26.7 (floor 3e-14, above δ at kh 0.5) |
+| **ML6n272-K** (kmax 8, pass 1 only) + CH248 | **78,914** | **2.1e-13** | **2.2e-13** | **1.8e-13** | **18.6** |
+
+- ML6n298's λ_max falls 3.7× but its constant rises 2.8× (as at degrees 4–5 in F25), so the score only gains 0.73×.
+- ML6n272's face moves cut λ_max 6× (5.96× against q208) at an unchanged constant, even without a score pass. Its rate score is 0.40× ML6n272 + q208 and 0.47× ML6n298 + CH209. Why the λ_max objective does not hurt ML6n272's constant, when it does at ML4n88d, ML5n129q and ML6n298, was not investigated.
+
+**Verification** (`results/verify_spaceopt_n{272,298}_k8.log`, `results/stiffness/verify_F32.log`):
+
+| Space | P6 ⊂ U | Exactness on U·P4 | Nodal cond | Face trace | CH248: C6 min weight × n / min bary | C8 | C7 σ_{n−1}/σ₁, σ_n/σ₁ |
+|---|---:|---:|---:|---|---|---|---|
+| ML6n272-K | 2.1e-12 | 4.1e-14 | 104 | 49 on 49 | 0.085 / 1.7e-4 | full degree 16 | 2.8e-7, 2.6e-15 |
+| ML6n298 kmax 8 g100 | 3.9e-15 | 1.2e-14 | 58 | 54 on 54 | 0.085 / 1.7e-4 | full degree 16 | 5.7e-7, 7.5e-16 |
+
+The C7 gap is narrow (σ_{n−1}/σ₁ ~ 3e-7) but clear of the constant mode by eight orders. The spaces are float rows of degree 12 and are not certified (`certify_space.py` was not run at degree 6).
+
+**Mesh test** (`results/mesh_F32.sh`, `mesh_F32b.sh`: `cost_compare.py --space --rule`, Lanczos, 11 modes; `results/meshhp_F32.sh`: `mesh_hp.py` refined, double in parentheses). (error, cost):
+
+| N | ML6n272-K + CH248 | ML6n272 + q208 (F21) | ML6n298 k8 + CH248 | ML6n298 + CH209 (F21) |
+|---|---|---|---|---|
+| 3 | 2.40e-7, 1.01e10 | 2.54e-7, 2.46e10 | 1.67e-6, 8.18e9 | 4.88e-7, 1.55e10 |
+| 4 | 8.21e-9, 3.19e10 | 8.48e-9, 7.78e10 | 6.53e-8, 2.59e10 | 2.06e-8, 4.94e10 |
+| 5 | 5.88e-10, 7.79e10 | 5.94e-10, 1.90e11 | 4.87e-9, 6.32e10 | 1.57e-9, 1.21e11 |
+| 6 | 6.71e-11 (6.81e-11), 1.62e11 | | 5.74e-10, 1.31e11 | |
+| 7 | 1.05e-11 (6.07e-11), 2.99e11 | | | |
+
+- ML6n272-K has q208's error at every N (within 4%) at 0.41× the cost. Its mesh rates are 11.7, 11.8, 11.9, 12.0.
+- At N = 7 the double error (6.1e-11) is 6× the refined one: the double floor ε·λ_max is 2.9e-11 relative there. Degree-6 errors below about 1e-10 need `mesh_hp.py`. N = 7 (366k unknowns, 12 threads) took 68 min of Lanczos and 70 s of refinement, beside N = 6.
+- ML6n298 k8 has 3.1–3.4× CH209's error at 0.52× the cost: about 0.78× at equal error, as its 0.73× score predicts.
+
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F32.json`; * = extrapolated):
+
+| Error | ML5n129q-R | ML6n298 + CH209 | ML6n272 + q208 | ML6n298 k8 + CH248 | **ML6n272-K + CH248** | Best degree 6 / degree 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1e-7 | **4.4e9** | 2.8e10 | 3.4e10 | 2.2e10 | 1.4e10 | 3.2 |
+| 1e-8 | **9.3e9** | 6.4e10 | 7.4e10 | 4.9e10 | 3.0e10 | 3.2 |
+| 1e-9 | **1.9e10** | 1.4e11* | 1.6e11 | 1.1e11 | 6.5e10 | 3.4 |
+| 1e-10 | **4.5e10** | 3.2e11* | 3.5e11* | 2.4e11* | 1.4e11 | 3.1 |
+| 2e-11 | **8.8e10** | 5.5e11* | 5.9e11* | 4.1e11* | 2.4e11 | 2.7 |
+| 1e-12 | **3.0e11*** | 1.6e12* | 1.6e12* | 1.1e12* | 6.5e11* | 2.2 |
+| 1e-13 | **7.9e11*** | 3.5e12* | 3.5e12* | 2.5e12* | 1.4e12* | 1.8 |
+
+**Consequence.**
+- ML6n272-K + CH248 is the cheapest degree-6 element at every error: 0.40–0.41× ML6n272 + q208 and 0.44–0.50× ML6n298 + CH209 (the F21 best). It is measured down to 1e-11.
+- Degree 5 (ML5n129q-R) stays 2.7–3.4× cheaper from 1e-7 to 2e-11, where both are measured. The ratio falls about 13% per decade of error (rates 12 against 9.65). Extrapolated, it reaches 1 near 1e-17 to 1e-18, far below double-precision reach. The rate-score model (crossover near (2.68/18.6)^15 ≈ 2e-13) is about 2× more optimistic than the meshes, as it already was for ML6n298 + CH209 (score-predicted ratio 3.7, measured 7.4 at 1e-9).
+- So at every error a double-precision computation can reach, the cheapest elements remain ML4n88d-SR + A91 above 1.6–1.8e-9 and ML5n129q-R below it. Degree 6 would need about 3× less λ_max at its current constant to become competitive at 1e-12.
+
+**Bug fixed: `spaceopt.py` at kmax 9 (D = 13).** Every candidate failed the face-trace check, so the F15 kmax-9 run (`results/spaceopt_bloch_n311_k9.log`) and the first kmax-9 run here never moved from their start. The irrep slots are rows of V = Afull·(P_r R_K). Since rowspace(Afull) is S4-invariant and P_r R_K is a projector, the singular values of V are 0 or 1. At D = 13, noise values of about 4e-9 passed the 1e-9 cut and added non-bubble rows that leaked 1e-5 into the face trace. The cut is now 1e-6. The bubble pool is also restricted to bubble monomials, which is the same span in exact arithmetic. ML4n88d-SR, ML5n129q-R and the degree-6 seeds at kmax 7 and 8 reproduce their space rows to 3e-14.
+
+Lessons:
+1. At degree p, cost at equal error depends on the error constant only as C^(2/p). Rate objectives, which pay at degrees 4–5, matter little at degree 6; λ_max does.
+2. A λ_max-only face-move pass does not always inflate the constant: at ML6n272 it left it unchanged. Score every pass-1 end point before running a score pass from it.
+3. When stopping runs by command-line match, match on `--out`, not on a path that may appear in another run's `--init`. One stop here also caught the score run started from that checkpoint, which then resumed from its own checkpoint.
+
+Files:
+- Code: `src/spaceopt.py` (irrep-slot cut, bubble pool).
+- Spaces: `results/spaceopt_bloch_n272_k8_face_ch248{.log,_last.json}` (ML6n272-K), `results/spaceopt_score_n298_k8_face_ch248{.log,_part1.log,_sig03.log,_g40.json,_g100.json,_last.json}`, `results/spaceopt_score_n298_k9_face{.log,_g100.json,_last.json}`, `results/spaceopt_bloch_n298_k{7,8,9}_face*` (pass 1), `results/spaceopt_seed_n{298,272}_k*_face.{json,log}`.
+- Scores: `results/stiffness/rate6/*.{json,log}`, `results/space_hp_n298_k9_score_g100.{json,log}`.
+- Verification: `results/verify_spaceopt_n{272,298}_k8.log`, `results/stiffness/verify_F32.log`.
+- Meshes: `results/mesh_F32{,b}.sh`, `results/meshhp_F32.sh`, `results/mesh_F32.times`, `results/meshhp_F32.times`, `results/cost_ML6n{298,272}K8_ch248_N*.{json,log}`, `results/meshhp_ML6n272K8_ch248_N{6,7}.{json,log}`, `results/cost_table_F32.json`.
+
 ## Open
 
 - F29/F30: ML4n88d-SR + A91 (degree 4, cheapest to 1.6–1.8e-9) and ML5n129q-R (degree 5, below) are the current best pair. Both are fully proven: the spaces (F29), A91, and C6–C8 for ML4n88d-SR + A91 (F30). The costs are numerical. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. Widening it to kh 3 does not pay (F31): the space falls back to ML5n129q-S's constants. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
-- F22/F23/F28/F29: the degree-4/5 crossover is pinned at 1.6–1.8e-9 (F29/F30, ML5n129q-R; degree 4 measured to 2.3e-11 in F28). The rate objective of F23 has been applied at degree 4 (F26) but not at degree 6; degree 6 would also need refined meshes, and a solo `mesh_hp.py` run at about 1.1M unknowns needs about 10 GB free.
+- F22/F23/F28/F29: the degree-4/5 crossover is pinned at 1.6–1.8e-9 (F29/F30, ML5n129q-R; degree 4 measured to 2.3e-11 in F28).
+- F32: degree 6 (ML6n272-K + CH248, measured to 1e-11 with refined meshes) stays 2.7–3.4× costlier than ML5n129q-R; the degree-5/6 crossover extrapolates to about 1e-17. Not tried: a score pass on ML6n272-K (pass 1 left its constant unchanged), ML6n272 at kmax 9 (now possible after the F32 fix), certifying the degree-6 spaces, and a faster dd Lagrange solve (iterative refinement instead of 40-digit Gauss–Jordan) that would make the rate objective usable inside spaceopt at degree 6.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.

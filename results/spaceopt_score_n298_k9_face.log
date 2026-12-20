@@ -1,0 +1,9 @@
+setup 133s: n=298, interior=120, orbits [('I4', 4), ('I4', 4), ('I4', 4), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I24', 24)]; rank(P_p + lifts) 228; irreps interior {'triv': 11, 'sign': 1, 'two': 9, 'std': 20, 'stdsign': 10}, forced {'triv': 5, 'sign': 1, 'two': 4, 'std': 8, 'stdsign': 4}; face trace dim 54; lift params 1600 -> 1490 after 48 relations; slots [('lift', '(4, 3, 3, 0)', 143), ('lift', '(4, 4, 2, 0)', 143), ('lift', '(5, 3, 2, 0)', 257), ('lift', '(5, 4, 1, 0)', 257), ('lift', '(6, 2, 2, 0)', 143), ('lift', '(6, 3, 1, 0)', 257), ('lift', '(7, 2, 1, 0)', 257), ('lift', '(8, 1, 1, 0)', 143), ('irrep', 'triv#0', 15), ('irrep', 'triv#1', 15), ('irrep', 'triv#2', 15), ('irrep', 'triv#3', 15), ('irrep', 'triv#4', 15), ('irrep', 'triv#5', 15), ('irrep', 'two#0', 15), ('irrep', 'two#1', 15), ('irrep', 'two#2', 15), ('irrep', 'two#3', 15), ('irrep', 'two#4', 15), ('irrep', 'std#0', 31), ('irrep', 'std#1', 31), ('irrep', 'std#2', 31), ('irrep', 'std#3', 31), ('irrep', 'std#4', 31), ('irrep', 'std#5', 31), ('irrep', 'std#6', 31), ('irrep', 'std#7', 31), ('irrep', 'std#8', 31), ('irrep', 'std#9', 31), ('irrep', 'std#10', 31), ('irrep', 'std#11', 31), ('irrep', 'stdsign#0', 18), ('irrep', 'stdsign#1', 18), ('irrep', 'stdsign#2', 18), ('irrep', 'stdsign#3', 18), ('irrep', 'stdsign#4', 18), ('irrep', 'stdsign#5', 18)]; parameters 2135
+no valid random choice
+warm start: lambda_max*h^2 2177.3
+  es it 0: best lambda_max*h^2 2172.3, sigma 0.0499, 533s
+  es it 20: best lambda_max*h^2 2055.2, sigma 0.0476, 1431s
+  es it 40: best lambda_max*h^2 2028.2, sigma 0.0459, 2295s
+  es it 60: best lambda_max*h^2 1996.5, sigma 0.0445, 3149s
+  es it 80: best lambda_max*h^2 1979.7, sigma 0.0434, 4005s
+  es it 100: best lambda_max*h^2 1963.5, sigma 0.0424, 4884s

@@ -1,0 +1,24 @@
+setup 41s: n=298, interior=120, orbits [('I4', 4), ('I4', 4), ('I4', 4), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I12', 12), ('I24', 24)]; rank(P_p + lifts) 228; irreps interior {'triv': 11, 'sign': 1, 'two': 9, 'std': 20, 'stdsign': 10}, forced {'triv': 5, 'sign': 1, 'two': 4, 'std': 8, 'stdsign': 4}; face trace dim 54; lift params 1252 -> 1162 after 48 relations; slots [('lift', '(4, 3, 3, 0)', 113), ('lift', '(4, 4, 2, 0)', 113), ('lift', '(5, 3, 2, 0)', 200), ('lift', '(5, 4, 1, 0)', 200), ('lift', '(6, 2, 2, 0)', 113), ('lift', '(6, 3, 1, 0)', 200), ('lift', '(7, 2, 1, 0)', 200), ('lift', '(8, 1, 1, 0)', 113), ('irrep', 'triv#0', 13), ('irrep', 'triv#1', 13), ('irrep', 'triv#2', 13), ('irrep', 'triv#3', 13), ('irrep', 'triv#4', 13), ('irrep', 'triv#5', 13), ('irrep', 'two#0', 12), ('irrep', 'two#1', 12), ('irrep', 'two#2', 12), ('irrep', 'two#3', 12), ('irrep', 'two#4', 12), ('irrep', 'std#0', 24), ('irrep', 'std#1', 24), ('irrep', 'std#2', 24), ('irrep', 'std#3', 24), ('irrep', 'std#4', 24), ('irrep', 'std#5', 24), ('irrep', 'std#6', 24), ('irrep', 'std#7', 24), ('irrep', 'std#8', 24), ('irrep', 'std#9', 24), ('irrep', 'std#10', 24), ('irrep', 'std#11', 24), ('irrep', 'stdsign#0', 13), ('irrep', 'stdsign#1', 13), ('irrep', 'stdsign#2', 13), ('irrep', 'stdsign#3', 13), ('irrep', 'stdsign#4', 13), ('irrep', 'stdsign#5', 13)]; parameters 1666
+no valid random choice
+warm start: lambda_max*h^2 2.4596e+05
+  es it 0: best lambda_max*h^2 1.545e+05, sigma 0.299, 186s
+  es it 20: best lambda_max*h^2 93570, sigma 0.282, 821s
+  es it 40: best lambda_max*h^2 72505, sigma 0.27, 1493s
+  es it 60: best lambda_max*h^2 72505, sigma 0.262, 2039s
+  es it 80: best lambda_max*h^2 64711, sigma 0.255, 2361s
+  es it 100: best lambda_max*h^2 64451, sigma 0.249, 2692s
+  es it 120: best lambda_max*h^2 59929, sigma 0.245, 3011s
+  es it 140: best lambda_max*h^2 53740, sigma 0.241, 3541s
+  es it 160: best lambda_max*h^2 53239, sigma 0.239, 4077s
+  es it 180: best lambda_max*h^2 50134, sigma 0.236, 4483s
+  es it 200: best lambda_max*h^2 44496, sigma 0.234, 4884s
+  es it 220: best lambda_max*h^2 42149, sigma 0.232, 5247s
+  es it 240: best lambda_max*h^2 42149, sigma 0.23, 5606s
+  es it 260: best lambda_max*h^2 42149, sigma 0.229, 5951s
+  es it 280: best lambda_max*h^2 42149, sigma 0.228, 6329s
+  es it 300: best lambda_max*h^2 41179, sigma 0.227, 6697s
+  es it 320: best lambda_max*h^2 39327, sigma 0.226, 7256s
+  es it 340: best lambda_max*h^2 37990, sigma 0.226, 7963s
+  es it 360: best lambda_max*h^2 35891, sigma 0.225, 8662s
+  es it 380: best lambda_max*h^2 35744, sigma 0.225, 9394s
+  es it 400: best lambda_max*h^2 35744, sigma 0.225, 10127s

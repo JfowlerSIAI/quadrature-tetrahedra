@@ -1,0 +1,1 @@
+{"element": "ML6n272+spaceopt_bloch_n272_k8_face_ch248_last", "rule": "CA-T3-16-248-PI-CH.json", "N": 5, "dofs": 143106, "rel_error": 5.879085299731511e-10, "modes": 11, "lambda_max": 1969713.5988811024, "work_per_step": 55488000, "cost": 77875457867.53722}
