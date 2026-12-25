@@ -9,7 +9,7 @@
    - p − 1 nodes per edge, from orbits E(a) of size 12 and the midpoint of size 6;
    - per face, (face-trace dimension − 3 − 3(p−1)) nodes from face orbits F3, F(a) and F6(a,b);
    - the rest in the interior, from orbits of size 1, 4, 6, 12 and 24.
-   Keep a pattern only if it has at least as many unknowns as equations.
+   Keep a pattern only if it has at least as many unknowns as equations. This is a search filter, not a proof: an overdetermined system can have solutions, so a skipped pattern is not excluded.
 4. **Solve.** Use Levenberg–Marquardt with many random starts for each pattern. Accept a solution only if:
    - the residual is below 1e-13,
    - all weights are positive,
@@ -32,4 +32,4 @@
 ## Stop rules
 
 - Stop a pattern when random starts plateau at residual ≥ 1e-6.
-- Report "not found" as not found. Claim nonexistence only with an algebraic certificate (Gröbner basis or certified homotopy), never from random starts alone.
+- Report "not found" as not found. Claim nonexistence only with an algebraic certificate (Gröbner basis or certified homotopy), never from random starts or an equation count alone.

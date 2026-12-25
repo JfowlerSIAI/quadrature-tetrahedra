@@ -49,6 +49,22 @@ This plausibly explains why earlier hand searches stopped at degree 4.
 
 The smallest spaces with a gap of at least 0 have **104 nodes**: face count 12 per face (a 27-node face trace), interior 28, 24 equations and 24 unknowns, pattern V, 2E, 4F, 4I4, I12. Stage 2 runs the solver on these 313 tasks.
 
+**What the gap shows, and what it does not (verified exact counts).** The gap is a search filter, not a proof. An overdetermined polynomial system can be consistent, so a negative gap does not exclude an element: spaces skipped for it were not solved, and they are not excluded.
+
+The total also hides where a deficit lies. A function in U·P_{p−2} that vanishes on the boundary involves only the interior nodes, one that vanishes on the edges only the face and interior nodes, and so on. So the equations split into a vertex, an edge, a face and an interior block, and each block involves only its own nodes and those further inside. For U(p, p1, p2, p3) with p ≤ p1 ≤ p2 ≤ p3 the blocks have 1, P₂(p1+p−4), P₃(p2+p−5) and P₄(p3+p−6) equations, where P_k(n) is the number of partitions of n into at most k parts. Unknowns − equations by block, for the spaces with gap 0 or 1 that were searched with p1 > p, and for U(5,5,7,8):
+
+| Space | Gap | Vertex, edge, face, interior | Exact solutions found |
+|---|---:|---|---:|
+| U(4,5,5,5), U(4,5,5,6) | 0 | 0, +1, 0, −1 | 0 |
+| U(4,5,6,6), U(4,6,6,6) | +1 | 0, +1, +1, −1 | 0 |
+| U(5,6,7,7), U(5,7,7,7) | 0 | 0, +1, +1, −2 | 0 |
+| U(5,6,6,8) | 0 | 0, +1, −1, 0 | 0 |
+| U(6,7,8,10) | +1 | 0, +1, 0, 0 | 0 |
+| U(5,6,6,9) | +1 | 0, +1, −1, +1 | 10 (F16) |
+| U(5,5,7,8) | +1 | 0, 0, +1, 0 | 155 (F4) |
+
+Seven of the eight spaces without solutions are short of unknowns in the interior or the face block, whatever the total says. `python src/check_counts.py` recomputes these counts.
+
 ## F4. A degree-5 mass-lumped tetrahedron with 123 nodes (verified exactness; numerical convergence)
 
 **Space:** U(5,5,7,8) = P5 + face bubbles x0x1x2·P4 + interior bubbles x0x1x2x3·P4. The face trace is the 30-node degree-5 triangle space.
@@ -307,7 +323,7 @@ Margins improved in some cases (for example −329 to −13, −3.4 to −0.27, 
 
 ## F14. No new degree-5 elements between 123 and 140 nodes (numerical)
 
-Stage 1 over P5 + ≤3 face orbits (degrees 6–8) + ≤3 interior orbits (degrees 6–9), 123–140 nodes, gives 42,478 distinct spaces and 1,133 tasks with at least as many unknowns as equations (4,522 s). Stage 2 ran 300 starts per task (1,311 s, 12 workers) and found **no valid element**. Exact solutions appeared in only 3 tasks (two at 123 nodes, one at 133), all with negative weights. U(5,5,7,8) has more orbits than this family allows, so ML5n123 is not among these spaces. The search for a degree-5 element with a smaller λ_max through other node sets found nothing; improving the space (F9) remains the lever. Results: `results/p5_123_140_stage2*`, `results/p5_stage1_123_140*`.
+Stage 1 over P5 + ≤3 face orbits (degrees 6–8) + ≤3 interior orbits (degrees 6–9), 123–140 nodes, gives 42,478 distinct spaces and 1,133 tasks with at least as many unknowns as equations (4,522 s). Stage 2 ran 300 starts per task (1,311 s, 12 workers) and found **no valid element**. Exact solutions appeared in only 3 tasks (two at 123 nodes, one at 133), all with negative weights. U(5,5,7,8) is one of these spaces: P5 + 4.1.1, 3.2.1, 4.2.1 + 4.1.1.1, 4.2.1.1, 3.3.1.1 has the same span (exact rank 123 for each and for both together). Its 300 starts gave one exact solution, with a negative weight, so stage 2 missed ML5n123. F4 found 22 valid solutions there in 26,000 starts, about one per 1,200, so 300 starts miss them about 3 times in 4. "No valid element" is weak evidence at this number of starts. The search for a degree-5 element with a smaller λ_max through other node sets found nothing; improving the space (F9) remains the lever. Results: `results/p5_123_140_stage2*`, `results/p5_stage1_123_140*`.
 
 ## F15. A degree-6 mass-lumped tetrahedron with 311 nodes (proven existence and unisolvence)
 
@@ -422,7 +438,7 @@ The dispersion error is the relative error of the lowest Bloch eigenvalue on the
 
 Files: `results/elements/ML6n283*.json` and `results/elements/ML6n238*.json`; `results/p6_ML6n{283,238}.jsonl`; `results/p6_maxmin_668*.json` and `results/p6_maxmin_661111*.json`; `results/p6_anneal_margin_{66811,p2_8_11}.*`; `results/p6_anneal_lmax_668*`; `results/cost_ML6n{283,238}.json`.
 
-**ML6n272 in U(6,7,9,11): the cheapest degree-6 element (proven).** The cost model above says to cut unknowns per cell or the error constant. Interior nodes count 6× per cell, so I first tried interior degree p3 = 10 (84 interior nodes instead of 120). Five such spaces have positive gaps: U(6,6,10,10) gap 4, U(6,7,10,10) gap 5, U(6,7,9,10) gap 3, U(6,6,9,10) gap 2 and U(6,7,8,10) gap 1. p3 = 9 leaves a gap ≤ 0. All five almost never solve: 60,000 starts each gave one exact solution in total (U(6,6,9,10), margin −132). The edge-enriched U(6,7,9,11) (p1 = 7, 3 E orbits and no E2, 272 nodes, gap 7) gave 9 exact solutions. Margin annealing (6 × 8 walkers) turned solution 3 positive, and Bloch λ_max annealing (12 × 1,200 steps, floor 5e-4) took it to 5.75e5.
+**ML6n272 in U(6,7,9,11): the cheapest degree-6 element (proven).** The cost model above says to cut unknowns per cell or the error constant. Interior nodes count 6× per cell, so I first tried interior degree p3 = 10 (84 interior nodes instead of 120). Five such spaces have positive gaps: U(6,6,10,10) gap 4, U(6,7,10,10) gap 5, U(6,7,9,10) gap 3, U(6,6,9,10) gap 2 and U(6,7,8,10) gap 1. With p3 = 9 the interior block alone is two equations short (16 unknowns, 18 equations; F3), although the total gap is 0 for U(6,6,9,9) and +1 for U(6,7,9,9). All five almost never solve: 60,000 starts each gave one exact solution in total (U(6,6,9,10), margin −132). The edge-enriched U(6,7,9,11) (p1 = 7, 3 E orbits and no E2, 272 nodes, gap 7) gave 9 exact solutions. Margin annealing (6 × 8 walkers) turned solution 3 positive, and Bloch λ_max annealing (12 × 1,200 steps, floor 5e-4) took it to 5.75e5.
 
 The scorer `src/p6_dispersion.py` uses unknowns per cell × √(Bloch λ_max) × e(kh=3)^(1/3), with the high-precision stiffness matrix (2–6 min per element):
 
@@ -605,7 +621,7 @@ F16 searched only the four smallest degree-4 spaces with p1 = 5. This finding se
 | U(4,6,8,9) | 174 | 624 | 10 | 1,749 | 44 | 4.22e5 | 1.1e-4 | 4,260 |
 | *ML4n72* (U(4,5,5,7)) | 72 | 221 | 2 | | | 1.09e4 | 2.3e-4 | *349* |
 
-The gap-1 space U(4,6,6,6) gave no exact solutions, like every gap ≤ 1 space at degrees 4–6. It is the only space with fewer unknowns per cell than ML4n72. The best e(kh=3) per space ranges from about ML4n72's (U(4,5,5,8), U(4,5,5,9)) to 130× below it (U(4,6,7,9)). Spaces with p1 = 6 mostly have the smallest: e(kh=2) for U(4,6,6,7) is 9× below ML4n72's, and e(kh=1) is 8× below. The largest spaces lose on unknowns per cell and on λ_max.
+The gap-1 space U(4,6,6,6) gave no exact solutions; its interior block has 4 unknowns for 5 equations (F3). A gap of 1 does not rule them out in general: U(5,5,7,8) (F4) and U(5,6,6,9) (F16) have exact solutions. U(4,6,6,6) is the only one of these spaces with fewer unknowns per cell than ML4n72. The best e(kh=3) per space ranges from about ML4n72's (U(4,5,5,8), U(4,5,5,9)) to 130× below it (U(4,6,7,9)). Spaces with p1 = 6 mostly have the smallest: e(kh=2) for U(4,6,6,7) is 9× below ML4n72's, and e(kh=1) is 8× below. The largest spaces lose on unknowns per cell and on λ_max.
 
 **The kh=1 score is not a reliable predictor.** It ranks U(4,6,7,8) #246 first (0.53 against 4.8 for ML4n72), with e(kh=1) ≈ 4e-11. On the mesh, though, #246 costs the same as ML5n129 (table below). The cube test with 11 modes at N = 2–6 runs at |k|h ≈ 2–5, where higher-order terms matter. The kh=3 score picked out the two leaders, but beyond that it is only a rough guide: it puts #246 well ahead of ML4n72, while on the mesh the two cost the same down to 5e-6.
 
@@ -1672,7 +1688,7 @@ This follows up the F26 open item.
 
 With these and ML5n129q-R (below), the cheapest elements at every measured error are proven elements, not just verified ones. The stiffness rules (A91, q209) remain verified in double (C6–C8), as before. ML5n156a has no node certificate, so its spaces cannot be certified this way.
 
-**A91 and MPC203 decomposed** (`src/stiffness_chiral.py`). These atlas rules are only rotation-invariant (group A4): besides S4 orbits they have 12-point orbits with four distinct coordinates (A91: 6, MPC203: 14), whose mirror images are not in the rule. `orbit_decomposition` now returns these as orbit type R12. An A4 rule must also be exact on the alternating polynomials Δ·Sym, whose integrals are 0. `ChiralProblem` adds these rows, Σ over R12 orbits of 12·w·alt_λ(rep) = 0 for λ with 4 distinct parts (6 at degree 11, 10 at degree 13). The Jacobian was checked by central differences (2e-10 relative). The S4 tools (`stiffness_elim.to_problem`, `rule_points`, `add_orbits`) accept R12.
+**A91 and MPC203 decomposed** (`src/stiffness_chiral.py`). These atlas rules are only rotation-invariant (group A4): besides S4 orbits they have 12-point orbits with four distinct coordinates (A91: 6, MPC203: 14), whose mirror images are not in the rule. `orbit_decomposition` now returns these as orbit type R12. An A4 rule must also be exact on the alternating polynomials Δ·Sym, whose integrals are 0. `ChiralProblem` adds these rows, Σ over R12 orbits of 12·w·alt_λ(rep) = 0 for λ with 4 distinct parts (6 at degree 11, 11 at degree 13). The Jacobian was checked by central differences (2e-10 relative). The S4 tools (`stiffness_elim.to_problem`, `rule_points`, `add_orbits`) accept R12.
 - At full degree 11, A91 is isolated: 33 equations (27 symmetric + 6 alternating), 33 unknowns. So on ML4n88d-SR (C8 = full degree 11) A91 has no family of its own.
 - MPC203 has a 1-parameter family at degree 15 and a 23-parameter family at degree 13 (= C8 of ML5n129q-S and ML5n156a-A).
 

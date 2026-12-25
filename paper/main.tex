@@ -22,7 +22,7 @@
 Continuous mass-lumped finite elements on tetrahedra were known up to degree four.
 We report the first elements of degree five (115, 123 and 129 nodes) and degree six (238 to 311 nodes), found by a systematic search over enriched polynomial spaces and node orbit patterns.
 Existence, positivity of the weights, interiority of the nodes and unisolvence are proven for every reported element by interval Krawczyk tests.
-Equation counting explains why degree five was not reached by hand: in Mulder's family of spaces the smallest ones have fewer unknowns than accuracy equations.
+Equation counting suggests why degree five was not reached by hand: in Mulder's family of spaces the smallest ones have fewer unknowns than accuracy equations.
 Two further observations decide the efficiency of the elements.
 First, enriching the edges (edge degree $p+1$) lowers the dispersion error constant by up to an order of magnitude; it also yields new degree-four elements with 72, 88 and 94 nodes.
 Second, with the nodes and weights fixed, the accuracy conditions are linear in the space, so the space itself can be optimized; doing so against a small-wavenumber dispersion objective lowers both the largest eigenvalue and the error constant about 2.5-fold at degrees four and five, and the optimized spaces are again certified.
@@ -40,8 +40,8 @@ On tetrahedra the highest degree has been four: Geevers, Mulder and van der Vegt
 
 This paper makes four contributions.
 \begin{enumerate}
-\item A systematic search, exhaustive over the orbit patterns admitted by each space, that reproduces the published elements and finds elements of degree five and six (Section~\ref{sec:elements}). Each element comes with a computer-assisted existence proof.
-\item An explanation of the difficulty: the minimal spaces at degree five and six have an equation deficit (Section~\ref{sec:counts}).
+\item A systematic search, exhaustive over the admissible orbit patterns with at least as many unknowns as equations, that reproduces the published elements and finds elements of degree five and six (Section~\ref{sec:elements}). Each element comes with a computer-assisted existence proof.
+\item A likely explanation of the difficulty: the minimal spaces at degree five and six have an equation deficit (Section~\ref{sec:counts}).
 \item The observation that the space is a design variable as important as the nodes. At fixed nodes the accuracy equations are linear in the space; optimizing it, including the face trace, gives the cheapest elements at every accuracy we could measure (Section~\ref{sec:spaceopt}).
 \item A cost comparison across degrees four to six at equal accuracy down to relative errors of $10^{-11}$, together with stiffness quadrature rules matched to the elements (Sections~\ref{sec:stiffness}--\ref{sec:cost}).
 \end{enumerate}
@@ -93,7 +93,9 @@ Elements are compared on the Dirichlet Laplacian on the unit cube, meshed with $
 
 \section{Equation counts}\label{sec:counts}
 
-Table~\ref{tab:counts} lists the invariant equations and the best surplus of unknowns for Mulder's spaces of degree five and six. All 9{,}684 spaces of the form $\Pp_5$ plus at most two face orbits (degrees 6--8) and two interior orbits (degrees 6--9) have fewer unknowns than equations; with up to three orbits each, 89{,}719 spaces below 123 nodes give 308 with surplus $\ge0$, the smallest at 104 nodes. A nonnegative surplus is necessary but far from sufficient: among the edge-enriched spaces scanned at degrees four to six, no space with surplus $\le1$ gave any exact solution, and the square system $\U(6,6,8,10)$ gave none in $6.6\cdot10^5$ starts.
+Table~\ref{tab:counts} lists the invariant equations and the best surplus of unknowns for Mulder's spaces of degree five and six. All 9{,}684 spaces of the form $\Pp_5$ plus at most two face orbits (degrees 6--8) and two interior orbits (degrees 6--9) have fewer unknowns than equations; with up to three orbits each, 89{,}719 spaces below 123 nodes give 308 with surplus $\ge0$, the smallest at 104 nodes. The surplus is a search filter, not a proof: an overdetermined polynomial system can be consistent, so a negative surplus does not exclude an element.
+Nor is a nonnegative surplus enough. Of the nine edge-enriched spaces with surplus 0 or 1 that we searched at degrees four to six, only $\U(5,6,6,9)$ gave exact solutions, and the square system $\U(6,6,8,10)$ gave none in $6.6\cdot10^5$ starts.
+The total hides where a deficit lies. A function in $\U\cdot\Pp_{p-2}$ that vanishes on the boundary involves only the interior nodes, one that vanishes on the edges only the face and interior nodes, and so on, so the equations split into a vertex, an edge, a face and an interior block. For $\U(p,p_1,p_2,p_3)$ these have $1$, $P_2(p_1+p-4)$, $P_3(p_2+p-5)$ and $P_4(p_3+p-6)$ equations, where $P_k(n)$ counts the partitions of $n$ into at most $k$ parts. Seven of the eight spaces without solutions are short of unknowns in the interior or the face block.
 
 \begin{table}[t]\centering\small
 \caption{Invariant accuracy equations and the best surplus (unknowns $-$ equations) over admissible patterns. $^\dagger$: spaces containing elements reported here.}\label{tab:counts}
@@ -146,7 +148,7 @@ The first element found, ML5n123 in $\U(5,5,7,8)$, lies on a one-parameter famil
 The dispersion error constant varies far more between spaces than along a solution family. Raising the edge degree to $p_1=p+1$ lowers it consistently: all twelve positive solutions first found in $\U(5,6,7,8)$ have constants 8--25 times smaller than ML5n123's, some at nearly the same $\lmax$, which makes ML5n129 2.2--2.5 times cheaper than ML5n123 at every error. At degree four the same step gives ML4n72, and one more face and interior degree gives ML4n88 and ML4n94; the smallest spaces with surplus three are the best, not the largest. ML4n88d and ML5n129q are the points of their families obtained by annealing the node parameters on the score \eqref{eq:score} with a stiffness rule in the loop (Section~\ref{sec:stiffness}). Their nodes and weights are given in Appendix~\ref{app:nodes}.
 
 \paragraph{Degree six.}
-In $\U(6,6,p_2,p_3)$, exact solutions appear only from surplus four on, and initially every one has a negative weight. Continuation of the smallest margin by linear programming and annealing turned several families positive; annealing on $\lmax$ then reduced it by up to four orders of magnitude (ML6n311 to ML6n311b). Here the top eigenvector lives mostly on face nodes, so the face level $p_2$, not the interior, controls $\lmax$; edge enrichment (ML6n272) again gives the smallest error constant, $7.7\times$ below ML6n298's.
+In $\U(6,6,p_2,p_3)$, we found exact solutions regularly only for $p_3\ge11$, where the interior block has at least four spare unknowns; for $p_3=10$, where that block is square, a single one turned up, in $\U(6,6,9,10)$ (surplus two). Initially every one has a negative weight. Continuation of the smallest margin by linear programming and annealing turned several families positive; annealing on $\lmax$ then reduced it by up to four orders of magnitude (ML6n311 to ML6n311b). Here the top eigenvector lives mostly on face nodes, so the face level $p_2$, not the interior, controls $\lmax$; edge enrichment (ML6n272) again gives the smallest error constant, $7.7\times$ below ML6n298's.
 
 \section{Optimizing the space at fixed nodes}\label{sec:spaceopt}
 
@@ -251,7 +253,7 @@ The comparison has three limitations. The cost model counts stored element matri
 \section{Conclusions}
 
 Mass-lumped tetrahedra exist at degrees five and six, with proven existence. Their practical value depends less on the node count than on the space: edge enrichment and space optimization at fixed nodes, scored by a dispersion objective matched to the target error, change the cost by an order of magnitude, while more random starts within a space changed it by at most a few percent. For relative errors above about $1.7\cdot10^{-9}$ the best choice we found is a degree-four element with 88 nodes and a 91-point stiffness rule; below that, a degree-five element with 129 nodes.
-Nonexistence of smaller elements is not claimed: the searches are exhaustive over patterns but not over solutions, and the negative results (no degree-five element below 115 nodes, none in $\U(5,7,7,8)$, whose families stall at a margin of $-0.014$) rest on random starts. Certified global methods appear out of reach for these systems (Bézout numbers, or Jacobian conditions beyond double precision).
+Nonexistence of smaller elements is not claimed: the searches are exhaustive over the patterns with nonnegative surplus but not over solutions. Patterns with a negative surplus were skipped, not excluded, and the other negative results (no degree-five element below 115 nodes, none in $\U(5,7,7,8)$, whose families stall at a margin of $-0.014$) rest on random starts. Certified global methods appear out of reach for these systems (Bézout numbers, or Jacobian conditions beyond double precision).
 
 \paragraph{Data availability.}
 Nodes, weights (50 digits), spaces, stiffness rules, interval certificates and all scripts are in the supplementary repository.
