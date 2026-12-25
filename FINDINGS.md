@@ -216,7 +216,7 @@ In every box, all non-structural barycentric coordinates are proven positive.
 
 **Negative control:** with the centre shifted by 5e-30 in one parameter, so that the true solution lies outside the box, the test fails (offset 28 r).
 
-**Conclusion:** each element provably exists. There is a unique exact solution of the Geevers accuracy equations within 1e-30 of the stored digits, with strictly positive weights, interior nodes, and a nodal basis on both the element and the face trace. Certificates are in `results/elements/*-certificate.json`.
+**Conclusion:** each element provably exists. There is an exact solution of the Geevers accuracy equations within 1e-30 of the stored digits, with strictly positive weights, interior nodes, and a nodal basis on both the element and the face trace. For ML5n115 it is the only solution in the box. For the two 123-node elements it is the only one with the first edge parameter held at its stored value: they have 24 independent equations in 25 unknowns, so nearby values of that parameter give other exact solutions within the same distance. Certificates are in `results/elements/*-certificate.json`.
 
 ## F11. The stiffness quadrature for ML5n115 is just a full degree-11 rule (verified exact count)
 
