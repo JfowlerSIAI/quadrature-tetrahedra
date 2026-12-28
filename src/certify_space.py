@@ -104,6 +104,30 @@ def arbm(M):
     return arb_mat(M.nrows(), M.ncols(), [arb(M[i, j]) for i in range(M.nrows()) for j in range(M.ncols())])
 
 
+def project(Bm, zf, label):
+    """Enclose the projection of zf onto ker Bm and bound the largest coefficient shift."""
+    zf_a = arbm(zf.reshape(-1, 1))
+    if Bm is None:
+        return zf_a, 0.0
+    Bt = Bm.transpose()
+    try:
+        # Preconditioning keeps the interval widths in check for lift constraints.
+        y = (Bm * Bt).solve(Bm * zf_a, algorithm="precond")
+    except ZeroDivisionError as exc:
+        raise SystemExit(f"verified projection failed for {label}") from exc
+    correction = Bt * y
+    if not all(correction[k, 0].is_finite() for k in range(len(zf))):
+        raise SystemExit(f"nonfinite projection for {label}")
+    # Round outwards only when converting the final bound for the certificate.
+    upper = max(abs(correction[k, 0]).upper() for k in range(len(zf)))
+    shift = float(upper)
+    if arb(shift) < upper:
+        shift = float(np.nextafter(shift, np.inf))
+    if not np.isfinite(shift) or arb(shift) < upper:
+        raise SystemExit(f"could not bound shift for {label}")
+    return zf_a - correction, shift
+
+
 def rad_max(M):
     return max(float(M[i, j].rad()) for i in range(M.nrows()) for j in range(M.ncols()))
 
@@ -525,33 +549,6 @@ def main():
             rows.append([g[k, 0] for k in range(g.nrows())])
         return arb_mat(len(rows), len(rows[0]), [v for row in rows for v in row]) if rows else None
 
-    def verified_solve(A, r):
-        """Enclosure of A^-1 r for every A, r in the balls (Rump's residual bound with a float inverse R):
-        y0 = R mid(r); E = I - R A; if ||E||_inf < 1 then |y - y0|_inf <= ||R (r - A y0)||_inf / (1 - ||E||_inf)."""
-        m = A.nrows()
-        Am = np.array([[float(A[i, j].mid()) for j in range(m)] for i in range(m)])
-        Rf = np.linalg.inv(Am)
-        Ra = arbm(Rf)
-        rm = np.array([float(r[i, 0].mid()) for i in range(m)])
-        y0 = arbm((Rf @ rm).reshape(-1, 1))
-        I = arb_mat(m, m, [arb(int(i == j)) for i in range(m) for j in range(m)])
-        E = I - Ra * A
-        nE = max(sum(float(abs(E[i, j]).upper()) for j in range(m)) for i in range(m))
-        if not nE < 1:
-            raise SystemExit(f"verified solve failed: ||I - R A|| = {nE:.3g}")
-        d = Ra * (r - A * y0)
-        bound = max(float(abs(d[i, 0]).upper()) for i in range(m)) / (1 - nE)
-        return arb_mat(m, 1, [arb(y0[i, 0].mid(), bound) for i in range(m)]), nE
-
-    def project(Bm, zf, label):
-        zf_a = arbm(zf.reshape(-1, 1))
-        if Bm is None:
-            return zf_a, 0.0
-        yv, nE = verified_solve(Bm * Bm.transpose(), Bm * zf_a)
-        z = zf_a - Bm.transpose() * yv
-        shift = max(abs(float(z[k, 0].mid()) - zf[k]) + float(z[k, 0].rad()) for k in range(len(zf)))
-        return z, shift
-
     Crows = []
     for t, i in enumerate(li):
         Nt = fmpq_mat([[N[int(offs[t]) + r_, j] for j in range(nz)] for r_ in range(dims[i])])
@@ -563,7 +560,7 @@ def main():
     print(f"lift exactness rows: {len(Crows)}, structurally independent {rkL}; singular values {s_[0]:.2e} .. {s_[-1]:.2e}; "
           f"float residual {np.abs(BLm @ zL).max():.1e} [{time.time() - t0:.0f}s]", flush=True)
     zLs, shL = project(BL, zL, "lifts")
-    print(f"lift correction certified: |z* - z_f| <= {shL:.2e} (|z_f| {np.abs(zL).max():.2e}) [{time.time() - t0:.0f}s]",
+    print(f"lift correction certified: |z* - z_f| <= {shL!r} (|z_f| {np.abs(zL).max():.2e}) [{time.time() - t0:.0f}s]",
           flush=True)
     xL_a = arbm(N) * zLs
     funcs = {}  # slot index -> arb coefficients (nm) of v_o + f_o or h_s
