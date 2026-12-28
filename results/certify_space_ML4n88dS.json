@@ -29,10 +29,10 @@
  },
  "free_moment_errors": 12,
  "max_coefficient_shift": {
-  "lifts": 1.6031849251344642e-12,
-  "triv#0": 9.825483696606734e-15,
-  "std#0": 3.125322423156631e-14,
-  "std#1": 2.3635046464539648e-14,
+  "lifts": 1.601577796629109e-12,
+  "triv#0": 9.82719442043557e-15,
+  "std#0": 3.124492648826144e-14,
+  "std#1": 2.3636219880907878e-14,
   "stdsign#0": 0.0
  },
  "n": 88,
@@ -63,5 +63,5 @@
  "unisolvent": true,
  "face_unisolvent": true,
  "proven": true,
- "seconds": 90.6
+ "seconds": 52.2
 }

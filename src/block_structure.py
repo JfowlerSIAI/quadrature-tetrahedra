@@ -28,7 +28,7 @@ sys.path.insert(0, "src")
 from mlcore import Space, invariant_equations
 from check_counts import blocks, partitions
 
-# (space, per-block gaps V,E,F,I documented in FINDINGS F3)
+# spaces U(p, p1, p2, p3) from the block table in FINDINGS F3
 SPACES = [
     (4, 5, 5, 5), (4, 5, 5, 6), (4, 5, 5, 7), (4, 5, 6, 6),
     (5, 5, 6, 7), (5, 5, 6, 8), (5, 5, 7, 7), (5, 5, 7, 8),

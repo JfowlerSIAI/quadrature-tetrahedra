@@ -14,7 +14,7 @@ import argparse
 import json
 import sys
 import time
-from itertools import product
+from itertools import permutations, product
 import numpy as np
 
 try:
@@ -203,7 +203,8 @@ class Problem:
         return np.concatenate([np.array(z), w])
 
     def valid(self, z):
-        ts, w = self.split(z)
+        """Validity of the element, whichever equivalent orbit parameters z uses (see canonicalize)."""
+        ts, w = self.split(canonicalize(self, z))
         if np.any(w <= 0):
             return False, "weight"
         for o, t in zip(self.orbits, ts):
@@ -223,6 +224,28 @@ class Problem:
             P.append(pts)
             W.extend([wk] * len(pts))
         return np.vstack(P) if len(P) > 1 else P[0], np.array(W)
+
+
+def canonicalize(prob, z):
+    """Map each orbit's parameters to the canonical region of its type without changing the node set.
+    The equations only see the node set, so a solver can end at an equivalent parametrization that
+    OrbitType.check rejects. Of the current types only E has one: t > 1/2 is the same nodes as 1 - t.
+    For each orbit failing its check, try the parameters of every permuted representative and keep one
+    that passes. An orbit with no such representative (a node outside the element) is left unchanged."""
+    z = np.array(z, dtype=float)
+    col = 0
+    for o in prob.orbits:
+        k = o.nparams
+        t = z[col:col + k]
+        if k and not o.check(t):
+            r = o.rep(t)
+            for perm in set(permutations(range(o.d + 1))):
+                t2 = np.linalg.lstsq(o.A, r[list(perm)] - o.b, rcond=None)[0]
+                if np.abs(o.A @ t2 + o.b - r[list(perm)]).max() < 1e-12 and o.check(t2):
+                    z[col:col + k] = t2
+                    break
+        col += k
+    return z
 
 
 def min_pair_dist(ptsw):
@@ -368,6 +391,7 @@ def search_pattern(space, eqs, pat, ot_by_name, starts, rng, iters=300, penalty_
         best = min(best, f)
         if f > 1e-24:
             continue
+        z = canonicalize(prob, z)  # so that dedupe sees one parametrization per element
         ok, why = prob.valid(z)
         if not ok:
             reasons[why] = reasons.get(why, 0) + 1

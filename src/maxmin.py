@@ -19,7 +19,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from mlcore import Space, generators_from_spec, invariant_equations, EquationSystem, orbit_types
-from mlsearch import Problem, parse_partitions, unisolvence, POLISH_GATE
+from mlsearch import Problem, canonicalize, parse_partitions, unisolvence, POLISH_GATE
 
 try:
     from mlfast import FastProblem
@@ -79,28 +79,6 @@ def margins(prob, z):
         rows.append(w[k] * n_nodes)
         jac.append(g)
     return np.array(rows), np.array(jac)
-
-
-def canonicalize(prob, z):
-    """Map each orbit's parameters to the canonical region of its type without changing the node set.
-    Margins only see barycentric positivity, so a walk can drift to an equivalent parametrization (an E
-    orbit with t > 1/2 is the same nodes as 1 - t) that OrbitType.check rejects. For each orbit failing its
-    check, try the parameters of every permuted representative and keep one that passes."""
-    from itertools import permutations
-    z = np.array(z, dtype=float)
-    col = 0
-    for o in prob.orbits:
-        k = o.nparams
-        t = z[col:col + k]
-        if k and not o.check(t):
-            r = o.rep(t)
-            for perm in set(permutations(range(o.d + 1))):
-                t2 = np.linalg.lstsq(o.A, r[list(perm)] - o.b, rcond=None)[0]
-                if np.abs(o.A @ t2 + o.b - r[list(perm)]).max() < 1e-12 and o.check(t2):
-                    z[col:col + k] = t2
-                    break
-        col += k
-    return z
 
 
 def correct(prob, z, iters=20):

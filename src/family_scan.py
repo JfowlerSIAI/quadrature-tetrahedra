@@ -66,6 +66,8 @@ def main():
                     break
                 z = zt
             valid, why = prob.valid(z)
+            if valid and not all(o.check(t) for o, t in zip(prob.orbits, prob.split(z)[0])):
+                valid, why = False, "position"  # past t = 1/2 an E orbit only repeats the curve mirrored
             X, W = prob.nodes(z)
             u = unisolvence(space, X)
             rec = {"t": float(z[a.col]), "valid": bool(valid and u > 1e-13), "why": why,

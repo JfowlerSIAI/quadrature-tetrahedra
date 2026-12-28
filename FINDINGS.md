@@ -825,6 +825,15 @@ U(5,7,7,8) stops at exactly −0.0141 from every one of its 6 most distinct fami
 
 **Bug fixed: canonical parameters.** Margins see only barycentric positivity, so a margin walk can drift to an equivalent parametrization that `OrbitType.check` rejects (an E orbit with t > 1/2 is the same nodes as 1 − t; F18 hit this once by hand). All 8 positive U(5,7,7,9) points first failed with "position". `maxmin.canonicalize` now maps each failing orbit to a permuted representative that passes, without changing the node set. It is applied before every validity check in `maxmin.py` phase 2, `p6_anneal_margin.py` and `screen_score.py`.
 
+**The same bug in the searches (GitHub issue 15, @financeprofessormckee).** That fix left out `mlsearch.py` and `patternrun.py`, which still rejected such points as "position". `canonicalize` now lives in `mlsearch.py`, `Problem.valid` uses it, and both searches store canonical parameters (`src/canonical_test.py`). Only the E orbit was affected: the checks of all other types already accept every equivalent parametrization. 
+
+Replaying the archived "position" rejections:
+- *Pattern runs.* The 21 in `p4_n60_all.jsonl` are the known ML4n60 solution, so F5's 49 hits of 3,000 are really 70. The 29 in `p5_U5578_pat1.jsonl` lie on two solution curves that the accepted points already sample (F6 traced one of them; none of the 51 points is off both).
+- *`maxmin.py` runs from before the fix (F16, F18, and the F20 sweep of U(5,6,7,8) and U(5,6,7,9)).* These hid 1,010 valid solutions, 854 at degree 4 and 156 at degree 5, so the "Valid" columns there are too low by roughly 40-110% (U(4,5,6,7): 72 + 51; U(4,6,6,7): 54 + 47; U(5,6,7,8): 131 + 143). No space changes from "no valid solution" to having one.
+- *Scores of the hidden solutions* (`results/p4_screen_{4557,4567,4667}_canon.jsonl`, `results/p5_sweep_screen_5678_canon.jsonl`; exact integration, not annealed). In U(4,5,5,7), U(4,6,6,7) and U(5,6,7,8) none beats the solution picked at the time (349.0, 153.8 and 642 against 349, 115 and 640). In **U(4,5,6,7), #970 scores 114.7 at kh = 3**, against 191 for #616 (ML4n88) and 154 for ML4n88b, the best later element of that space. Its kh = 1 score is 3.2, against 1.5 for ML4n88 and 0.79 for ML4n88d. So it is a new start for annealing, not a replacement. The other 737 hidden solutions are not scored.
+
+The remaining "position" rejections in searches are of stiffness rules, which have no E orbits.
+
 **Scoring every valid solution** (`screen_score.py`, 40-digit stiffness, exact integration; `results/p5_sweep_screen_*.jsonl`). U(5,6,7,8)'s 131 valid solutions span scores (kh = 3) 640–1,156. The best, #26, scores 640 against ML5n129's 652, and the best kh = 1 score is 4.5 against 6.0. So 10× more starts give at most 2% at kh = 3. ML5n129 was already near the top of its space. U(5,6,7,9)'s best scores 901. U(5,7,7,9) has e(kh=3) = 1.4–6.9e-7, 5–20× below ML5n129, but λ_max of 3e5–3e9 at the margin-push end points. U(5,6,8,9) has e(kh=3) ≈ 2.6e-6, about ML5n129's, with 624 unknowns per cell, so it cannot win and was not annealed further.
 
 **Float noise at small kh.** `p6_anneal.py` builds the stiffness from the float Vandermonde. At degree 5 its roundoff in e(kh) is about 2–4e-10. That is below 1% at kh ≥ 1.5 for ML5n129, but at kh = 1.25 the same point gives e = 1.5e-10 with 1 BLAS thread, 2.4e-10 with 4 and 4.2e-10 with the default. The 40-digit value is 2.5e-10. An anneal on kh = 1.25 partly optimizes this noise: one run reported a score of 19.4 for a point whose true kh = 1.25 score is 11.4. `src/hp_score.py` re-scores points with the 40-digit stiffness (exact or with a rule). Every number below comes from it, not from the anneal logs.
@@ -1677,14 +1686,16 @@ This follows up the F26 open item.
 
 **Space certificates (proven)** (`src/certify_space.py`, python-flint exact rationals and arb balls; `results/certify_space_{ML4n88dSR,ML4n88dS,ML5n129qS}.{json,log}`). The nodes and weights of ML4n88d and ML5n129q were proven in F22/F23 (Krawczyk box, radius 1e-30). The optimized spaces were only float rows. The tool proves that a space U* within a computed distance of the float rows makes a valid element with those nodes and weights:
 - Structure, exact: U* = P_p + the 24 images of each lift v_o + f_o + the 24 images of each irrep bubble h_s. Here f_o lies in a rational basis of (bubbles + face functions)^{H_o}, h_s in the r-isotypic, K_r-fixed bubbles, and the lift coefficients in an exact null space of all lift relations (left null space of [P_p; g·v_o], and of its face-trace columns). The null space is found from random combinations of the relations and then checked exactly against every relation. Then P_p ⊂ U*, S4-invariance, dim U* ≤ n and face-trace dimension ≤ (number of face nodes) hold by construction. P_p and the v_o lie in the own space U0 (checked exactly), so they are exact by the node certificate.
-- Exactness at the true nodes: E(f q) depends on the nodes only through the moment errors e_λ = E(m_λ) of degree D + p − 2. These vanish exactly on Sym(U0·P_{p−2}) (the node certificate), so e = Ψε with ε free (12 of 27 at degree 4, 15 of 39 at degree 5). Each exactness row is then ε·C_r with C_r exact rational. Rows that are rational combinations of others are dropped (49 → 22 at degree 4, 133 → 51 at degree 5). The float solution is projected onto the rest with a verified (Rump residual) linear solve over the whole node box.
+- Exactness at the true nodes: E(f q) depends on the nodes only through the moment errors e_λ = E(m_λ) of degree D + p − 2. These vanish exactly on Sym(U0·P_{p−2}) (the node certificate), so e = Ψε with ε free (12 of 27 at degree 4, 15 of 39 at degree 5). Each exactness row is then ε·C_r with C_r exact rational. Rows that are rational combinations of others are dropped (49 → 22 at degree 4, 133 → 51 at degree 5). The float solution is projected onto the rest with a verified linear solve (Arb, preconditioned) over the whole node box.
 - Lower bounds: the nodal matrix of n chosen generators and the face-trace matrix at the face nodes are nonsingular over the box (arb). So dim U* = n, the nodes are unisolvent, and the face trace is unisolvent on its nodes (conformity).
 
 | Space | n | Exact relations | Lift coefficient shift | Exactness rows (independent) | Nodal / face check | Time |
 |---|---:|---:|---:|---|---|---:|
-| ML4n88d-SR (F26) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 face nodes | 53 s |
-| ML4n88d-S (F25) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 | 91 s |
-| ML5n129q-S (F25) | 129 | 182 + 263 | 2.0e-7 | 133 (51) | nonsingular / 33 | 255 s |
+| ML4n88d-SR (F26) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 face nodes | 52 s |
+| ML4n88d-S (F25) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 | 52 s |
+| ML5n129q-S (F25) | 129 | 182 + 263 | 6.8e-9 | 133 (51) | nonsingular / 33 | 161 s |
+
+**Correction (GitHub issue 9 and PR 10, @JfowlerSIAI).** The first version of the projection rounded a norm to double before subtracting it from 1, so its error bound could be too small when constraint rows are nearly parallel. The solve now uses Arb directly (`src/certify_space_test.py`). All five space certificates of F29 and the C7 certificate of F30 were re-run with the fixed code and still hold; the archived files and the numbers here are from those runs. The ML5n129q runs need `--rho 12`.
 
 With these and ML5n129q-R (below), the cheapest elements at every measured error are proven elements, not just verified ones. The stiffness rules (A91, q209) remain verified in double (C6–C8), as before. ML5n156a has no node certificate, so its spaces cannot be certified this way.
 
@@ -1732,7 +1743,7 @@ Double-double rate scores (`results/space_hp_n129q_rate{,_g100}.json`, `results/
 
 The small-kh constant is 2.1× below ML5n129q-S's at the same λ_max. The objective stops at kh 2, and above it the constant rises to the old level (kh 3: 3.1e-11 against 2.3e-11).
 
-ML5n129q-R passes `verify_space.py` (P5 ⊂ U 5e-13, exactness 4.0e-15, nodal condition 46, face trace 33 on 33, λ1 error 1.6e-7 at N = 2) and is **proven** by `certify_space.py` (lift coefficient shift 2.1e-7, nodal and face matrices nonsingular over the box; `results/certify_space_ML5n129qR.{json,log}`, also the generation-100 point `_g100`).
+ML5n129q-R passes `verify_space.py` (P5 ⊂ U 5e-13, exactness 4.0e-15, nodal condition 46, face trace 33 on 33, λ1 error 1.6e-7 at N = 2) and is **proven** by `certify_space.py` (lift coefficient shift 6.8e-9, nodal and face matrices nonsingular over the box; `results/certify_space_ML5n129qR.{json,log}`, also the generation-100 point `_g100`).
 
 **Mesh test** (`results/mesh_F29.sh`: `cost_compare.py --space`, Lanczos, N = 3–5; `mesh_hp.py --space`, refined, N = 6–9, double in parentheses; 11 modes):
 
@@ -1777,17 +1788,19 @@ Files:
 
 **A91 certificate (proven)** (`src/certify_rule.py`, python-flint arb balls at 320 bits; `results/stiffness/certify_rule_A91.{json,log}`). An A4-invariant rule integrates P_11 exactly iff it is exact on the A4-invariant homogeneous polynomials of degree 11: the 27 m_λ (λ ⊢ 11, at most 4 parts) and the 6 alt_λ (4 distinct parts). As F29 noted, A91's orbit system (C, 3 I4, I6, 6 R12) is then square: 33 rows, 33 unknowns. Newton from the stored rule converges quadratically (|F| 4.7e-9 → 6.6e-96; the start error is the 9-digit rounding of the I4/I6 parameters in `orbit_decomposition`). Krawczyk on the box of radius 1e-40 around that point passes, with |K − y| ≤ 3.0e-73. So the box holds exactly one solution, and over the box:
 - every weight is ≥ 1.6526e-3 (× n = 0.150) and every barycentric coordinate is ≥ 1.0384e-2, so all 91 points are strictly interior;
-- the 4 coordinates of each R12 representative differ by ≥ 3.5e-3, and every pair of the 91 points is at squared distance ≥ 1.2e-2, so the orbit types are as stated and the rule has 91 distinct points.
+- the 4 coordinates of each R12 representative differ by ≥ 3.5e-3, and every pair of the 91 points is at squared distance ≥ 7.2e-3 (corrected, see below), so the orbit types are as stated and the rule has 91 distinct points.
 
 The certified zero matches the stored atlas rule to 3.7e-16 in every point and 1.1e-16 in every weight, and its float exactness error on all monomials of degree ≤ 11 is 6.7e-16 (degree 12: 5.8e-4).
 
 For ML4n88d-SR, C8 is all of P_11 (F26/F29), so C6 (positive weights) and C8 hold rigorously for ML4n88d-SR + A91.
 
+**Correction (GitHub issue 7, @JfowlerSIAI; fix in PR 11, @financeprofessormckee).** This finding first gave the squared distance as ≥ 1.2e-2. The code squared arb differences with `** 2`, which returns NaN when a ball contains zero, and the minimum then silently skipped 318 of the 4,095 pairs, including the 12 closest. The true bound is 7.2359e-3. All 91 points are still distinct, so the certificate stands. All reported bounds are now rounded outward (`src/test_certify_rule.py`), and the archived certificate was regenerated.
+
 **C7 for ML4n88d-SR + A91 (proven)** (`certify_space.py --rule RULE --rule-degree D`; `results/certify_c7_ML4n88dSR_A91.{json,log}`, 36 s). C7 requires that the quadrature stiffness Σ_q w_q ∇φ_i(x_q)·∇φ_j(x_q) have nullity 1. With positive weights, that is the same as: the only u ∈ U* with ∇u(x_q) = 0 at all 91 points are the constants. The check runs after the F29 space certificate, in the same arb session:
 - The basis is the 88 picked generators of U*, whose coefficient boxes come from the space certificate. They are a basis because their nodal matrix is nonsingular over the box (F29).
 - The points are A91's Krawczyk boxes (above).
-- In barycentric coordinates the tangential derivatives D_i f = ∂_i f − ∂_0 f (i = 1, 2, 3) are an invertible linear image of the gradient. So G, the 273 × 88 matrix of D_i of the generators at the points, has the same kernel as the gradient map. Every entry is a ball of radius ≤ 1.6e-15.
-- Constants lie in U* (P_4 ⊂ U*), so rank G ≤ 87. Floats choose an 87 × 87 minor: drop the column with the largest null-vector entry, then pivoted QR on the rows (column-scaled condition 4.9e3). arb proves this minor nonsingular over all the boxes (inverse radius 1.4e-7), so rank G = 87.
+- In barycentric coordinates the tangential derivatives D_i f = ∂_i f − ∂_0 f (i = 1, 2, 3) are an invertible linear image of the gradient. So G, the 273 × 88 matrix of D_i of the generators at the points, has the same kernel as the gradient map. Every entry is a ball of radius ≤ 1.8e-16.
+- Constants lie in U* (P_4 ⊂ U*), so rank G ≤ 87. Floats choose an 87 × 87 minor: drop the column with the largest null-vector entry, then pivoted QR on the rows (column-scaled condition 4.9e3). arb proves this minor nonsingular over all the boxes (inverse radius 1.7e-8), so rank G = 87.
 - So the nullity is exactly 1 for the true rule and the true space. The float singular values of G are 11.1 … 2.2e-4, then 3e-17 for the constant.
 
 **ML4n88d-SR + A91 is therefore a fully proven element–rule pair**: the nodes and weights (F22), the space (F29), the rule's exactness, positivity and interiority (above), and C6–C8. The degree-5 half of the current best pair, ML5n129q-R, uses exact stiffness and needs no rule.
@@ -2153,6 +2166,8 @@ Of the eight spaces without solutions in F3's block table, six are now excluded.
 Files: `src/bubble_degree.py`, `results/bubble_degree.log`.
 
 ## Open
+
+- F20 (issue 15): anneal U(4,5,6,7) #970 with a stiffness rule in the loop, and score the 737 hidden solutions of the other spaces.
 
 - F36: degree 6 minimality or a smaller degree-6 element (the same test can rule out patterns before searching them); space optimization of ML2n11 and ML3n24. (Space certificates for F33-F35: done in F37.)
 
