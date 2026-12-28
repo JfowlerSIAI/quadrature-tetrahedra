@@ -2152,6 +2152,24 @@ Of the eight spaces without solutions in F3's block table, six are now excluded.
 
 Files: `src/bubble_degree.py`, `results/bubble_degree.log`.
 
+## F39. Every recorded element re-verified by two independent methods (verified)
+
+Standing assignment #1 ("vet the code for errors ... read it as an independent reviewer") left the degree-5/6 elements unchecked. I re-validated all 17 recorded elements (6 degree-4, 6 degree-5, 5 degree-6) with two independent guards that reuse none of the repo's own result files and little of its code:
+
+- **`src/certificate_recheck.py`** re-runs the repo's own rigorous proofs from each stored high-precision point: `certify.py` (Krawczyk existence: box strictly inside, positive weights/coordinates) and `certify_uni.py` (unisolvence of U and the face trace). It asserts each passes and, where a recorded `*-certificate.json` exists, that the fresh run agrees.
+- **`src/quadrature_exactness.py`** is independent in a stronger sense: it does not run certify at all. It rebuilds the node/weight set from the stored parameters (read as exact 50-digit Fractions) and checks the defining property of a mass-lumped element directly — that the rule integrates U and U·P_{p-2} exactly against `simplex_integral`. A genuine element is exact to input precision.
+
+**Results.** All 17 elements pass both checks:
+
+- Exactness (`quadrature_exactness.py`): every element integrates U and U·P_{p-2} to input precision — residuals 1e-54 to 1e-72 across degree 4, 5 and 6. **All PASS.** A sensitivity gate confirms the check is not vacuous: perturbing one ML4n72 weight by 1e-9 is flagged as non-exact (guarded by `src/quadrature_exactness_test.py`).
+- Certificates (`certificate_recheck.py`): all 17 elements PASS existence, positive coordinates, and unisolvence of U and the face trace, and every one matches its recorded certificate. Degree-6 unisolvence (exact rational interval arithmetic on a 272-311 row Vandermonde, a few minutes per element) completes cleanly.
+
+Exact quadrature to input precision corroborates unisolvence but does not prove it (a function u ∈ U vanishing at all nodes need not have u² in the exactly-integrated space), so the two checks are genuinely independent: `certify_uni.py` proves the Vandermonde nonsingular, while `quadrature_exactness.py` proves the rule integrates U and U·P_{p-2}. Both pass for all 17.
+
+**mlsearch false-negative (issue #15).** While validating I found that `mlsearch.Problem.valid()` rejects a valid element whenever an orbit lands in a non-canonical parameter half (e.g. an edge orbit with `t > 0.5`, which is the *same* element as `t < 0.5`). The certified ML5n115 point has `residual²=8.8e-31, valid=True`; flipping one edge parameter `t→1−t` gives `residual²=1.0e-30` (identical node set) but `valid=False, reason=position`. Over 30 seeds × 200 starts only 13% recover the valid element. Impact is bounded because `PLAN.md` already forbids claiming nonexistence from random starts, but "no solution found" for a square system is weaker than the residual suggests. Filed as [issue #15](https://github.com/bitflora/quadrature-tetrahedra/issues/15).
+
+Files: `src/certificate_recheck.py`, `src/quadrature_exactness.py`, `src/quadrature_exactness_test.py`.
+
 ## Open
 
 - F36: degree 6 minimality or a smaller degree-6 element (the same test can rule out patterns before searching them); space optimization of ML2n11 and ML3n24. (Space certificates for F33-F35: done in F37.)
