@@ -98,6 +98,7 @@ def stiffness_monomials(mons, cache):
                     S[a, b, i, j] = s
                     S[b, a, j, i] = s
     if cache:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
         np.save(cache, S)
     return S
 
