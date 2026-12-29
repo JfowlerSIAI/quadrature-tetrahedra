@@ -377,8 +377,7 @@ def orbit_types(d):
                       lambda t: _pos(t[0], .5 - t[0]) and abs(t[0] - .25) > 1e-6),
             OrbitType("I12", 3, 12, 3, [[1, 0], [1, 0], [0, 1], [-2, -1]], [0, 0, 0, 1],
                       lambda t: _pos(t[0], t[1], 1 - 2 * t[0] - t[1]) and
-                      min(abs(t[0] - t[1]), abs(1 - 3 * t[0] - t[1]), abs(1 - 2 * t[0] - 2 * t[1]),
-                          abs(t[0] - .25)) > 1e-6),
+                      min(abs(t[0] - t[1]), abs(1 - 3 * t[0] - t[1]), abs(1 - 2 * t[0] - 2 * t[1])) > 1e-6),
             OrbitType("I24", 3, 24, 3, [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, -1, -1]], [0, 0, 0, 1],
                       lambda t: _pos(t[0], t[1], t[2], 1 - t[0] - t[1] - t[2]) and
                       _distinct4(t)),

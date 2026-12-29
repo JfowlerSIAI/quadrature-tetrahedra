@@ -49,6 +49,28 @@ class CanonicalTests(unittest.TestCase):
         z[c], z[-1] = 1 - z[c], -z[-1]
         self.assertEqual(self.prob.valid(z), (False, "weight"))
 
+    def test_i12_quarter_coordinate(self):
+        # A full orbit with a = 1/4, in a positive rule for U(2,2,3,7) (#19).
+        types = {o.name: o for o in orbit_types(3)}
+        orbits = [types[n] for n in ("V", "E2", "F3", "I4", "I4", "I12")]
+        space = Space(3, (2, 2, 3, 7))
+        prob = Problem(EquationSystem(3, *invariant_equations(space, 0, "new")), orbits)
+        mass = np.array([94461, 342960, 185085, 547840, 917504, 38400])
+        w = mass / (2126250 * np.array([o.size for o in orbits]))
+        for b in (1/8, 3/8):  # exchange the two singleton coordinates
+            with self.subTest(b=b):
+                z = np.r_[1/8, 5/16, 1/4, b, w]
+                self.assertEqual(len(types["I12"].points([1/4, b])), 12)
+                self.assertLess(np.linalg.norm(prob.residual_jac(z)[0]), 1e-12)
+                self.assertEqual(prob.valid(z), (True, ""))
+
+    def test_i12_rejects_collisions(self):
+        orbit = next(o for o in orbit_types(3) if o.name == "I12")
+        # (a, a, b, c) with b = a, c = a, b = c, or all four equal.
+        for t in ((1/8, 1/8), (1/8, 5/8), (1/8, 3/8), (1/4, 1/4)):
+            self.assertLess(len(orbit.points(t)), 12)
+            self.assertFalse(orbit.check(t), t)
+
     def test_every_generic_orbit_has_a_canonical_form(self):
         """Any interior-of-its-subsimplex representative with a full orbit must be accepted, for every type."""
         rng = np.random.default_rng(1)
