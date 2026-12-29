@@ -1438,24 +1438,24 @@ Starting from the λ_max optimum beats starting from the own space at both degre
 - Mesh rates: ML4n88d-S 7.5, 7.7, 7.8, 7.3, 6.9, 7.1, 7.4 from N = 4 on, below the nominal 8 because its constant grows toward small kh. ML5n129q-S 12.4, 12.1, 9.4, 9.6, 9.7, 9.8.
 - Each optimized space has lower error than the element with its best rule at every N from 3 on, at 8–24% lower cost per mesh.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F25.json`; * = extrapolated). "Previous best" is the cheapest element of F22–F24 at that error: ML4n94 at 1e-4 and 1e-5, ML4n88d + q59b at 1e-6 and 1e-7, ML4n88c + CH59 at 1e-8 and 3e-9, ML4n88 + CH59 at 1e-9 and 3e-10, ML5n156a-A (level with ML5n129q + q122 at 5e-11 and 2e-11) at 1e-10 to 2e-11.
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F25.json`; * = extrapolated). Ratios use unrounded costs. "Previous best" is the cheapest element of F22–F24 at that error: ML4n94 at 1e-4 and 1e-5, ML4n88d + q59b at 1e-6 and 1e-7, ML4n88c + CH59 at 1e-8 and 3e-9, ML4n88 + CH59 at 1e-9 and 3e-10, ML5n156a-A (level with ML5n129q + q122 at 5e-11 and 2e-11) at 1e-10 to 2e-11.
 
 | Error | ML4n88d-S | ML5n129q-S | ML4n88d + q59b | ML5n129q + q122 | ML5n156a-A (F24) | Previous best | New best / previous |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1e-4 | **1.3e8** | 4.3e8* | 2.0e8 | 6.7e8* | 7.8e8* | 1.7e8 | 0.76 |
-| 1e-5 | **2.8e8** | 9.0e8* | 5.3e8 | 1.5e9* | 1.5e9* | 3.8e8 | 0.74 |
-| 1e-6 | **6.9e8** | 1.9e9 | 1.3e9 | 3.5e9* | 3.0e9* | 1.3e9 | 0.53 |
-| 1e-7 | **2.4e9** | 4.0e9 | 3.2e9 | 7.8e9* | 5.8e9 | 3.2e9 | 0.75 |
+| 1e-4 | **1.3e8** | 4.3e8* | 2.0e8 | 6.7e8* | 7.8e8* | 1.7e8 | 0.72 |
+| 1e-5 | **2.8e8** | 9.0e8* | 5.3e8 | 1.5e9* | 1.5e9* | 3.8e8 | 0.75 |
+| 1e-6 | **6.9e8** | 1.9e9 | 1.3e9 | 3.5e9* | 3.0e9* | 1.3e9 | 0.54 |
+| 1e-7 | **2.4e9** | 4.0e9 | 3.2e9 | 7.8e9* | 5.8e9 | 3.2e9 | 0.74 |
 | 1e-8 | **7.9e9** | 8.6e9 | 1.0e10 | 1.8e10 | 1.1e10 | 9.3e9 | 0.85 |
-| 3e-9 | 1.6e10 | **1.4e10** | 1.9e10 | 2.7e10 | 1.9e10 | 1.7e10 | 0.82 |
+| 3e-9 | 1.6e10 | **1.4e10** | 1.9e10 | 2.7e10 | 1.9e10 | 1.7e10 | 0.80 |
 | 1e-9 | 2.9e10 | **2.2e10** | 3.3e10* | 4.0e10 | 3.0e10 | 2.9e10 | 0.76 |
-| 3e-10 | 5.6e10* | **3.6e10** | 6.0e10* | 6.1e10 | 5.1e10 | 4.9e10 | 0.73 |
+| 3e-10 | 5.6e10* | **3.6e10** | 6.0e10* | 6.1e10 | 5.1e10 | 4.9e10 | 0.74 |
 | 1e-10 | 1.0e11* | **5.7e10** | 1.0e11* | 9.0e10 | 8.0e10 | 8.0e10 | 0.71 |
-| 5e-11 | 1.5e11* | **7.6e10** | 1.5e11* | 1.1e11 | 1.1e11 | 1.1e11 | 0.69 |
-| 2e-11 | 2.4e11* | **1.1e11*** | 2.4e11* | 1.6e11 | 1.6e11 | 1.6e11 | 0.69 |
+| 5e-11 | 1.5e11* | **7.6e10** | 1.5e11* | 1.1e11 | 1.1e11 | 1.1e11 | 0.71 |
+| 2e-11 | 2.4e11* | **1.1e11*** | 2.4e11* | 1.6e11 | 1.6e11 | 1.6e11 | 0.70 |
 
 **Consequence.**
-- Two spaces now cover the whole range. ML4n88d-S is the cheapest element from 1e-4 to 1e-8, 0.53–0.85× the previous best, and it also beats ML4n94 in ML4n94's own pre-asymptotic band. ML5n129q-S is the cheapest from about 5e-9 down to 2e-11, 0.69–0.82× the previous best.
+- At the tabulated errors from 1e-4 through 1e-8, ML4n88d-S costs 0.54–0.85× the previous best. It also beats ML4n94 in ML4n94’s own pre-asymptotic band. From 3e-9 through 2e-11 the lowest tabulated cost is ML5n129q-S at 0.70–0.80× the previous best.
 - The degree-4/5 crossover moves from between 1e-9 and 1e-10 (F24) up to about 5e-9 (1e-8: degree 4 cheaper by 8%; 3e-9: degree 5 cheaper by 12%).
 - The gain at degree 4 is largest at 1e-6 (1.9×), where the 11 modes sit at kh ≈ 2–3 and ML4n88d-S's flat constant matters most. Its mesh rate of about 7.4 makes it lose to ML4n88 + CH59 below about 1e-9, but ML5n129q-S is cheaper there anyway.
 - At both degrees the pure λ_max objective is a trap: λ_max falls 2.5× but the constant grows 7–60×. The useful spaces come from the score objective started at the λ_max optimum.
@@ -1464,7 +1464,7 @@ Starting from the λ_max optimum beats starting from the own space at both degre
 Caveats:
 - The spaces are floating-point rows over degree 9 (ML4n88d-S) and 10 (ML5n129q-S) homogeneous monomials. ML4n88d's and ML5n129q's nodes and weights are proven (F22, F23 certificates), but the spaces are not certified, so the new elements are verified numerically only.
 - Exact stiffness of a degree-9/10 space needs a degree-16/18 rule. No stiffness rule was searched for them; F17–F23 suggest a rule could lower λ_max further.
-- ML4n88d-S below 3e-10 and ML5n129q-S at 2e-11 are extrapolated.
+- ML4n88d-S at 3e-10 and below and ML5n129q-S at 1e-4, 1e-5 and 2e-11 are extrapolated.
 
 Files:
 - Code: `src/spaceopt_seed.py`.
@@ -1472,7 +1472,7 @@ Files:
 - Scores: `results/space_hp_n88d_round{1,2}.{json,log}`, `results/space_hp_n129q_round1.json`, `results/stiffness/rate/ML4n88d_rules.{json,log}`, `results/verify_spaceopt_{n88d_k5scoreA,n129q_k6scoreA}.log`.
 - Meshes: `results/cost_ML4n88d_k5scoreA{,_odd,_N12}.{json,log}`, `results/cost_ML5n129q_k6scoreA_N345.{json,log}`, `results/meshhp_ML5n129q_k6scoreA_N{6,7,8,9}.{json,log}`, `results/cost_table_F25.json`.
 
-## F26. Stiffness rules for the F25 spaces: ML4n88d-SR (ML4n88d-S re-optimized with A91 in the loop) is 0.63–0.75× ML4n88d-S from 1e-4 to 1e-9; at degree 5 a rule gains under 5% (verified rules; numerical costs)
+## F26. Stiffness rules for the F25 spaces. ML4n88d-SR (ML4n88d-S re-optimized with A91 in the loop) costs 0.62–0.78× as much as ML4n88d-S at the tabulated errors from 1e-4 to 1e-9. At degree 5 q209 saves about 5% at fine tolerances (verified rules, numerical costs)
 
 This follows up the F25 open item: stiffness rules for ML4n88d-S and ML5n129q-S, which F25 tested with exact stiffness only.
 
@@ -1561,24 +1561,24 @@ The ML4n88d-SR space passes `verify_space.py`: P4 ⊂ U, exactness on U·P2 8.1e
 - ML4n88d-SR has 0.38–0.66× ML4n88d-S's error at every N from 3 on, at 0.95× the cost. Its mesh rate rises from 6.4–6.8 (N = 4–7) to 7.3, 7.4 and 7.5 (N = 8–12), toward the Bloch rate of 8.0. The worst of the 11 modes is still pre-asymptotic there.
 - q209 on ML5n129q-S raises the error 1.13–1.34× at N = 3–5, where the modes sit at kh ≈ 2–3.6 and q209's constant is larger than exact stiffness's. It lowers the error to 0.85–0.87× at N = 6–8, at 1.01× the cost.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F26.json`; * = extrapolated):
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F26.json`; * = extrapolated): Ratios use unrounded costs. S denotes ML4n88d-S. The best other is the cheapest of the other columns, including q209.
 
 | Error | **ML4n88d-SR + A91** | ML4n88d-S | ML5n129q-S | ML5n129q-S + q209 | ML4n88d + q59b | SR / S | SR / best other |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1e-4 | **9.8e7** | 1.3e8 | 4.3e8* | 4.3e8* | 2.0e8 | 0.75 | 0.75 |
-| 1e-5 | **1.9e8** | 2.8e8 | 9.0e8* | 9.4e8* | 5.3e8 | 0.68 | 0.68 |
+| 1e-4 | **9.8e7** | 1.3e8 | 4.3e8* | 4.3e8* | 2.0e8 | 0.78 | 0.78 |
+| 1e-5 | **1.9e8** | 2.8e8 | 9.0e8* | 9.4e8* | 5.3e8 | 0.67 | 0.67 |
 | 1e-6 | **4.5e8** | 6.9e8 | 1.9e9 | 2.0e9 | 1.3e9 | 0.65 | 0.65 |
-| 1e-7 | **1.5e9** | 2.4e9 | 4.0e9 | 4.4e9 | 3.2e9 | 0.63 | 0.63 |
+| 1e-7 | **1.5e9** | 2.4e9 | 4.0e9 | 4.4e9 | 3.2e9 | 0.62 | 0.62 |
 | 1e-8 | **5.9e9** | 7.9e9 | 8.6e9 | 9.0e9 | 1.0e10 | 0.75 | 0.75 |
-| 3e-9 | **1.2e10** | 1.6e10 | 1.4e10 | 1.4e10 | 1.9e10 | 0.75 | 0.86 |
-| 1e-9 | 2.1e10 | 2.9e10 | 2.2e10 | 2.1e10 | 3.3e10* | 0.72 | 0.98 |
-| 3e-10 | 4.0e10 | 5.6e10* | 3.6e10 | **3.4e10** | 6.0e10* | | 1.11 |
-| 1e-10 | 7.2e10* | 1.0e11* | 5.7e10 | **5.4e10** | 1.0e11* | | 1.26 |
-| 5e-11 | 1.0e11* | 1.5e11* | 7.6e10 | **7.3e10*** | 1.5e11* | | 1.37 |
+| 3e-9 | **1.2e10** | 1.6e10 | 1.4e10 | 1.4e10 | 1.9e10 | 0.74 | 0.84 |
+| 1e-9 | 2.11e10 | 2.9e10 | 2.2e10 | **2.08e10** | 3.3e10* | 0.73 | 1.02 |
+| 3e-10 | 4.0e10 | 5.6e10* | 3.6e10 | **3.4e10** | 6.0e10* |  | 1.17 |
+| 1e-10 | 7.2e10* | 1.0e11* | 5.7e10 | **5.4e10** | 1.0e11* |  | 1.33 |
+| 5e-11 | 1.0e11* | 1.5e11* | 7.6e10 | **7.3e10*** | 1.5e11* |  | 1.44 |
 
 **Consequence.**
-- ML4n88d-SR + A91 is the cheapest element from 1e-4 to about 1e-9. It is 0.63–0.75× ML4n88d-S (F25) and 0.35–0.64× ML4n88d + q59b (F22). Against the cheapest earlier element at each error (F25: ML4n88d-S above 3e-9, ML5n129q-S below) it is 0.63–0.86× from 1e-4 to 3e-9.
-- The degree-4/5 crossover moves back down, from about 5e-9 (F25) to about 1e-9: at 1e-9 the two are level within 2%, and degree 5 is cheaper by 11% at 3e-10.
+- ML4n88d-SR + A91 is cheapest at the tabulated errors from 1e-4 through 3e-9, at 0.62–0.84× the cost of the cheapest alternative. At the tabulated errors from 1e-4 through 1e-9 it costs 0.62–0.78× ML4n88d-S (F25) and 0.35–0.65× ML4n88d + q59b (F22). The last q59b cost is extrapolated.
+- The degree-4/5 crossover moves back down from about 5e-9 (F25) to about 1e-9. At 1e-9 ML5n129q-S + q209 costs 1.7% less than ML4n88d-SR + A91, within the resolution of the comparison. At 3e-10 it costs 14% less.
 - A rule only pays when the space is optimized with the rule in the loop. On the fixed F25 spaces no degree-4 rule beat exact stiffness, and at degree 5 the best rule with safe margins (q209) gains about 5% below 1e-9 and loses at 1e-8 and above. ML5n129q-S + exact stiffness or + q209 are the same within this comparison's resolution.
 - ML4n88d-SR's Bloch constant is flat at the nominal rate 8. The mesh rate of 7.3–7.5 at N = 8–12 is therefore pre-asymptotic, unlike ML4n88d-S's (whose Bloch constant grows toward small kh).
 
@@ -1643,7 +1643,7 @@ Files:
 - Code: `src/stiffness_homotopy.py` (tracker, `orthonormal_transform`, `--seed-rule`), `src/stiffness_basin.py` (LM in both bases), `src/stiffness_condition.py`, `src/stiffness_condition_random.py`.
 - Results: `results/stiffness/hom/hom_{random_ML4n72,random_ML6n298,seed_ML4n72_q54,seed_ML6n298_CH209,seed_ML6n298_CH209_g}.json`, `cond_{CH209,random_298,random_72}.log`, `lm_basis_CH209.log`.
 
-## F28. Refined degree-4 meshes to N = 16: ML4n88d-SR + A91 reaches 2.3e-11, F26's extrapolation holds, and degree 5 stays 1.2–1.4× cheaper below 3e-10 (numerical)
+## F28. Refined degree-4 meshes to N = 16. ML4n88d-SR + A91 reaches 2.3e-11, F26’s extrapolation holds and the degree-5 advantage widens (numerical)
 
 This follows up the F22/F23 open item: pin the degree-4/5 crossover with degree-4 meshes at N ≥ 14, read through `mesh_hp.py` (refined Rayleigh–Ritz in double-double), since double Lanczos is unreliable below about 1e-10. Since F26 the elements to compare are ML4n88d-SR + A91 (degree 4) and ML5n129q-S, with or without q209 (degree 5). The other parts of that item were done in F26: the rate objective at degree 4 gives ML4n88d-SR a constant flat to 5% at the nominal rate 8, using A91 instead of a new degree-9 rule.
 
@@ -1660,20 +1660,20 @@ This follows up the F22/F23 open item: pin the degree-4/5 crossover with degree-
 - The mesh rate keeps rising toward the Bloch rate of 8.0 (F26: 7.3–7.5 at N = 8–12).
 - Memory: N = 16 passed 9.8 GB within 30 s of starting (8 threads) and then ran at about 6 GB. Running it beside N = 10–14 took free RAM to 0.4 GB, so it was stopped and rerun alone.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F28.json`; degree 5 as in F26; * = extrapolated):
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F28.json`, degree 5 as in F26, * = extrapolated). Ratios use unrounded costs. Here the denominator is the cheapest non-extrapolated degree-5 cost when available. At 2e-11 all three costs are extrapolated and the denominator is q209.
 
 | Error | ML4n88d-SR + A91 | ML5n129q-S + q209 | ML5n129q-S | Degree 4 / best degree 5 |
 |---|---:|---:|---:|---:|
-| 1e-9 | 2.1e10 | 2.1e10 | 2.2e10 | 1.00 |
-| 3e-10 | 4.0e10 | **3.4e10** | 3.6e10 | 1.18 |
-| 1e-10 | 7.2e10 | **5.4e10** | 5.7e10 | 1.33 |
-| 5e-11 | 1.0e11 | 7.3e10* | **7.6e10** | 1.32 |
-| 3e-11 | 1.3e11 | 9.0e10* | **9.4e10** | 1.38 |
-| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | ~1.5 |
+| 1e-9 | 2.11e10 | 2.08e10 | 2.2e10 | 1.02 |
+| 3e-10 | 4.0e10 | **3.4e10** | 3.6e10 | 1.17 |
+| 1e-10 | 7.2e10 | **5.4e10** | 5.7e10 | 1.32 |
+| 5e-11 | 1.0e11 | 7.3e10* | **7.6e10** | 1.35 |
+| 3e-11 | 1.3e11 | 9.0e10* | **9.4e10** | 1.43 |
+| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | 1.55* |
 
 **Consequence.**
 - The degree-4/5 crossover is at about 1e-9, now with degree 4 measured down to 2.3e-11. F26's extrapolation from N = 12 (7.2e10 at 1e-10, 1.0e11 at 5e-11) is confirmed to two digits.
-- Below 3e-10 degree 5 is 1.2–1.4× cheaper, and the gap widens. With cost ∝ N⁴, degree 4 at rate 7.7–8 costs 3.2–3.3× more per decade of error, against 2.6× for ML5n129q-S at its measured rate of 9.75 (N = 8→9). Degree 4 does not come back below 1e-9.
+- At the tabulated errors from 3e-10 through 3e-11 the degree-4 to degree-5 cost ratio rises from 1.17 to 1.43. With cost ∝ N⁴, degree 4 at rate 7.7–8 costs 3.2–3.3× more per decade of error, against 2.6× for ML5n129q-S at its measured rate of 9.75 (N = 8→9). Degree 4 does not come back below 1e-9.
 - The crossover near 3e-11 in the F22/F23 open item was between ML5n129q + q122 and the F22 degree-4 elements. F25/F26 replaced both sides, which moved it to about 1e-9.
 
 Lesson: once the Bloch constant is flat (F26), a mesh rate extrapolated from N = 12 was accurate to a few percent out to N = 16. The rate jumps of F22 came from rules whose constant varies over the band.
