@@ -1,10 +1,10 @@
 """Rigorous existence proof (arb balls) of a mass-lumped tetrahedron with a free space (F33).
 
 Theorem. Let (X, w) be an S4-invariant rule with distinct nodes, w > 0, exact on P_{2p-2}, such that
- (a) every closed edge holds at least p + 1 nodes and every closed face / the cell determines P_p (P_p injective on the nodes).
+ (a) all four vertices are nodes, every closed edge holds at least p + 1 nodes and every closed face / the cell determines P_p (P_p injective on the nodes).
 Then there is an S4-invariant space U of polynomials, P_p in U, dim U = #nodes, unisolvent on the nodes, with C0-conforming
 face traces (the trace on a face is determined by that face's nodes) and Q(u q) = int(u q) for u in U, q in P_{p-2}.
-Proof. Edges: Lagrange interpolation. Face: write nodal data v = P_p|_F a + Q b (orthogonal split); extend P_p|_F a by the
+Proof. Edges: Lagrange interpolation, agreeing at the shared vertex nodes. Face: write nodal data v = P_p|_F a + Q b (orthogonal split); extend P_p|_F a by the
 polynomial itself and Q b by its edge traces plus a face bubble x0 x1 x2 r interpolating the interior face nodes (r of high
 degree separates distinct points). Cell: the same split; the bubble part b(x) r must match the interior nodes and the moments
 int(u q) = Q(u q). These functionals are linearly independent on b(x) P_k for large k (no nonzero polynomial density is a
@@ -117,7 +117,7 @@ def certify(orbits, p, radius="1e-40", prec=320):
     out = dict(p=p, n=len(pts), pattern=S.names, krawczyk=kr, radius=radius, positive=bool(wpos), distinct=dist, nodes_per_closed_edge=edge, face_nodes=len(face),
                face_Pp_injective=rank_ok([pts[i][:3] for i in face], 3), cell_Pp_injective=rank_ok(pts, 4), frozen=[int(i) for i in fixed],
                unknowns=[v.mid().str(45, radius=False) for v in z])
-    out["proven"] = bool(kr and wpos and dist and edge >= p + 1 and out["face_Pp_injective"] and out["cell_Pp_injective"])
+    out["proven"] = bool(kr and wpos and dist and "V" in S.names and edge >= p + 1 and out["face_Pp_injective"] and out["cell_Pp_injective"])
     return out
 
 

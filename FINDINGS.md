@@ -1940,7 +1940,7 @@ Files:
 
 This follows up the prior-art check: applying the space-as-variable idea to the 45-node degree-4 SBP node set of Hicken, Del Rey Fernandez and Zingg (2016) gave a valid element below our 60-node "minimum". All earlier searches fixed the polynomial space first.
 
-**Existence criterion** (proof in the docstring of `src/certify_freespace.py`; @JfowlerSIAI found the same criterion independently, with a different proof, in GitHub issue 5). A positive S4-invariant rule with distinct nodes carries a conforming degree-p element with the accuracy condition if it is exact on P_{2p-2}, has at least p+1 nodes per closed edge, and P_p is injective on the closed-face nodes and on all nodes. The remaining functions are bubbles of high enough degree. So the search needs only 9 / 15 / 23 invariant equations at p = 4 / 5 / 6.
+**Existence criterion** (proof in the docstring of `src/certify_freespace.py`; @JfowlerSIAI found the same criterion independently, with a different proof, in GitHub issue 5). A positive S4-invariant rule with distinct nodes carries a conforming degree-p element with the accuracy condition if it is exact on P_{2p-2}, includes all four vertices, has at least p+1 nodes per closed edge, and P_p is injective on the closed-face nodes and on all nodes. The remaining functions are bubbles of high enough degree. So the search needs only 9 / 15 / 23 invariant equations at p = 4 / 5 / 6.
 
 **Smallest elements found** (`src/freespace_search.py`, multi-start LM over all node patterns within its orbit-count caps):
 
