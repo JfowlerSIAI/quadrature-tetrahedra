@@ -2173,6 +2173,17 @@ Of the eight spaces without solutions in F3's block table, six are now excluded.
 
 Files: `src/bubble_degree.py`, `results/bubble_degree.log`.
 
+## F39. All 17 recorded elements re-checked: certificates reproduced, exactness confirmed without them (verified)
+
+Standing assignment #1 asked for an independent reading of the code and left the degree-5/6 elements unchecked. Two scripts now re-check all 17 elements that have a high-precision point (6 of degree 4, 5 of degree 5, 6 of degree 6). Contributed by @financeprofessormckee (GitHub PR 16).
+
+- **Reproducibility** (`src/certificate_recheck.py`, `results/certificate_recheck.log`). It re-runs the repository's own `certify.py` (Krawczyk existence, positive weights and coordinates) and `certify_uni.py` (unisolvence of U and of the face trace) from the stored points. All 17 pass, with the recorded verdicts and exactly the recorded lower bounds of the weights. This is not an independent method: an error in those two scripts would not show.
+- **Exactness without the certificates** (`src/quadrature_exactness.py`, `results/quadrature_exactness.log`). It rebuilds all nodes and weights from the stored 60- to 70-digit decimals as exact fractions and tests every monomial of U and U·P_{p−2} against its exact integral. It uses neither certificate, but it takes the space and the integrals from `mlcore`. The largest residual of each element is between 2.3e-72 (ML6n311) and 9.2e-54 (ML5n123-s1944). A weight of ML4n72 changed by 1e-9 is detected.
+
+The second check is strong evidence, not a proof: it shows that the stored point solves the equations to about its own precision. That an exact element lies next to it is what the Krawczyk test proves. Exactness also does not imply unisolvence, which only `certify_uni.py` covers.
+
+Files: `src/certificate_recheck.py`, `src/certificate_recheck_test.py`, `src/quadrature_exactness.py`, `src/quadrature_exactness_test.py`.
+
 ## Open
 
 - F20 (issue 15): anneal U(4,5,6,7) #970 with a stiffness rule in the loop, and score the 737 hidden solutions of the other spaces.

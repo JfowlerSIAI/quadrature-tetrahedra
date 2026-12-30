@@ -8,6 +8,7 @@ This project came out of a prior-art review of quadrature rules with few points 
 - [PLAN.md](PLAN.md): method, validation targets, stages and stop rules.
 - [FINDINGS.md](FINDINGS.md): results, each with a confidence label.
 - `src/`: the solver, Python plus numpy, with exact rational linear algebra where it matters. If numba and scipy are installed, `src/mlfast.py` compiles the Levenberg–Marquardt inner loop (about 8–11× faster); without them the search falls back to the pure-Python path.
+- Checks of every recorded element: `src/certificate_recheck.py` re-runs the existence and unisolvence certificates, and `src/quadrature_exactness.py` tests the exactness on U and U·P_{p-2} directly.
 - `results/`: run logs and found elements as JSON.
 
 ## Run
