@@ -1,0 +1,25 @@
+# certificate_recheck.py, run in two parts (degrees 4-5, degree 6)
+element           min weight    norm U norm face  recorded  result
+ML4n72            5.0324e-04   7.9e-11   3.4e-13  cert+uni  PASS
+ML4n88            1.8653e-04   3.4e-10   2.3e-12  cert+uni  PASS
+ML4n88b           2.4869e-04   4.0e-10   4.2e-12  cert+uni  PASS
+ML4n88c           2.3095e-04   2.6e-10   2.8e-12  cert+uni  PASS
+ML4n88d           2.2147e-04   2.5e-10   2.0e-12  cert+uni  PASS
+ML4n94            1.8849e-04   2.0e-10   1.0e-11  cert+uni  PASS
+ML5n115           1.2237e-04   1.4e-09   2.1e-12  cert+uni  PASS
+ML5n123-s1944     7.7213e-05   5.9e-09   1.6e-11  cert+uni  PASS
+ML5n123-s27112    9.3849e-05   4.1e-09   1.3e-11  cert+uni  PASS
+ML5n129           8.9452e-05   6.2e-09   2.2e-11  cert+uni  PASS
+ML5n129q          5.9347e-05   1.1e-08   2.6e-11  cert+uni  PASS
+
+ALL 11 PASS: existence, positive weights and coordinates, unisolvence of U and of the face trace, and agreement with the recorded certificates.
+
+element           min weight    norm U norm face  recorded  result
+ML6n238           1.6476e-05   4.0e-05   3.7e-10  cert+uni  PASS
+ML6n272           5.9857e-05   5.9e-05   4.0e-09  cert+uni  PASS
+ML6n283           5.8945e-05   5.7e-04   1.4e-10  cert+uni  PASS
+ML6n298           2.9583e-05   2.0e-05   2.0e-08  cert+uni  PASS
+ML6n311           2.4633e-05   1.9e-02   1.8e-08  cert+uni  PASS
+ML6n311b          2.5220e-05   5.4e-04   3.4e-09  cert+uni  PASS
+
+ALL 6 PASS: existence, positive weights and coordinates, unisolvence of U and of the face trace, and agreement with the recorded certificates.

@@ -1,0 +1,20 @@
+element           nodes  dimU   P     wt-err     U-err   U.Pq-err pass
+ML4n72               72    72   7   3.23e-70  1.42e-61   1.29e-61 True
+ML4n88               88    88   7  -6.16e-71  6.02e-62   4.87e-62 True
+ML4n88b              88    88   7  -1.40e-71  2.02e-72   3.54e-72 True
+ML4n88c              88    88   7  -2.12e-71  1.62e-63   3.99e-63 True
+ML4n88d              88    88   7   2.00e-72  1.84e-62   5.38e-62 True
+ML4n94               94    94   7   2.79e-70  9.81e-72   2.44e-72 True
+ML5n115             115   115   8   2.28e-60  3.58e-54   4.18e-54 True
+ML5n123-s1944       123   123   8  -5.04e-61  9.17e-54   1.45e-54 True
+ML5n123-s27112      123   123   8  -2.17e-60  4.47e-54   7.68e-55 True
+ML5n129             129   129   8   1.65e-70  8.96e-72   3.57e-72 True
+ML5n129q            129   129   8   6.88e-72  6.10e-72   2.08e-72 True
+ML6n238             238   238  11  -6.62e-70  1.27e-71   2.28e-72 True
+ML6n272             272   272  11  -5.12e-70  8.07e-72   6.97e-73 True
+ML6n283             283   283  12   7.62e-70  2.97e-71   7.59e-72 True
+ML6n298             298   298  11  -1.86e-70  4.23e-72   1.23e-72 True
+ML6n311             311   311  12  -8.90e-70  1.41e-72   2.34e-72 True
+ML6n311b            311   311  12   3.64e-70  5.28e-72   4.71e-72 True
+
+[17 elements] ALL PASS: every stored point integrates U and U.P_{p-2} to input precision.

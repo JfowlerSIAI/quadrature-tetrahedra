@@ -1,24 +1,25 @@
-"""Independent re-check of the recorded element certificates.
+"""Reproducibility check of the recorded element certificates.
 
-Standing assignment #1 ("vet the code for errors ... read it as an independent
-reviewer") asks for the proofs to be re-run, not trusted from the repo's own result
-files. For every element with a stored high-precision point (results/elements/*-hiprec.json)
-this re-derives the two rigorous certificates the element rests on, straight from that
-point and its space/pattern header:
+Standing assignment #1 ("vet the code for errors ... read it as an independent reviewer") asks for the proofs to
+be re-run, not trusted from the stored result files. For every element with a stored high-precision point
+(results/elements/*-hiprec.json) this re-runs the repository's own two proofs from that point and its
+space/pattern header:
 
-  * existence, positive weights, interior nodes -- src/certify.py (a Krawczyk test), and
+  * existence, positive weights, positive coordinates -- src/certify.py (a Krawczyk test), and
   * unisolvence of the space U and of the face trace -- src/certify_uni.py.
 
-It shells out to those two scripts with their own --out writer and reads the JSON back,
-so no production code and no stored result changes: this is a read-only guard. For each
-element it asserts the certificate PASSES (Krawczyk box strictly inside, weights positive,
-both generalized Vandermondes nonsingular) and, where a recorded *-certificate.json /
-*-unisolvence-certificate.json exists, that the fresh run agrees with it.
+An error in those two scripts would not show here; quadrature_exactness.py does not use them. Nothing stored is
+changed. An element passes only if
+  * the Krawczyk box is strictly inside, the lower bound of the smallest weight is > 0, and all coordinates are > 0;
+  * both generalized Vandermondes are proven nonsingular (norm < 1); and
+  * each recorded *-certificate.json / *-unisolvence-certificate.json, if there is one, agrees: the same verdicts
+    and, at the same radius, exactly the same lower bound of the weights. The two norms are float roundoff and
+    depend on the BLAS build, so they are printed but not compared.
 
-Runs no search. Cost is ~1-5 s per degree-4/5 element and a few minutes for the degree-6
-ones (exact rational interval arithmetic on a 200-311 row Vandermonde).
+Runs no search. About 1-5 s per degree-4/5 element and a few minutes for each degree-6 one (exact rational interval
+arithmetic on a 238-311 row Vandermonde); --workers runs several elements at once.
 
-    python src/certificate_recheck.py [--select ML5n115,ML6n272] [--radius 1e-30]
+    python src/certificate_recheck.py [--select ML5n115,ML6n272] [--radius 1e-30] [--workers 4]
 """
 
 import argparse
@@ -28,6 +29,8 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -57,107 +60,89 @@ def run(script, source, hp_path, radius, tmp):
     return json.load(open(out, encoding="utf-8")), None
 
 
-def check_element(hp_path, radius, tmp):
+def load(path):
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
+
+
+def compare(fresh, recorded, flags, exact=()):
+    """Names of the fields in which a fresh certificate differs from the recorded one."""
+    diff = [k for k in flags if recorded.get(k) != fresh.get(k)]
+    if Fraction(recorded["radius"]) == Fraction(fresh["radius"]):  # the bounds depend on the box
+        diff += [k for k in exact if Fraction(recorded[k]) != Fraction(fresh[k])]
+    return diff
+
+
+def failures(cert, uni, rec_cert=None, rec_uni=None):
+    """Reasons why an element does not pass (empty: it passes)."""
+    bad = []
+    if cert.get("krawczyk_inside") is not True:
+        bad.append("existence")
+    if not Fraction(cert["min_weight_lower"]) > 0:
+        bad.append("weights")
+    if cert.get("coordinates_positive") is not True:
+        bad.append("coordinates")
+    if not (uni.get("unisolvent") is True and uni["norm_U"] < 1):
+        bad.append("unisolvence of U")
+    if not (uni.get("face_unisolvent") is True and uni["norm_face"] < 1):
+        bad.append("unisolvence of the face trace")
+    if rec_cert is not None:
+        bad += [f"recorded {k} differs" for k in
+                compare(cert, rec_cert, ("krawczyk_inside", "coordinates_positive"), ("min_weight_lower",))]
+    if rec_uni is not None:
+        bad += [f"recorded {k} differs" for k in compare(uni, rec_uni, ("unisolvent", "face_unisolvent"))]
+    return bad
+
+
+def check_element(hp_path, radius):
+    """(element, summary line, passed)"""
     el = os.path.basename(hp_path)[: -len("-hiprec.json")]
-    hp = json.load(open(hp_path, encoding="utf-8"))
-    source = resolve_source(ROOT, hp.get("source", ""))
-    if not os.path.exists(source):
-        return {"element": el, "source": os.path.relpath(source, ROOT), "skip": f"source missing: {source}"}
-
-    cert, cerr = run("certify.py", source, hp_path, radius, tmp)
-    uni, uerr = run("certify_uni.py", source, hp_path, radius, tmp)
-
-    rec_cert = None
-    rec_uni = None
-    rp = os.path.join(os.path.dirname(hp_path), f"{el}-certificate.json")
-    ru = os.path.join(os.path.dirname(hp_path), f"{el}-unisolvence-certificate.json")
-    if os.path.exists(rp):
-        rec_cert = json.load(open(rp, encoding="utf-8"))
-    if os.path.exists(ru):
-        rec_uni = json.load(open(ru, encoding="utf-8"))
-
-    row = {"element": el, "source": os.path.relpath(source, ROOT), "skip": None}
-    if cert is None:
-        row["skip"] = f"certify.py failed: {cerr}"
-    else:
-        row["krawczyk_inside"] = bool(cert.get("krawczyk_inside"))
-        row["coordinates_positive"] = bool(cert.get("coordinates_positive"))
-        row["min_weight_lower"] = cert.get("min_weight_lower")
-        if rec_cert is not None:
-            row["cert_matches"] = (
-                rec_cert.get("krawczyk_inside") == row["krawczyk_inside"]
-                and rec_cert.get("coordinates_positive") == row["coordinates_positive"]
-            )
-    if uni is None:
-        row["skip"] = (row.get("skip") or "") + f"; certify_uni.py failed: {uerr}"
-    else:
-        row["unisolvent"] = bool(uni.get("unisolvent"))
-        row["face_unisolvent"] = bool(uni.get("face_unisolvent"))
-        row["norm_U"] = uni.get("norm_U")
-        row["norm_face"] = uni.get("norm_face")
-        if rec_uni is not None:
-            row["uni_matches"] = (
-                rec_uni.get("unisolvent") == row["unisolvent"]
-                and rec_uni.get("face_unisolvent") == row["face_unisolvent"]
-            )
-    return row
-
-
-def passes(row):
-    return (
-        row.get("skip") is None
-        and row.get("krawczyk_inside") is True
-        and row.get("coordinates_positive") is True
-        and row.get("unisolvent") is True
-        and row.get("face_unisolvent") is True
-    )
+    source = resolve_source(ROOT, load(hp_path).get("source", ""))
+    if not os.path.isfile(source):
+        return el, f"source missing: {source}", False
+    with tempfile.TemporaryDirectory(prefix="cert_recheck_") as tmp:
+        cert, err = run("certify.py", source, hp_path, radius, tmp)
+        if cert is None:
+            return el, f"certify.py failed: {err}", False
+        uni, err = run("certify_uni.py", source, hp_path, radius, tmp)
+        if uni is None:
+            return el, f"certify_uni.py failed: {err}", False
+    stem = os.path.join(os.path.dirname(hp_path), el)
+    rec_cert, rec_uni = load(stem + "-certificate.json"), load(stem + "-unisolvence-certificate.json")
+    bad = failures(cert, uni, rec_cert, rec_uni)
+    found = "+".join(n for n, r in (("cert", rec_cert), ("uni", rec_uni)) if r is not None) or "none"
+    line = (f"{float(Fraction(cert['min_weight_lower'])):11.4e} {uni['norm_U']:9.1e} {uni['norm_face']:9.1e}  "
+            f"{found:9s} " + ("PASS" if not bad else "FAIL: " + ", ".join(bad)))
+    return el, line, not bad
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--select", help="comma-separated element names, e.g. ML5n115,ML6n272")
     ap.add_argument("--radius", default="1e-30")
+    ap.add_argument("--workers", type=int, default=1, help="elements checked at the same time")
     a = ap.parse_args()
 
     hiprecs = sorted(glob.glob(os.path.join(ROOT, "results", "elements", "*-hiprec.json")))
     if a.select:
         want = {s.strip() for s in a.select.split(",") if s.strip()}
         hiprecs = [h for h in hiprecs if os.path.basename(h)[: -len("-hiprec.json")] in want]
+        if len(hiprecs) != len(want):
+            sys.exit("unknown element in --select")
+    if not hiprecs:
+        sys.exit("no elements found")
 
-    tmp = tempfile.mkdtemp(prefix="cert_recheck_")
+    print(f"{'element':16s} {'min weight':>11s} {'norm U':>9s} {'norm face':>9s}  {'recorded':9s} result", flush=True)
     ok_all = True
-    n = 0
-    print(f"{'element':16s} {'source':22s} {'exist':6s} {'coord':6s} {'uni':6s} {'face':6s} {'matches recorded'}",
-          flush=True)
-    for h in hiprecs:
-        r = check_element(h, a.radius, tmp)
-        n += 1
-        if r.get("skip"):
-            print(f"{r['element']:16s} {r['source']:22s} {r['skip']}", flush=True)
-            ok_all = False
-            continue
-        exist = "PASS" if r.get("krawczyk_inside") else "FAIL"
-        coord = "PASS" if r.get("coordinates_positive") else "FAIL"
-        uni = "PASS" if r.get("unisolvent") else "FAIL"
-        face = "PASS" if r.get("face_unisolvent") else "FAIL"
-        matches = []
-        if "cert_matches" in r:
-            matches.append("cert" if r["cert_matches"] else "cert-DIFF")
-        if "uni_matches" in r:
-            matches.append("uni" if r.get("uni_matches") else "uni-DIFF")
-        mstr = ",".join(matches) if matches else "-"
-        good = passes(r)
-        ok_all = ok_all and good
-        mark = "" if good else "   <-- FAIL"
-        print(f"{r['element']:16s} {r['source']:22s} {exist:6s} {coord:6s} {uni:6s} {face:6s} {mstr}{mark}",
-              flush=True)
-
-    print("", flush=True)
+    with ThreadPoolExecutor(a.workers) as ex:  # the work is done in subprocesses
+        for el, line, ok in ex.map(lambda h: check_element(h, a.radius), hiprecs):
+            ok_all = ok_all and ok
+            print(f"{el:16s} {line}", flush=True)
+    print()
     if ok_all:
-        print(f"ALL {n} ELEMENT CERTIFICATES PASS: existence, positive weights, "
-              f"interior nodes, and unisolvence of U and the face trace.", flush=True)
+        print(f"ALL {len(hiprecs)} PASS: existence, positive weights and coordinates, unisolvence of U and of the "
+              f"face trace, and agreement with the recorded certificates.")
     else:
-        print("SOME CERTIFICATES FAILED OR COULD NOT BE RE-RUN. See marks above.", flush=True)
+        print("SOME CERTIFICATES FAILED, DISAGREE OR COULD NOT BE RE-RUN. See the lines above.")
     sys.exit(0 if ok_all else 1)
 
 

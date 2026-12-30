@@ -2,18 +2,19 @@
 
 Standing assignment #1 asks for the elements to be re-validated "without trusting the
 repo's own element files" and its proofs re-run rather than taken on faith. This script
-is an independent check in a different sense from certificate_recheck.py: it does not run
+does not use the certificates that certificate_recheck.py re-runs: it does not run
 certify.py / certify_uni.py at all, and does not rely on their Krawczyk / Vandermonde
-machinery. Instead it verifies the defining property of a mass-lumped element directly --
+machinery. It does take the space and the exact integrals from mlcore. It checks the defining property of a mass-lumped element directly --
 that the node/weight set is a quadrature rule that integrates the element space U exactly,
 and (the "new" criterion, Geevers 2018) the product space U·P_{p-2}.
 
 For each results/elements/*-hiprec.json it rebuilds the space from the header, reconstructs
 the full node set and weights from the stored high-precision parameters, and evaluates the
-quadrature sums in exact rational arithmetic (the parameters are 50-digit decimals, read as
+quadrature sums in exact rational arithmetic (the parameters are 60- to 70-digit decimals, read as
 exact Fractions). Every monomial of U, and every monomial of U·P_{p-2}, is compared against
 its exact simplex integral. A genuine element is exact to input precision, so the reported
 residual is a direct measure of how well the stored point solves the exactness equations.
+That is strong evidence, not a proof that an exact solution is nearby; the proof is certify.py.
 
     python src/quadrature_exactness.py [--select ML5n115,ML6n272]
 """
@@ -35,7 +36,7 @@ def reconstruct_nodes_exact(hp, orbits):
     """Full node list (barycentric tuples) and per-node weights, from the stored
     high-precision orbit representatives.
 
-    Each representative is a 50-digit barycentric point; the orbit is every distinct
+    Each representative is a 60- to 70-digit barycentric point; the orbit is every distinct
     permutation of it (the orbit's defining symmetry). Keeping coordinates as exact
     Fractions of the stored decimals makes the quadrature sums exact to input precision,
     with no float b/A round-off."""
@@ -143,6 +144,9 @@ def main():
         want = {s.strip() for s in a.select.split(",") if s.strip()}
         hiprecs = [h for h in hiprecs if os.path.basename(h)[: -len("-hiprec.json")] in want]
 
+    if not hiprecs:
+        sys.exit("no elements found")
+
     header = f"{'element':16s} {'nodes':>6s} {'dimU':>5s} {'P':>3s} {'wt-err':>10s} {'U-err':>9s} {'U.Pq-err':>10s} pass"
     print(header, flush=True)
     all_ok = True
@@ -157,7 +161,7 @@ def main():
               f"{werr:>10s} {r['U_float_exp']:>9s} {r['Up_float_exp']:>10s} {str(r['pass'])}{mark}", flush=True)
 
     print("", flush=True)
-    print(f"[{n} elements] " + ("ALL PASS: every element integrates U and U.P_{p-2} exactly (residual at input precision)."
+    print(f"[{n} elements] " + ("ALL PASS: every stored point integrates U and U.P_{p-2} to input precision."
            if all_ok else "SOME ELEMENTS FAILED the exactness check."), flush=True)
     sys.exit(0 if all_ok else 1)
 
