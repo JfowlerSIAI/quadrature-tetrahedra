@@ -591,14 +591,16 @@ def evolve(f, x0, sigma, iters, rng, lam=12, log=None, pmap=None):
     best = (fx, x.copy())
     for it in range(iters):
         Z = rng.standard_normal((lam, n))
-        vals = np.array(pmap(f, [x + sigma * z for z in Z]))
+        # Keep the actual samples. Both x and sigma change before we log.
+        candidates = [x + sigma * z for z in Z]
+        vals = np.array(pmap(f, candidates))
         order = np.argsort(vals)
         zw = w @ Z[order[:mu]]
         x = x + sigma * zw
         ps = (1 - cs) * ps + np.sqrt(cs * (2 - cs) * mueff) * zw
         sigma *= np.exp((cs / ds) * (np.linalg.norm(ps) / chin - 1))
         if vals[order[0]] < best[0]:
-            best = (vals[order[0]], x - sigma * zw + sigma * Z[order[0]] if False else (x - sigma * zw) + sigma * Z[order[0]])
+            best = (vals[order[0]], candidates[order[0]])
         if log and it % 20 == 0:
             log(it, best[0], sigma, best[1])
     return best[1], best[0]
