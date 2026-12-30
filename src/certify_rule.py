@@ -16,6 +16,7 @@ usage (from src/): certify_rule.py RULE.json --degree D [--prec 320] [--radius 1
 """
 import argparse
 import json
+import math
 from fractions import Fraction
 from itertools import permutations
 
@@ -163,6 +164,30 @@ def newton(S, z, iters=12):
     return z
 
 
+def outward(endpoint, upper=False):
+    """Keep both the binary float and its shortest decimal on the safe side."""
+    if not endpoint.is_finite():
+        raise ValueError("nonfinite certificate endpoint")
+    m, e = endpoint.man_exp()
+    exact = int(m) * Fraction(2) ** int(e)
+    value = float(exact)
+    while math.isfinite(value):
+        binary, decimal = Fraction(value), Fraction(str(value))
+        if (min(binary, decimal) >= exact if upper else max(binary, decimal) <= exact):
+            return value
+        value = math.nextafter(value, math.inf if upper else -math.inf)
+    raise OverflowError("certificate bound outside float range")
+
+
+def squared_distance(p, q):
+    # Power can return NaN when a coordinate difference straddles zero.
+    d = [a - b for a, b in zip(p, q)]
+    dd = sum(x * x for x in d)
+    if not dd.is_finite():
+        raise ValueError("nonfinite squared distance")
+    return dd
+
+
 def krawczyk(S, y, r):
     n = S.nunk
     X = [arb(yi.mid(), r) for yi in y]
@@ -174,7 +199,7 @@ def krawczyk(S, y, r):
     d = arb_mat(n, 1, [arb(0, r)] * n)
     K = arb_mat(n, 1, y) - C * arb_mat(n, 1, Fy) + M * d
     ok = all(abs(K[i, 0] - y[i]) < arb(r) for i in range(n))
-    width = max(float((abs(K[i, 0] - y[i])).mid() + (abs(K[i, 0] - y[i])).rad()) for i in range(n))
+    width = outward(max(abs(K[i, 0] - y[i]).upper() for i in range(n)), upper=True)
     return ok, [K[i, 0] for i in range(n)], width, max(float(v.mid()) for v in [abs(f) for f in Fy])
 
 
@@ -217,30 +242,27 @@ def main():
     z = [arb(v) for v in S.z0(orbits)]
     z = newton(S, z)
     ok, K, width, res = krawczyk(S, z, arb(a.radius))
-    print(f"Krawczyk (radius {a.radius:g}): {'PASS' if ok else 'FAIL'}, |K - y| <= {width:.3e}, |F(y)| = {res:.3e}")
+    print(f"Krawczyk (radius {a.radius:g}): {'PASS' if ok else 'FAIL'}, |K - y| <= {width}, |F(y)| = {res:.3e}")
     pts, wts = S.points(K)
-    wmin = min(wts, key=lambda v: float(v.mid()))
-    cmin = min((c for p in pts for c in p), key=lambda v: float(v.mid()))
+    wmin = outward(min(w.lower() for w in wts))
+    cmin = outward(min(c.lower() for p in pts for c in p))
     pos = all(w > 0 for w in wts)
     inside = all(c > 0 for p in pts for c in p)
     # orbit types are what the decomposition says: R12 reps have 4 distinct coordinates, so 12 points, and no
     # mirror image coincides with a rotation; all points pairwise distinct
-    sep = None
-    for i in range(len(pts)):
-        for j in range(i):
-            dd = sum(((pts[i][c] - pts[j][c]) ** 2 for c in range(4)), arb(0))
-            lb = dd.mid() - dd.rad()
-            sep = lb if sep is None or lb < sep else sep
+    sep = outward(min(squared_distance(pts[i], pts[j]).lower()
+                      for i in range(len(pts)) for j in range(i)))
     distinct = sep > 0
     ts, _ = S.split(K)
-    r12gap = min((abs(x[i] - x[j]).mid() - abs(x[i] - x[j]).rad()
+    r12gap = min((abs(x[i] - x[j]).lower()
                   for k, o in enumerate(S.types) if o.name == "R12"
                   for x in [S.rep(k, ts[k])] for i in range(4) for j in range(i)), default=None)
-    print(f"min weight >= {float(wmin.mid() - wmin.rad()):.6e} (x n = {len(wts) * float(wmin.mid()):.4f}), "
-          f"positive: {pos}")
-    print(f"min barycentric >= {float(cmin.mid() - cmin.rad()):.6e}, interior: {inside}")
-    print(f"min squared point distance >= {float(sep):.3e}, distinct: {distinct}; "
-          f"R12 coordinate gap >= {float(r12gap) if r12gap is not None else float('nan'):.3e}")
+    if r12gap is not None:
+        r12gap = outward(r12gap)
+    print(f"min weight >= {wmin} (x n = {len(wts) * wmin:.4f}), positive: {pos}")
+    print(f"min barycentric >= {cmin}, interior: {inside}")
+    print(f"min squared point distance >= {sep}, distinct: {distinct}; "
+          f"R12 coordinate gap >= {r12gap if r12gap is not None else 'n/a'}")
     # float cross-check against the stored rule (independent code path: exactness_error on all monomials)
     zf = np.array([float(v.mid()) for v in K])
     ref = np.array(S.z0(orbits))
@@ -248,11 +270,11 @@ def main():
     if a.out:
         json.dump({"rule": a.rule, "degree": a.degree, "rows": S.neq, "unknowns": S.nunk,
                    "orbits": [o[0] for o in orbits], "radius": a.radius, "prec": a.prec,
-                   "krawczyk": bool(ok), "contraction": width, "min_weight_lb": float(wmin.mid() - wmin.rad()),
-                   "min_bary_lb": float(cmin.mid() - cmin.rad()), "min_sqdist_lb": float(sep),
-                   "r12_gap_lb": float(r12gap) if r12gap is not None else None,
+                   "krawczyk": bool(ok), "contraction": width, "min_weight_lb": wmin,
+                   "min_bary_lb": cmin, "min_sqdist_lb": sep,
+                   "r12_gap_lb": r12gap,
                    "positive": bool(pos), "interior": bool(inside), "distinct": bool(distinct),
-                   "proven": bool(ok and pos and inside and distinct),
+                   "proven": bool(ok and pos and inside and distinct and (r12gap is None or r12gap > 0)),
                    "unknowns_mid": [str(v.mid()) for v in K]}, open(a.out, "w"), indent=1)
 
 

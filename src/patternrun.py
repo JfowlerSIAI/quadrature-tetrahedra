@@ -15,7 +15,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from mlcore import Space, generators_from_spec, invariant_equations, EquationSystem, orbit_types
-from mlsearch import (trace_counts, enumerate_patterns, Problem, VarPro, Penalized, lm,
+from mlsearch import (trace_counts, enumerate_patterns, Problem, canonicalize, VarPro, Penalized, lm,
                       full_from_varpro, unisolvence, min_pair_dist, parse_partitions)
 
 _G = {}
@@ -52,6 +52,7 @@ def one_start(seed):
                 ok, why = prob.valid(z)
                 out["residual2"] = float(f)
                 out["penalized"] = True
+        z = canonicalize(prob, z)
         nodes, W = prob.nodes(z)
         ts, w = prob.split(z)
         out.update({"valid": ok, "why": why, "min_weight_times_n": float(w.min() * len(W)),

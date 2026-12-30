@@ -212,6 +212,12 @@ The nodes and weights of ML5n123-s27112 are kept fixed. With them fixed, exactne
 
 The stable time step grows by √(40591/18665) ≈ **1.47**, at the cost of an error constant about 30% larger.
 
+**Bug fixed: the optimizer's checkpoints (GitHub issue 17, fix in PR 18, @JfowlerSIAI).** `spaceopt.evolve` rebuilt its best point with the step size of the next generation, so a logged or checkpointed score could belong to a slightly different space. The driver re-evaluated every final point, so final outputs were never affected. `src/spaceopt_rescore.py` recomputes the objective from the stored space rows (`results/spaceopt_rescore.log`; files without rows, including this run's, are not covered):
+- Final outputs reproduce their recorded score, to 0.2% or better (float noise of the score objective at ML5n156a).
+- Checkpoints differ by at most 0.32% (F29's ML5n129q-R run at generation 280), except the ML6n298 kmax 8 score run of F32, where the stored spaces score 0.4–1.6% worse than logged. That includes float noise: the same rows vary by up to 0.9% with the BLAS thread count.
+- No conclusion depends on these. The rate scores, meshes and certificates of F24–F32 were all computed from the stored rows.
+- The searches themselves may have returned a point slightly worse than the best one they sampled.
+
 **Caveats:**
 - A first attempt that let face corrections change the trace dimension broke conformity: dimension 31 on 30 face nodes, convergence rate 7. The relation constraints prevent this.
 - The optimized space is defined by floating-point coefficients (`space_rows_homog_D`). It is not yet a clean, closed-form space.
@@ -825,6 +831,17 @@ U(5,7,7,8) stops at exactly −0.0141 from every one of its 6 most distinct fami
 
 **Bug fixed: canonical parameters.** Margins see only barycentric positivity, so a margin walk can drift to an equivalent parametrization that `OrbitType.check` rejects (an E orbit with t > 1/2 is the same nodes as 1 − t; F18 hit this once by hand). All 8 positive U(5,7,7,9) points first failed with "position". `maxmin.canonicalize` now maps each failing orbit to a permuted representative that passes, without changing the node set. It is applied before every validity check in `maxmin.py` phase 2, `p6_anneal_margin.py` and `screen_score.py`.
 
+**The same bug in the searches (GitHub issue 15, @financeprofessormckee).** That fix left out `mlsearch.py` and `patternrun.py`, which still rejected such points as "position". `canonicalize` now lives in `mlsearch.py`, `Problem.valid` uses it, and both searches store canonical parameters (`src/canonical_test.py`). Only the E orbit was affected: the checks of all other types already accept every equivalent parametrization.
+
+**A second false rejection (GitHub issue 19, fix in PR 20, @JfowlerSIAI).** `OrbitType.check` also rejected every I12 orbit (a, a, b, c) with a within 1e-6 of 1/4, although only b = c = 1/4 makes such an orbit collapse. Canonicalizing cannot help, since a is the same in every parametrization. The extra test is gone; the three coordinate gaps remain. No archived result changes: of the 117,130 I12 orbits in the archived points, 16 have |a − 1/4| ≤ 1e-6, and all 16 have b ≈ 1/4 as well, so they are still rejected.
+
+Replaying the archived "position" rejections:
+- *Pattern runs.* The 21 in `p4_n60_all.jsonl` are the known ML4n60 solution, so F5's 49 hits of 3,000 are really 70. The 29 in `p5_U5578_pat1.jsonl` lie on two solution curves that the accepted points already sample (F6 traced one of them; none of the 51 points is off both).
+- *`maxmin.py` runs from before the fix (F16, F18, and the F20 sweep of U(5,6,7,8) and U(5,6,7,9)).* These hid 1,010 valid solutions, 854 at degree 4 and 156 at degree 5, so the "Valid" columns there are too low by roughly 40-110% (U(4,5,6,7): 72 + 51; U(4,6,6,7): 54 + 47; U(5,6,7,8): 131 + 143). No space changes from "no valid solution" to having one.
+- *Scores of the hidden solutions* (`results/p4_screen_{4557,4567,4667}_canon.jsonl`, `results/p5_sweep_screen_5678_canon.jsonl`; exact integration, not annealed). In U(4,5,5,7), U(4,6,6,7) and U(5,6,7,8) none beats the solution picked at the time (349.0, 153.8 and 642 against 349, 115 and 640). In **U(4,5,6,7), #970 scores 114.7 at kh = 3**, against 191 for #616 (ML4n88) and 154 for ML4n88b, the best later element of that space. Its kh = 1 score is 3.2, against 1.5 for ML4n88 and 0.79 for ML4n88d. So it is a new start for annealing, not a replacement. The other 737 hidden solutions are not scored.
+
+The remaining "position" rejections in searches are of stiffness rules, which have no E orbits.
+
 **Scoring every valid solution** (`screen_score.py`, 40-digit stiffness, exact integration; `results/p5_sweep_screen_*.jsonl`). U(5,6,7,8)'s 131 valid solutions span scores (kh = 3) 640–1,156. The best, #26, scores 640 against ML5n129's 652, and the best kh = 1 score is 4.5 against 6.0. So 10× more starts give at most 2% at kh = 3. ML5n129 was already near the top of its space. U(5,6,7,9)'s best scores 901. U(5,7,7,9) has e(kh=3) = 1.4–6.9e-7, 5–20× below ML5n129, but λ_max of 3e5–3e9 at the margin-push end points. U(5,6,8,9) has e(kh=3) ≈ 2.6e-6, about ML5n129's, with 624 unknowns per cell, so it cannot win and was not annealed further.
 
 **Float noise at small kh.** `p6_anneal.py` builds the stiffness from the float Vandermonde. At degree 5 its roundoff in e(kh) is about 2–4e-10. That is below 1% at kh ≥ 1.5 for ML5n129, but at kh = 1.25 the same point gives e = 1.5e-10 with 1 BLAS thread, 2.4e-10 with 4 and 4.2e-10 with the default. The 40-digit value is 2.5e-10. An anneal on kh = 1.25 partly optimizes this noise: one run reported a score of 19.4 for a point whose true kh = 1.25 score is 11.4. `src/hp_score.py` re-scores points with the 40-digit stiffness (exact or with a rule). Every number below comes from it, not from the anneal logs.
@@ -1429,24 +1446,24 @@ Starting from the λ_max optimum beats starting from the own space at both degre
 - Mesh rates: ML4n88d-S 7.5, 7.7, 7.8, 7.3, 6.9, 7.1, 7.4 from N = 4 on, below the nominal 8 because its constant grows toward small kh. ML5n129q-S 12.4, 12.1, 9.4, 9.6, 9.7, 9.8.
 - Each optimized space has lower error than the element with its best rule at every N from 3 on, at 8–24% lower cost per mesh.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F25.json`; * = extrapolated). "Previous best" is the cheapest element of F22–F24 at that error: ML4n94 at 1e-4 and 1e-5, ML4n88d + q59b at 1e-6 and 1e-7, ML4n88c + CH59 at 1e-8 and 3e-9, ML4n88 + CH59 at 1e-9 and 3e-10, ML5n156a-A (level with ML5n129q + q122 at 5e-11 and 2e-11) at 1e-10 to 2e-11.
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F25.json`; * = extrapolated). Ratios use unrounded costs. "Previous best" is the cheapest element of F22–F24 at that error: ML4n94 at 1e-4 and 1e-5, ML4n88d + q59b at 1e-6 and 1e-7, ML4n88c + CH59 at 1e-8 and 3e-9, ML4n88 + CH59 at 1e-9 and 3e-10, ML5n156a-A (level with ML5n129q + q122 at 5e-11 and 2e-11) at 1e-10 to 2e-11.
 
 | Error | ML4n88d-S | ML5n129q-S | ML4n88d + q59b | ML5n129q + q122 | ML5n156a-A (F24) | Previous best | New best / previous |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1e-4 | **1.3e8** | 4.3e8* | 2.0e8 | 6.7e8* | 7.8e8* | 1.7e8 | 0.76 |
-| 1e-5 | **2.8e8** | 9.0e8* | 5.3e8 | 1.5e9* | 1.5e9* | 3.8e8 | 0.74 |
-| 1e-6 | **6.9e8** | 1.9e9 | 1.3e9 | 3.5e9* | 3.0e9* | 1.3e9 | 0.53 |
-| 1e-7 | **2.4e9** | 4.0e9 | 3.2e9 | 7.8e9* | 5.8e9 | 3.2e9 | 0.75 |
+| 1e-4 | **1.3e8** | 4.3e8* | 2.0e8 | 6.7e8* | 7.8e8* | 1.7e8 | 0.72 |
+| 1e-5 | **2.8e8** | 9.0e8* | 5.3e8 | 1.5e9* | 1.5e9* | 3.8e8 | 0.75 |
+| 1e-6 | **6.9e8** | 1.9e9 | 1.3e9 | 3.5e9* | 3.0e9* | 1.3e9 | 0.54 |
+| 1e-7 | **2.4e9** | 4.0e9 | 3.2e9 | 7.8e9* | 5.8e9 | 3.2e9 | 0.74 |
 | 1e-8 | **7.9e9** | 8.6e9 | 1.0e10 | 1.8e10 | 1.1e10 | 9.3e9 | 0.85 |
-| 3e-9 | 1.6e10 | **1.4e10** | 1.9e10 | 2.7e10 | 1.9e10 | 1.7e10 | 0.82 |
+| 3e-9 | 1.6e10 | **1.4e10** | 1.9e10 | 2.7e10 | 1.9e10 | 1.7e10 | 0.80 |
 | 1e-9 | 2.9e10 | **2.2e10** | 3.3e10* | 4.0e10 | 3.0e10 | 2.9e10 | 0.76 |
-| 3e-10 | 5.6e10* | **3.6e10** | 6.0e10* | 6.1e10 | 5.1e10 | 4.9e10 | 0.73 |
+| 3e-10 | 5.6e10* | **3.6e10** | 6.0e10* | 6.1e10 | 5.1e10 | 4.9e10 | 0.74 |
 | 1e-10 | 1.0e11* | **5.7e10** | 1.0e11* | 9.0e10 | 8.0e10 | 8.0e10 | 0.71 |
-| 5e-11 | 1.5e11* | **7.6e10** | 1.5e11* | 1.1e11 | 1.1e11 | 1.1e11 | 0.69 |
-| 2e-11 | 2.4e11* | **1.1e11*** | 2.4e11* | 1.6e11 | 1.6e11 | 1.6e11 | 0.69 |
+| 5e-11 | 1.5e11* | **7.6e10** | 1.5e11* | 1.1e11 | 1.1e11 | 1.1e11 | 0.71 |
+| 2e-11 | 2.4e11* | **1.1e11*** | 2.4e11* | 1.6e11 | 1.6e11 | 1.6e11 | 0.70 |
 
 **Consequence.**
-- Two spaces now cover the whole range. ML4n88d-S is the cheapest element from 1e-4 to 1e-8, 0.53–0.85× the previous best, and it also beats ML4n94 in ML4n94's own pre-asymptotic band. ML5n129q-S is the cheapest from about 5e-9 down to 2e-11, 0.69–0.82× the previous best.
+- At the tabulated errors from 1e-4 through 1e-8, ML4n88d-S costs 0.54–0.85× the previous best. It also beats ML4n94 in ML4n94’s own pre-asymptotic band. From 3e-9 through 2e-11 the lowest tabulated cost is ML5n129q-S at 0.70–0.80× the previous best.
 - The degree-4/5 crossover moves from between 1e-9 and 1e-10 (F24) up to about 5e-9 (1e-8: degree 4 cheaper by 8%; 3e-9: degree 5 cheaper by 12%).
 - The gain at degree 4 is largest at 1e-6 (1.9×), where the 11 modes sit at kh ≈ 2–3 and ML4n88d-S's flat constant matters most. Its mesh rate of about 7.4 makes it lose to ML4n88 + CH59 below about 1e-9, but ML5n129q-S is cheaper there anyway.
 - At both degrees the pure λ_max objective is a trap: λ_max falls 2.5× but the constant grows 7–60×. The useful spaces come from the score objective started at the λ_max optimum.
@@ -1455,7 +1472,7 @@ Starting from the λ_max optimum beats starting from the own space at both degre
 Caveats:
 - The spaces are floating-point rows over degree 9 (ML4n88d-S) and 10 (ML5n129q-S) homogeneous monomials. ML4n88d's and ML5n129q's nodes and weights are proven (F22, F23 certificates), but the spaces are not certified, so the new elements are verified numerically only.
 - Exact stiffness of a degree-9/10 space needs a degree-16/18 rule. No stiffness rule was searched for them; F17–F23 suggest a rule could lower λ_max further.
-- ML4n88d-S below 3e-10 and ML5n129q-S at 2e-11 are extrapolated.
+- ML4n88d-S at 3e-10 and below and ML5n129q-S at 1e-4, 1e-5 and 2e-11 are extrapolated.
 
 Files:
 - Code: `src/spaceopt_seed.py`.
@@ -1463,7 +1480,7 @@ Files:
 - Scores: `results/space_hp_n88d_round{1,2}.{json,log}`, `results/space_hp_n129q_round1.json`, `results/stiffness/rate/ML4n88d_rules.{json,log}`, `results/verify_spaceopt_{n88d_k5scoreA,n129q_k6scoreA}.log`.
 - Meshes: `results/cost_ML4n88d_k5scoreA{,_odd,_N12}.{json,log}`, `results/cost_ML5n129q_k6scoreA_N345.{json,log}`, `results/meshhp_ML5n129q_k6scoreA_N{6,7,8,9}.{json,log}`, `results/cost_table_F25.json`.
 
-## F26. Stiffness rules for the F25 spaces: ML4n88d-SR (ML4n88d-S re-optimized with A91 in the loop) is 0.63–0.75× ML4n88d-S from 1e-4 to 1e-9; at degree 5 a rule gains under 5% (verified rules; numerical costs)
+## F26. Stiffness rules for the F25 spaces. ML4n88d-SR (ML4n88d-S re-optimized with A91 in the loop) costs 0.62–0.78× as much as ML4n88d-S at the tabulated errors from 1e-4 to 1e-9. At degree 5 q209 saves about 5% at fine tolerances (verified rules, numerical costs)
 
 This follows up the F25 open item: stiffness rules for ML4n88d-S and ML5n129q-S, which F25 tested with exact stiffness only.
 
@@ -1499,11 +1516,11 @@ The F25 spaces were tuned for exact stiffness, and an under-integrating rule mul
 | ML4n88d, kmax 5, A91 | ML4n88d-S | 66.6 | **5.82** |
 | ML4n88d, kmax 5, A91 | λ_max optimum (F25 pass 1) | 169 | 11.1 |
 | ML4n88d, kmax 5, JS110 | ML4n88d-S | 41.9 | 15.9 |
-| ML4n88d, kmax 5, A91, continued | the 5.82 point | 5.82 | 5.28 |
-| ML5n129q, kmax 6, CH209 | ML5n129q-S | 115 | 107.5 |
-| ML5n129q, kmax 6, CH209 family end point | ML5n129q-S | 145 | 115 |
+| ML4n88d, kmax 5, A91, continued | the 5.82 point | 5.82 | 5.18 |
+| ML5n129q, kmax 6, CH209 | ML5n129q-S | 115 | 101.2 |
+| ML5n129q, kmax 6, CH209 family end point | ML5n129q-S | 145 | 106.3 |
 
-For comparison, ML4n88d-S with exact stiffness scores 17.5 on this objective (kref 1.5, 2.5).
+For comparison, ML4n88d-S with exact stiffness scores 17.5 on this objective (kref 1.5, 2.5). (Corrected: the last three rows first gave scores logged before the runs ended, 5.28, 107.5 and 115. The rate scores below were always those of the final spaces.)
 
 Double-double rate scores (`results/stiffness/rate/ML4n88dR_*.json`, `ML5n129qR_*.json`):
 
@@ -1552,24 +1569,24 @@ The ML4n88d-SR space passes `verify_space.py`: P4 ⊂ U, exactness on U·P2 8.1e
 - ML4n88d-SR has 0.38–0.66× ML4n88d-S's error at every N from 3 on, at 0.95× the cost. Its mesh rate rises from 6.4–6.8 (N = 4–7) to 7.3, 7.4 and 7.5 (N = 8–12), toward the Bloch rate of 8.0. The worst of the 11 modes is still pre-asymptotic there.
 - q209 on ML5n129q-S raises the error 1.13–1.34× at N = 3–5, where the modes sit at kh ≈ 2–3.6 and q209's constant is larger than exact stiffness's. It lowers the error to 0.85–0.87× at N = 6–8, at 1.01× the cost.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F26.json`; * = extrapolated):
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F26.json`; * = extrapolated): Ratios use unrounded costs. S denotes ML4n88d-S. The best other is the cheapest of the other columns, including q209.
 
 | Error | **ML4n88d-SR + A91** | ML4n88d-S | ML5n129q-S | ML5n129q-S + q209 | ML4n88d + q59b | SR / S | SR / best other |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1e-4 | **9.8e7** | 1.3e8 | 4.3e8* | 4.3e8* | 2.0e8 | 0.75 | 0.75 |
-| 1e-5 | **1.9e8** | 2.8e8 | 9.0e8* | 9.4e8* | 5.3e8 | 0.68 | 0.68 |
+| 1e-4 | **9.8e7** | 1.3e8 | 4.3e8* | 4.3e8* | 2.0e8 | 0.78 | 0.78 |
+| 1e-5 | **1.9e8** | 2.8e8 | 9.0e8* | 9.4e8* | 5.3e8 | 0.67 | 0.67 |
 | 1e-6 | **4.5e8** | 6.9e8 | 1.9e9 | 2.0e9 | 1.3e9 | 0.65 | 0.65 |
-| 1e-7 | **1.5e9** | 2.4e9 | 4.0e9 | 4.4e9 | 3.2e9 | 0.63 | 0.63 |
+| 1e-7 | **1.5e9** | 2.4e9 | 4.0e9 | 4.4e9 | 3.2e9 | 0.62 | 0.62 |
 | 1e-8 | **5.9e9** | 7.9e9 | 8.6e9 | 9.0e9 | 1.0e10 | 0.75 | 0.75 |
-| 3e-9 | **1.2e10** | 1.6e10 | 1.4e10 | 1.4e10 | 1.9e10 | 0.75 | 0.86 |
-| 1e-9 | 2.1e10 | 2.9e10 | 2.2e10 | 2.1e10 | 3.3e10* | 0.72 | 0.98 |
-| 3e-10 | 4.0e10 | 5.6e10* | 3.6e10 | **3.4e10** | 6.0e10* | | 1.11 |
-| 1e-10 | 7.2e10* | 1.0e11* | 5.7e10 | **5.4e10** | 1.0e11* | | 1.26 |
-| 5e-11 | 1.0e11* | 1.5e11* | 7.6e10 | **7.3e10*** | 1.5e11* | | 1.37 |
+| 3e-9 | **1.2e10** | 1.6e10 | 1.4e10 | 1.4e10 | 1.9e10 | 0.74 | 0.84 |
+| 1e-9 | 2.11e10 | 2.9e10 | 2.2e10 | **2.08e10** | 3.3e10* | 0.73 | 1.02 |
+| 3e-10 | 4.0e10 | 5.6e10* | 3.6e10 | **3.4e10** | 6.0e10* |  | 1.17 |
+| 1e-10 | 7.2e10* | 1.0e11* | 5.7e10 | **5.4e10** | 1.0e11* |  | 1.33 |
+| 5e-11 | 1.0e11* | 1.5e11* | 7.6e10 | **7.3e10*** | 1.5e11* |  | 1.44 |
 
 **Consequence.**
-- ML4n88d-SR + A91 is the cheapest element from 1e-4 to about 1e-9. It is 0.63–0.75× ML4n88d-S (F25) and 0.35–0.64× ML4n88d + q59b (F22). Against the cheapest earlier element at each error (F25: ML4n88d-S above 3e-9, ML5n129q-S below) it is 0.63–0.86× from 1e-4 to 3e-9.
-- The degree-4/5 crossover moves back down, from about 5e-9 (F25) to about 1e-9: at 1e-9 the two are level within 2%, and degree 5 is cheaper by 11% at 3e-10.
+- ML4n88d-SR + A91 is cheapest at the tabulated errors from 1e-4 through 3e-9, at 0.62–0.84× the cost of the cheapest alternative. At the tabulated errors from 1e-4 through 1e-9 it costs 0.62–0.78× ML4n88d-S (F25) and 0.35–0.65× ML4n88d + q59b (F22). The last q59b cost is extrapolated.
+- The degree-4/5 crossover moves back down from about 5e-9 (F25) to about 1e-9. At 1e-9 ML5n129q-S + q209 costs 1.7% less than ML4n88d-SR + A91, within the resolution of the comparison. At 3e-10 it costs 14% less.
 - A rule only pays when the space is optimized with the rule in the loop. On the fixed F25 spaces no degree-4 rule beat exact stiffness, and at degree 5 the best rule with safe margins (q209) gains about 5% below 1e-9 and loses at 1e-8 and above. ML5n129q-S + exact stiffness or + q209 are the same within this comparison's resolution.
 - ML4n88d-SR's Bloch constant is flat at the nominal rate 8. The mesh rate of 7.3–7.5 at N = 8–12 is therefore pre-asymptotic, unlike ML4n88d-S's (whose Bloch constant grows toward small kh).
 
@@ -1634,7 +1651,7 @@ Files:
 - Code: `src/stiffness_homotopy.py` (tracker, `orthonormal_transform`, `--seed-rule`), `src/stiffness_basin.py` (LM in both bases), `src/stiffness_condition.py`, `src/stiffness_condition_random.py`.
 - Results: `results/stiffness/hom/hom_{random_ML4n72,random_ML6n298,seed_ML4n72_q54,seed_ML6n298_CH209,seed_ML6n298_CH209_g}.json`, `cond_{CH209,random_298,random_72}.log`, `lm_basis_CH209.log`.
 
-## F28. Refined degree-4 meshes to N = 16: ML4n88d-SR + A91 reaches 2.3e-11, F26's extrapolation holds, and degree 5 stays 1.2–1.4× cheaper below 3e-10 (numerical)
+## F28. Refined degree-4 meshes to N = 16. ML4n88d-SR + A91 reaches 2.3e-11, F26’s extrapolation holds and the degree-5 advantage widens (numerical)
 
 This follows up the F22/F23 open item: pin the degree-4/5 crossover with degree-4 meshes at N ≥ 14, read through `mesh_hp.py` (refined Rayleigh–Ritz in double-double), since double Lanczos is unreliable below about 1e-10. Since F26 the elements to compare are ML4n88d-SR + A91 (degree 4) and ML5n129q-S, with or without q209 (degree 5). The other parts of that item were done in F26: the rate objective at degree 4 gives ML4n88d-SR a constant flat to 5% at the nominal rate 8, using A91 instead of a new degree-9 rule.
 
@@ -1651,40 +1668,42 @@ This follows up the F22/F23 open item: pin the degree-4/5 crossover with degree-
 - The mesh rate keeps rising toward the Bloch rate of 8.0 (F26: 7.3–7.5 at N = 8–12).
 - Memory: N = 16 passed 9.8 GB within 30 s of starting (8 threads) and then ran at about 6 GB. Running it beside N = 10–14 took free RAM to 0.4 GB, so it was stopped and rerun alone.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F28.json`; degree 5 as in F26; * = extrapolated):
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F28.json`, degree 5 as in F26, * = extrapolated). Ratios use unrounded costs. Here the denominator is the cheapest non-extrapolated degree-5 cost when available. At 2e-11 all three costs are extrapolated and the denominator is q209.
 
 | Error | ML4n88d-SR + A91 | ML5n129q-S + q209 | ML5n129q-S | Degree 4 / best degree 5 |
 |---|---:|---:|---:|---:|
-| 1e-9 | 2.1e10 | 2.1e10 | 2.2e10 | 1.00 |
-| 3e-10 | 4.0e10 | **3.4e10** | 3.6e10 | 1.18 |
-| 1e-10 | 7.2e10 | **5.4e10** | 5.7e10 | 1.33 |
-| 5e-11 | 1.0e11 | 7.3e10* | **7.6e10** | 1.32 |
-| 3e-11 | 1.3e11 | 9.0e10* | **9.4e10** | 1.38 |
-| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | ~1.5 |
+| 1e-9 | 2.11e10 | 2.08e10 | 2.2e10 | 1.02 |
+| 3e-10 | 4.0e10 | **3.4e10** | 3.6e10 | 1.17 |
+| 1e-10 | 7.2e10 | **5.4e10** | 5.7e10 | 1.32 |
+| 5e-11 | 1.0e11 | 7.3e10* | **7.6e10** | 1.35 |
+| 3e-11 | 1.3e11 | 9.0e10* | **9.4e10** | 1.43 |
+| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | 1.55* |
 
 **Consequence.**
 - The degree-4/5 crossover is at about 1e-9, now with degree 4 measured down to 2.3e-11. F26's extrapolation from N = 12 (7.2e10 at 1e-10, 1.0e11 at 5e-11) is confirmed to two digits.
-- Below 3e-10 degree 5 is 1.2–1.4× cheaper, and the gap widens. With cost ∝ N⁴, degree 4 at rate 7.7–8 costs 3.2–3.3× more per decade of error, against 2.6× for ML5n129q-S at its measured rate of 9.75 (N = 8→9). Degree 4 does not come back below 1e-9.
+- At the tabulated errors from 3e-10 through 3e-11 the degree-4 to degree-5 cost ratio rises from 1.17 to 1.43. With cost ∝ N⁴, degree 4 at rate 7.7–8 costs 3.2–3.3× more per decade of error, against 2.6× for ML5n129q-S at its measured rate of 9.75 (N = 8→9). Degree 4 does not come back below 1e-9.
 - The crossover near 3e-11 in the F22/F23 open item was between ML5n129q + q122 and the F22 degree-4 elements. F25/F26 replaced both sides, which moved it to about 1e-9.
 
 Lesson: once the Bloch constant is flat (F26), a mesh rate extrapolated from N = 12 was accurate to a few percent out to N = 16. The rate jumps of F22 came from rules whose constant varies over the band.
 
 Files: `results/meshhp_ML4n88dSR_a91_N{10,12,14,16}.{json,log}`, `results/meshhp_F28{,_N16}.sh`, `results/meshhp_F28.times`, `results/cost_table_F28.json`.
 
-## F29. Proven face-move spaces and ML5n129q-R: the dd rate objective gives the cheapest element below about 1.5e-9 (0.80–0.90× the previous best); A91 and MPC203 decomposed (chiral orbits); a rule for ML5n156a-A (proven spaces; verified rules; numerical costs)
+## F29. Proven face-move spaces and ML5n129q-R: the dd rate objective gives the cheapest element below about 1.5e-9 (0.83–0.91× the previous best); A91 and MPC203 decomposed (chiral orbits); a rule for ML5n156a-A (proven spaces; verified rules; numerical costs)
 
 This follows up the F26 open item.
 
 **Space certificates (proven)** (`src/certify_space.py`, python-flint exact rationals and arb balls; `results/certify_space_{ML4n88dSR,ML4n88dS,ML5n129qS}.{json,log}`). The nodes and weights of ML4n88d and ML5n129q were proven in F22/F23 (Krawczyk box, radius 1e-30). The optimized spaces were only float rows. The tool proves that a space U* within a computed distance of the float rows makes a valid element with those nodes and weights:
 - Structure, exact: U* = P_p + the 24 images of each lift v_o + f_o + the 24 images of each irrep bubble h_s. Here f_o lies in a rational basis of (bubbles + face functions)^{H_o}, h_s in the r-isotypic, K_r-fixed bubbles, and the lift coefficients in an exact null space of all lift relations (left null space of [P_p; g·v_o], and of its face-trace columns). The null space is found from random combinations of the relations and then checked exactly against every relation. Then P_p ⊂ U*, S4-invariance, dim U* ≤ n and face-trace dimension ≤ (number of face nodes) hold by construction. P_p and the v_o lie in the own space U0 (checked exactly), so they are exact by the node certificate.
-- Exactness at the true nodes: E(f q) depends on the nodes only through the moment errors e_λ = E(m_λ) of degree D + p − 2. These vanish exactly on Sym(U0·P_{p−2}) (the node certificate), so e = Ψε with ε free (12 of 27 at degree 4, 15 of 39 at degree 5). Each exactness row is then ε·C_r with C_r exact rational. Rows that are rational combinations of others are dropped (49 → 22 at degree 4, 133 → 51 at degree 5). The float solution is projected onto the rest with a verified (Rump residual) linear solve over the whole node box.
+- Exactness at the true nodes: E(f q) depends on the nodes only through the moment errors e_λ = E(m_λ) of degree D + p − 2. These vanish exactly on Sym(U0·P_{p−2}) (the node certificate), so e = Ψε with ε free (12 of 27 at degree 4, 15 of 39 at degree 5). Each exactness row is then ε·C_r with C_r exact rational. Rows that are rational combinations of others are dropped (49 → 22 at degree 4, 133 → 51 at degree 5). The float solution is projected onto the rest with a verified linear solve (Arb, preconditioned) over the whole node box.
 - Lower bounds: the nodal matrix of n chosen generators and the face-trace matrix at the face nodes are nonsingular over the box (arb). So dim U* = n, the nodes are unisolvent, and the face trace is unisolvent on its nodes (conformity).
 
 | Space | n | Exact relations | Lift coefficient shift | Exactness rows (independent) | Nodal / face check | Time |
 |---|---:|---:|---:|---|---|---:|
-| ML4n88d-SR (F26) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 face nodes | 53 s |
-| ML4n88d-S (F25) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 | 91 s |
-| ML5n129q-S (F25) | 129 | 182 + 263 | 2.0e-7 | 133 (51) | nonsingular / 33 | 255 s |
+| ML4n88d-SR (F26) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 face nodes | 52 s |
+| ML4n88d-S (F25) | 88 | 125 + 178 | 1.6e-12 | 49 (22) | nonsingular / 25 | 52 s |
+| ML5n129q-S (F25) | 129 | 182 + 263 | 6.8e-9 | 133 (51) | nonsingular / 33 | 161 s |
+
+**Correction (GitHub issue 9 and PR 10, @JfowlerSIAI).** The first version of the projection rounded a norm to double before subtracting it from 1, so its error bound could be too small when constraint rows are nearly parallel. The solve now uses Arb directly (`src/certify_space_test.py`). All five space certificates of F29 and the C7 certificate of F30 were re-run with the fixed code and still hold; the archived files and the numbers here are from those runs. The ML5n129q runs need `--rho 12`.
 
 With these and ML5n129q-R (below), the cheapest elements at every measured error are proven elements, not just verified ones. The stiffness rules (A91, q209) remain verified in double (C6–C8), as before. ML5n156a has no node certificate, so its spaces cannot be certified this way.
 
@@ -1732,7 +1751,7 @@ Double-double rate scores (`results/space_hp_n129q_rate{,_g100}.json`, `results/
 
 The small-kh constant is 2.1× below ML5n129q-S's at the same λ_max. The objective stops at kh 2, and above it the constant rises to the old level (kh 3: 3.1e-11 against 2.3e-11).
 
-ML5n129q-R passes `verify_space.py` (P5 ⊂ U 5e-13, exactness 4.0e-15, nodal condition 46, face trace 33 on 33, λ1 error 1.6e-7 at N = 2) and is **proven** by `certify_space.py` (lift coefficient shift 2.1e-7, nodal and face matrices nonsingular over the box; `results/certify_space_ML5n129qR.{json,log}`, also the generation-100 point `_g100`).
+ML5n129q-R passes `verify_space.py` (P5 ⊂ U 5e-13, exactness 4.0e-15, nodal condition 46, face trace 33 on 33, λ1 error 1.6e-7 at N = 2) and is **proven** by `certify_space.py` (lift coefficient shift 6.8e-9, nodal and face matrices nonsingular over the box; `results/certify_space_ML5n129qR.{json,log}`, also the generation-100 point `_g100`).
 
 **Mesh test** (`results/mesh_F29.sh`: `cost_compare.py --space`, Lanczos, N = 3–5; `mesh_hp.py --space`, refined, N = 6–9, double in parentheses; 11 modes):
 
@@ -1748,21 +1767,21 @@ ML5n129q-R passes `verify_space.py` (P5 ⊂ U 5e-13, exactness 4.0e-15, nodal co
 
 Mesh rates 12.0, 10.6, 9.9, 9.65 from N = 5 on. At N = 3–5 the 11 modes sit at kh ≈ 2–3.6, outside the objective's band, and R loses 14–42%. From N = 6 on it has 0.56–0.67× ML5n129q-S's error at the same cost (within 1%).
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F29.json`; degree 4 as in F28; * = extrapolated):
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F29.json`; degree 4 as in F28; * = extrapolated; ratios use unrounded costs):
 
 | Error | ML4n88d-SR + A91 | ML5n129q-S | ML5n129q-S + q209 | **ML5n129q-R** | R / previous best |
 |---|---:|---:|---:|---:|---:|
 | 1e-8 | **5.9e9** | 8.6e9 | 9.0e9 | 9.3e9 | |
 | 3e-9 | **1.2e10** | 1.4e10 | 1.4e10 | 1.3e10 | |
 | 2e-9 | **1.4e10** | 1.6e10 | 1.6e10 | 1.5e10 | |
-| 1e-9 | 2.1e10 | 2.2e10 | 2.1e10 | **1.9e10** | 0.90 |
+| 1e-9 | 2.1e10 | 2.2e10 | 2.1e10 | **1.9e10** | 0.91 |
 | 3e-10 | 4.0e10 | 3.6e10 | 3.4e10 | **2.9e10** | 0.85 |
 | 1e-10 | 7.2e10 | 5.7e10 | 5.4e10 | **4.5e10** | 0.83 |
-| 5e-11 | 1.0e11 | 7.6e10 | 7.3e10* | **6.0e10** | 0.82 |
-| 3e-11 | 1.3e11 | 9.4e10 | 9.0e10* | **7.4e10** | 0.82 |
-| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | **8.8e10** | 0.80 |
+| 5e-11 | 1.0e11 | 7.6e10 | 7.3e10* | **6.0e10** | 0.83 |
+| 3e-11 | 1.3e11 | 9.4e10 | 9.0e10* | **7.4e10** | 0.83 |
+| 2e-11 | 1.7e11* | 1.1e11* | 1.1e11* | **8.8e10** | 0.83 |
 
-- ML5n129q-R is the cheapest element below about 1.5e-9. It is 0.80–0.90× the previous best (ML5n129q-S, with or without q209) from 1e-9 to 2e-11, and the 2e-11 value is now measured. The degree-4/5 crossover moves from about 1e-9 (F26/F28) to about 1.5e-9.
+- ML5n129q-R is the cheapest element below about 1.5e-9. It is 0.83–0.91× the previous best (ML5n129q-S, with or without q209) from 1e-9 to 2e-11, and the 2e-11 value is now measured. The degree-4/5 crossover moves from about 1e-9 (F26/F28) to about 1.5e-9.
 - F26's conclusion that rule-in-the-loop optimization does not help at degree 5 came from the float objective at kh 2–2.5. With the band-matched dd objective, the space itself gains 26% in rate score, and q209 in the loop gives no more than exact stiffness.
 - As at degree 4 in F26, matching the objective's band to the small-kh range is what pays. The price is a larger constant above kh 2, which only matters above 1e-8, where degree 4 is cheaper anyway.
 
@@ -1777,17 +1796,19 @@ Files:
 
 **A91 certificate (proven)** (`src/certify_rule.py`, python-flint arb balls at 320 bits; `results/stiffness/certify_rule_A91.{json,log}`). An A4-invariant rule integrates P_11 exactly iff it is exact on the A4-invariant homogeneous polynomials of degree 11: the 27 m_λ (λ ⊢ 11, at most 4 parts) and the 6 alt_λ (4 distinct parts). As F29 noted, A91's orbit system (C, 3 I4, I6, 6 R12) is then square: 33 rows, 33 unknowns. Newton from the stored rule converges quadratically (|F| 4.7e-9 → 6.6e-96; the start error is the 9-digit rounding of the I4/I6 parameters in `orbit_decomposition`). Krawczyk on the box of radius 1e-40 around that point passes, with |K − y| ≤ 3.0e-73. So the box holds exactly one solution, and over the box:
 - every weight is ≥ 1.6526e-3 (× n = 0.150) and every barycentric coordinate is ≥ 1.0384e-2, so all 91 points are strictly interior;
-- the 4 coordinates of each R12 representative differ by ≥ 3.5e-3, and every pair of the 91 points is at squared distance ≥ 1.2e-2, so the orbit types are as stated and the rule has 91 distinct points.
+- the 4 coordinates of each R12 representative differ by ≥ 3.5e-3, and every pair of the 91 points is at squared distance ≥ 7.2e-3 (corrected, see below), so the orbit types are as stated and the rule has 91 distinct points.
 
 The certified zero matches the stored atlas rule to 3.7e-16 in every point and 1.1e-16 in every weight, and its float exactness error on all monomials of degree ≤ 11 is 6.7e-16 (degree 12: 5.8e-4).
 
 For ML4n88d-SR, C8 is all of P_11 (F26/F29), so C6 (positive weights) and C8 hold rigorously for ML4n88d-SR + A91.
 
+**Correction (GitHub issue 7, @JfowlerSIAI; fix in PR 11, @financeprofessormckee).** This finding first gave the squared distance as ≥ 1.2e-2. The code squared arb differences with `** 2`, which returns NaN when a ball contains zero, and the minimum then silently skipped 318 of the 4,095 pairs, including the 12 closest. The true bound is 7.2359e-3. All 91 points are still distinct, so the certificate stands. All reported bounds are now rounded outward (`src/test_certify_rule.py`), and the archived certificate was regenerated.
+
 **C7 for ML4n88d-SR + A91 (proven)** (`certify_space.py --rule RULE --rule-degree D`; `results/certify_c7_ML4n88dSR_A91.{json,log}`, 36 s). C7 requires that the quadrature stiffness Σ_q w_q ∇φ_i(x_q)·∇φ_j(x_q) have nullity 1. With positive weights, that is the same as: the only u ∈ U* with ∇u(x_q) = 0 at all 91 points are the constants. The check runs after the F29 space certificate, in the same arb session:
 - The basis is the 88 picked generators of U*, whose coefficient boxes come from the space certificate. They are a basis because their nodal matrix is nonsingular over the box (F29).
 - The points are A91's Krawczyk boxes (above).
-- In barycentric coordinates the tangential derivatives D_i f = ∂_i f − ∂_0 f (i = 1, 2, 3) are an invertible linear image of the gradient. So G, the 273 × 88 matrix of D_i of the generators at the points, has the same kernel as the gradient map. Every entry is a ball of radius ≤ 1.6e-15.
-- Constants lie in U* (P_4 ⊂ U*), so rank G ≤ 87. Floats choose an 87 × 87 minor: drop the column with the largest null-vector entry, then pivoted QR on the rows (column-scaled condition 4.9e3). arb proves this minor nonsingular over all the boxes (inverse radius 1.4e-7), so rank G = 87.
+- In barycentric coordinates the tangential derivatives D_i f = ∂_i f − ∂_0 f (i = 1, 2, 3) are an invertible linear image of the gradient. So G, the 273 × 88 matrix of D_i of the generators at the points, has the same kernel as the gradient map. Every entry is a ball of radius ≤ 1.8e-16.
+- Constants lie in U* (P_4 ⊂ U*), so rank G ≤ 87. Floats choose an 87 × 87 minor: drop the column with the largest null-vector entry, then pivoted QR on the rows (column-scaled condition 4.9e3). arb proves this minor nonsingular over all the boxes (inverse radius 1.7e-8), so rank G = 87.
 - So the nullity is exactly 1 for the true rule and the true space. The float singular values of G are 11.1 … 2.2e-4, then 3e-17 for the constant.
 
 **ML4n88d-SR + A91 is therefore a fully proven element–rule pair**: the nodes and weights (F22), the space (F29), the rule's exactness, positivity and interiority (above), and C6–C8. The degree-5 half of the current best pair, ML5n129q-R, uses exact stiffness and needs no rule.
@@ -1848,7 +1869,7 @@ This follows up the F22/F23/F28/F29 open item: the rate objective of F23 at degr
 | ML6n298 | 9, exact | 2,135 | 221,258 | 33,490 (generation 260) |
 | ML6n272 | 8, CH248 | | 575,417 | **78,918** (flat from generation 300) |
 
-Pass 2 (`--objective score --kref 2,3`) ran from the ML6n298 pass-1 points. With σ = 0.3 it found nothing better in 20 generations; with σ ≈ 0.05 it fell slowly (about 1% per 20 generations). On the float score the own space + CH209 is 2,676. At generation 100: kmax 8 + CH248 2,109 (0.79×), kmax 9 exact 1,963 (0.73×).
+Pass 2 (`--objective score --kref 2,3`) ran from the ML6n298 pass-1 points. With σ = 0.3 it found nothing better in 20 generations; with σ ≈ 0.05 it fell slowly (about 1% per 20 generations). On the float score the own space + CH209 is 2,676. At generation 100: kmax 8 + CH248 about 2,130 (0.80×; the log says 2,109, see the F9 note on issue 17), kmax 9 exact 1,963 (0.73×).
 
 Double-double rate scores of the end points (`results/stiffness/rate6/ML6n298_k8score_g100_CH248.json`, `ML6n272_k8bloch_CH248.json`, `results/space_hp_n298_k9_score_g100.json`):
 
@@ -1884,21 +1905,21 @@ The C7 gap is narrow (σ_{n−1}/σ₁ ~ 3e-7) but clear of the constant mode by
 - At N = 7 the double error (6.1e-11) is 6× the refined one: the double floor ε·λ_max is 2.9e-11 relative there. Degree-6 errors below about 1e-10 need `mesh_hp.py`. N = 7 (366k unknowns, 12 threads) took 68 min of Lanczos and 70 s of refinement, beside N = 6.
 - ML6n298 k8 has 3.1–3.4× CH209's error at 0.52× the cost: about 0.78× at equal error, as its 0.73× score predicts.
 
-**Cost at equal error** (`cost_table.py`, `results/cost_table_F32.json`; * = extrapolated):
+**Cost at equal error** (`cost_table.py`, `results/cost_table_F32.json`; * = extrapolated; ratios use unrounded costs):
 
 | Error | ML5n129q-R | ML6n298 + CH209 | ML6n272 + q208 | ML6n298 k8 + CH248 | **ML6n272-K + CH248** | Best degree 6 / degree 5 |
 |---|---:|---:|---:|---:|---:|---:|
-| 1e-7 | **4.4e9** | 2.8e10 | 3.4e10 | 2.2e10 | 1.4e10 | 3.2 |
+| 1e-7 | **4.4e9** | 2.8e10 | 3.4e10 | 2.2e10 | 1.4e10 | 3.1 |
 | 1e-8 | **9.3e9** | 6.4e10 | 7.4e10 | 4.9e10 | 3.0e10 | 3.2 |
-| 1e-9 | **1.9e10** | 1.4e11* | 1.6e11 | 1.1e11 | 6.5e10 | 3.4 |
+| 1e-9 | **1.9e10** | 1.4e11* | 1.6e11 | 1.1e11 | 6.5e10 | 3.5 |
 | 1e-10 | **4.5e10** | 3.2e11* | 3.5e11* | 2.4e11* | 1.4e11 | 3.1 |
 | 2e-11 | **8.8e10** | 5.5e11* | 5.9e11* | 4.1e11* | 2.4e11 | 2.7 |
-| 1e-12 | **3.0e11*** | 1.6e12* | 1.6e12* | 1.1e12* | 6.5e11* | 2.2 |
+| 1e-12 | **3.0e11*** | 1.6e12* | 1.6e12* | 1.1e12* | 6.5e11* | 2.1 |
 | 1e-13 | **7.9e11*** | 3.5e12* | 3.5e12* | 2.5e12* | 1.4e12* | 1.8 |
 
 **Consequence.**
-- ML6n272-K + CH248 is the cheapest degree-6 element at every error: 0.40–0.41× ML6n272 + q208 and 0.44–0.50× ML6n298 + CH209 (the F21 best). It is measured down to 1e-11.
-- Degree 5 (ML5n129q-R) stays 2.7–3.4× cheaper from 1e-7 to 2e-11, where both are measured. The ratio falls about 13% per decade of error (rates 12 against 9.65). Extrapolated, it reaches 1 near 1e-17 to 1e-18, far below double-precision reach. The rate-score model (crossover near (2.68/18.6)^15 ≈ 2e-13) is about 2× more optimistic than the meshes, as it already was for ML6n298 + CH209 (score-predicted ratio 3.7, measured 7.4 at 1e-9).
+- ML6n272-K + CH248 is the cheapest degree-6 element at every error: 0.40–0.41× ML6n272 + q208 and 0.44–0.49× ML6n298 + CH209 (the F21 best). It is measured down to 1e-11.
+- Degree 5 (ML5n129q-R) stays 2.7–3.5× cheaper from 1e-7 to 2e-11, where both are measured. The ratio falls about 13% per decade of error (rates 12 against 9.65). Extrapolated, it reaches 1 near 1e-17 to 1e-18, far below double-precision reach. The rate-score model (crossover near (2.68/18.6)^15 ≈ 2e-13) is about 2× more optimistic than the meshes, as it already was for ML6n298 + CH209 (score-predicted ratio 3.7, measured 7.5 at 1e-9).
 - So at every error a double-precision computation can reach, the cheapest elements remain ML4n88d-SR + A91 above 1.6–1.8e-9 and ML5n129q-R below it. Degree 6 would need about 3× less λ_max at its current constant to become competitive at 1e-12.
 
 **Bug fixed: `spaceopt.py` at kmax 9 (D = 13).** Every candidate failed the face-trace check, so the F15 kmax-9 run (`results/spaceopt_bloch_n311_k9.log`) and the first kmax-9 run here never moved from their start. The irrep slots are rows of V = Afull·(P_r R_K). Since rowspace(Afull) is S4-invariant and P_r R_K is a projector, the singular values of V are 0 or 1. At D = 13, noise values of about 4e-9 passed the 1e-9 cut and added non-bubble rows that leaked 1e-5 into the face trace. The cut is now 1e-6. The bubble pool is also restricted to bubble monomials, which is the same span in exact arithmetic. ML4n88d-SR, ML5n129q-R and the degree-6 seeds at kmax 7 and 8 reproduce their space rows to 3e-14.
@@ -2172,6 +2193,8 @@ Files: `src/certificate_recheck.py`, `src/quadrature_exactness.py`, `src/quadrat
 
 ## Open
 
+- F20 (issue 15): anneal U(4,5,6,7) #970 with a stiffness rule in the loop, and score the 737 hidden solutions of the other spaces.
+
 - F36: degree 6 minimality or a smaller degree-6 element (the same test can rule out patterns before searching them); space optimization of ML2n11 and ML3n24. (Space certificates for F33-F35: done in F37.)
 
 - F35: optimize for the field error (rate p + 1), which decides below several hundred wavelengths and has not been an objective so far; ML5n102's pattern is the natural start. Also: why the cube error of ML4n88n-D exceeds the interior prediction, more mesh seeds, and ML4n60 in the travelling-wave test for the paper's baseline.
@@ -2182,5 +2205,5 @@ Files: `src/certificate_recheck.py`, `src/quadrature_exactness.py`, `src/quadrat
 
 - F29/F30: ML4n88d-SR + A91 (degree 4, cheapest to 1.6–1.8e-9) and ML5n129q-R (degree 5, below) are the current best pair. Both are fully proven: the spaces (F29), A91, and C6–C8 for ML4n88d-SR + A91 (F30). The costs are numerical. ML5n129q-R's objective was still falling (about 0.5% per 20 generations) at generation 300, and it stops at kh 2. Widening it to kh 3 does not pay (F31): the space falls back to ML5n129q-S's constants. The MPC203 degree-13 family (23 parameters) has not been searched. A rate-objective space for ML5n156a (no node certificate) or ML5n129q at kmax 5 (now seedable) has not been tried.
 - F22/F23/F28/F29: the degree-4/5 crossover is pinned at 1.6–1.8e-9 (F29/F30, ML5n129q-R; degree 4 measured to 2.3e-11 in F28).
-- F32: degree 6 (ML6n272-K + CH248, measured to 1e-11 with refined meshes) stays 2.7–3.4× costlier than ML5n129q-R; the degree-5/6 crossover extrapolates to about 1e-17. Not tried: a score pass on ML6n272-K (pass 1 left its constant unchanged), ML6n272 at kmax 9 (now possible after the F32 fix), certifying the degree-6 spaces, and a faster dd Lagrange solve (iterative refinement instead of 40-digit Gauss–Jordan) that would make the rate objective usable inside spaceopt at degree 6.
+- F32: degree 6 (ML6n272-K + CH248, measured to 1e-11 with refined meshes) stays 2.7–3.5× costlier than ML5n129q-R; the degree-5/6 crossover extrapolates to about 1e-17. Not tried: a score pass on ML6n272-K (pass 1 left its constant unchanged), ML6n272 at kmax 9 (now possible after the F32 fix), certifying the degree-6 spaces, and a faster dd Lagrange solve (iterative refinement instead of 40-digit Gauss–Jordan) that would make the rate objective usable inside spaceopt at degree 6.
 - F21/F27: no symmetric stiffness rule smaller than CH209/q208/q244 is known or excluded. Double-precision homotopy (F27) reaches no further than LM. At random starts the C8 Jacobian condition is 1e11–1e19 at degree 15, so a search would need multiprecision path tracking (at least quad-double) or a structured start system. N = 5 settled the ML6n298/ML6n272 ranking: ML6n298 + CH209 stays cheapest to at least 1e-10.
